@@ -96,6 +96,11 @@
       background: rgba(255,255,255,0.08); border: 2px solid var(--accent);
       box-shadow: none; font-size: 22px; padding: 16px 32px;
     }
+    .btn-soon { opacity: 0.6; cursor: not-allowed; pointer-events: none; display: inline-flex; align-items: center; gap: 10px; }
+    .soon-tag {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.08em;
+      background: var(--accent); color: #04130a; padding: 4px 10px; border-radius: 999px;
+    }
     .subtext { font-size: 18px; max-width: 680px; color: var(--muted); }
 
     .meta-row { margin-top: 16px; display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
@@ -201,7 +206,9 @@
         <div class="tagline">Descoperă fenomenul PADEL.</div>
         <a href="https://padelrankup.com/clubs/enjoy-padel-botosani-romania" target="_blank" class="btn">REZERVĂ TEREN!</a>
         <div class="subtext">Vei fi redirecționat către Padel Rank Up pentru a-ți face rezervarea.</div>
-        <a href="./copii.html" class="btn btn-kids">ANTRENAMENTE COPII 🎾</a>
+        <!-- Antrenamente copii: dezactivat pana la lansare. Pentru activare, inlocuieste span-ul cu:
+             <a href="./copii.html" class="btn btn-kids">ANTRENAMENTE COPII 🎾</a> -->
+        <span class="btn btn-kids btn-soon" aria-disabled="true">ANTRENAMENTE COPII 🎾<span class="soon-tag">ÎN CURÂND</span></span>
         <div class="meta-row">
           <div class="meta-card">
             <div class="big-number">2</div>
