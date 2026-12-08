@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Antrenamente de padel pentru copii | Enjoy Padel Botoșani</title>
+  <meta name="description" content="Antrenamente de padel pentru copii în Botoșani: individual, grupă de 2 sau grupă de 4. Calculează prețul și înscrie-ți copilul." />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --accent: #22c55e;
+      --accent-2: #34d399;
+      --bg: #0a0f1a;
+      --card: rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.10);
+      --muted: rgba(255,255,255,0.68);
+    }
+    html, body { margin: 0; background: var(--bg); color: #fff; font-family: 'Poppins', sans-serif; }
+    a { color: inherit; }
+
+    .hero {
+      background:
+        linear-gradient(rgba(0,0,0,0.55), rgba(10,15,26,1)),
+        url('./hero.png') center / cover no-repeat;
+      padding: 28px 20px 48px; text-align: center;
+    }
+    .back { display: inline-block; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 28px; }
+    .kicker { color: var(--accent); font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; font-size: 13px; }
+    h1 { font-size: 48px; line-height: 1.05; margin: 10px 0 14px; font-weight: 800; text-transform: uppercase; letter-spacing: -1px; }
+    .lead { max-width: 620px; margin: 0 auto; color: rgba(255,255,255,0.86); font-size: 17px; line-height: 1.6; }
+    .pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+    .pill { padding: 8px 14px; border-radius: 999px; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); font-size: 14px; font-weight: 600; }
+
+    .wrap { max-width: 920px; margin: 0 auto; padding: 0 18px 80px; }
+    h2 { font-size: 26px; font-weight: 800; margin: 44px 0 6px; }
+    .hint { color: var(--muted); font-size: 14px; margin: 0 0 18px; }
+
+    /* price table */
+    .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .plan { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    .plan h3 { margin: 0 0 2px; font-size: 19px; }
+    .plan .who { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+    .plan .price { font-size: 34px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .plan .price small { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .plan .wk { font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
+    .plan ul { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+    .plan li { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--border); }
+    .plan li b { font-weight: 700; }
+    .plan.best { border-color: rgba(34,197,94,0.55); background: rgba(34,197,94,0.07); position: relative; }
+    .tag { position: absolute; top: -11px; right: 16px; background: var(--accent); color: #04130a; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* form */
+    form { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+    .step { margin-bottom: 26px; }
+    .step-title { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+    .step-title span { color: var(--accent); margin-right: 6px; }
+    .choices { display: grid; gap: 10px; }
+    .c3 { grid-template-columns: repeat(3, 1fr); }
+    .c4 { grid-template-columns: repeat(4, 1fr); }
+    .c7 { grid-template-columns: repeat(7, 1fr); }
+    .choice input { position: absolute; opacity: 0; pointer-events: none; }
+    .choice label {
+      display: block; height: 100%; cursor: pointer; text-align: center;
+      padding: 12px 8px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03); transition: all .15s; font-weight: 600; font-size: 15px;
+    }
+    .choice label small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .choice input:checked + label { border-color: var(--accent); background: rgba(34,197,94,0.16); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .choice input:disabled + label { opacity: 0.35; cursor: not-allowed; }
+    .day label { padding: 12px 0; }
+    .day.wknd label small { color: #fbbf24; }
+
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35); color: #fff; font-family: inherit; font-size: 15px;
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .field.full { grid-column: 1 / -1; }
+    .field select option { background: #111827; }
+
+    .summary {
+      border-radius: 18px; padding: 18px 20px; margin: 6px 0 18px;
+      background: linear-gradient(135deg, rgba(34,197,94,0.18), rgba(52,211,153,0.06));
+      border: 1px solid rgba(34,197,94,0.45);
+    }
+    .summary .row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 4px 0; color: rgba(255,255,255,0.85); }
+    .summary .total { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid rgba(255,255,255,0.15); margin-top: 8px; padding-top: 10px; }
+    .summary .total b { font-size: 30px; color: var(--accent); }
+    .summary .note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+    .consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 4px 0 16px; }
+    .consent input { margin-top: 3px; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+
+    .submit {
+      width: 100%; padding: 18px; border: none; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(var(--accent-2), var(--accent)); color: #fff;
+      font-family: inherit; font-size: 20px; font-weight: 800; letter-spacing: 0.02em;
+      box-shadow: 0 14px 30px rgba(34,197,94,0.28);
+    }
+    .submit-sub { text-align: center; font-size: 13px; color: var(--muted); margin-top: 10px; }
+
+    .rules { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 8px 22px; }
+    .rules details { border-bottom: 1px solid var(--border); padding: 14px 0; }
+    .rules details:last-child { border-bottom: none; }
+    .rules summary { cursor: pointer; font-weight: 600; list-style: none; }
+    .rules summary::-webkit-details-marker { display: none; }
+    .rules summary::before { content: "+ "; color: var(--accent); font-weight: 800; }
+    .rules details[open] summary::before { content: "– "; }
+    .rules p { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 8px 0 0; }
+
+    .done { display: none; text-align: center; padding: 30px 10px; }
+    .done h3 { font-size: 24px; margin: 0 0 8px; }
+    .done p { color: var(--muted); }
+
+    footer { text-align: center; color: rgba(255,255,255,0.35); font-size: 12px; padding: 24px; border-top: 1px solid var(--border); }
+
+    @media (max-width: 720px) {
+      h1 { font-size: 34px; }
+      .plans { grid-template-columns: 1fr; }
+      .c4 { grid-template-columns: repeat(2, 1fr); }
+      .c7 { grid-template-columns: repeat(4, 1fr); }
+      .fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <a class="back" href="./">← Enjoy Padel Botoșani</a>
+    <div class="kicker">Padel pentru copii · 6–14 ani</div>
+    <h1>Antrenamente<br>de padel pentru copii</h1>
+    <p class="lead">Cu antrenor, pe terenuri acoperite și încălzite. Alegi formatul, de câte ori pe săptămână vine copilul și în ce zile. Prețul îl vezi pe loc.</p>
+    <div class="pills">
+      <span class="pill">🎾 Individual, grupă de 2 sau de 4</span>
+      <span class="pill">🕙 10:00 – 18:00</span>
+      <span class="pill">🏠 2 terenuri indoor</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <h2>Prețuri</h2>
+    <p class="hint">Prețul e pentru un copil. Abonamentul acoperă 4 săptămâni. Sâmbăta și duminica prețul e cu 30% mai mare.</p>
+
+    <div class="plans" id="plans"></div>
+
+    <h2 id="inscriere">Înscrie-ți copilul</h2>
+    <p class="hint">Completezi în 1 minut. Îți confirmăm grupa și ora pe WhatsApp sau la telefon.</p>
+
+    <form id="form" novalidate>
+      <div class="step">
+        <div class="step-title"><span>1.</span>Formatul antrenamentului</div>
+        <div class="choices c3" id="formats"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>2.</span>De câte ori pe săptămână?</div>
+        <div class="choices c3" id="freqs"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>3.</span>În ce zile? <small style="color:var(--muted);font-weight:500" id="daysHint"></small></div>
+        <div class="choices c7" id="days"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>4.</span>Ce interval vă convine?</div>
+        <div class="choices c4" id="slots"></div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="step">
+        <div class="step-title"><span>5.</span>Datele voastre</div>
+        <div class="fields">
+          <div class="field"><label for="parent">Numele părintelui *</label><input id="parent" autocomplete="name" required></div>
+          <div class="field"><label for="phone">Telefon *</label><input id="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" required></div>
+          <div class="field"><label for="child">Prenumele copilului *</label><input id="child" required></div>
+          <div class="field"><label for="age">Vârsta copilului *</label>
+            <select id="age" required>
+              <option value="">Alege</option>
+              <option>6 ani</option><option>7 ani</option><option>8 ani</option><option>9 ani</option><option>10 ani</option>
+              <option>11 ani</option><option>12 ani</option><option>13 ani</option><option>14 ani</option><option>Peste 14 ani</option>
+            </select>
+          </div>
+          <div class="field"><label for="level">A mai jucat padel sau tenis?</label>
+            <select id="level">
+              <option>Nu, e începător</option>
+              <option>A încercat de câteva ori</option>
+              <option>Joacă de ceva vreme</option>
+            </select>
+          </div>
+          <div class="field"><label for="friend">Vine cu un frate sau prieten? (opțional)</label><input id="friend" placeholder="ex: Andrei, 9 ani"></div>
+          <div class="field full"><label for="notes">Alte detalii (opțional)</label><textarea id="notes" placeholder="ex: iese de la școală la 13:00, preferă marțea..."></textarea></div>
+        </div>
+      </div>
+
+      <label class="consent"><input type="checkbox" id="gdpr"> <span>Sunt de acord ca ENJOYPADEL S.R.L. să folosească aceste date doar ca să mă contacteze pentru înscriere.</span></label>
+
+      <button type="submit" class="submit">TRIMITE ÎNSCRIEREA</button>
+      <div class="err" id="err"></div>
+      <div class="submit-sub">Se deschide WhatsApp cu mesajul gata scris. Apeși doar Trimite.<br>Nu ai WhatsApp? Sună-ne la <a href="tel:0774398456">0774 398 456</a>.</div>
+    </form>
+
+    <div class="done" id="done">
+      <h3>Mulțumim! 🎾</h3>
+      <p>Dacă WhatsApp nu s-a deschis, sună-ne la <a href="tel:0774398456">0774 398 456</a> și îți facem înscrierea la telefon.</p>
+    </div>
+
+    <h2>Cum funcționează</h2>
+    <div class="rules">
+      <details><summary>Cum se formează grupele?</summary>
+        <p>Grupele le formăm noi, după vârstă și nivel, ca toți copiii din grupă să joace la fel de bine. O grupă începe când are toți copiii (2 sau 4). Până atunci îți spunem cât mai e de așteptat. Dacă vii cu un frate sau un prieten, grupa se formează mai repede.</p></details>
+      <details><summary>Cum se plătește?</summary>
+        <p>Abonamentul se plătește la început, pentru 4 săptămâni. Ședințele fixe (aceeași zi și oră în fiecare săptămână) sunt păstrate pentru copilul tău cât timp abonamentul e activ.</p></details>
+      <details><summary>Ce se întâmplă dacă lipsește?</summary>
+        <p>La grupe, ședința ratată nu se returnează, pentru că locul în grupă rămâne ocupat. Dacă anunți cu cel puțin 24 de ore înainte, încercăm să o recuperăm în aceeași lună, într-o grupă cu loc liber. La antrenamentul individual, ședința anunțată cu 24 de ore înainte se reprogramează.</p></details>
+      <details><summary>Ce trebuie să aibă copilul?</summary>
+        <p>Haine de sport, adidași și o sticlă cu apă. Ne spui la înscriere dacă are rachetă proprie.</p></details>
+      <details><summary>Pot să schimb formatul sau numărul de ședințe?</summary>
+        <p>Da, de la abonamentul următor. Ne anunți înainte de plată și te mutăm.</p></details>
+    </div>
+
+  </main>
+
+  <footer>© 2026 ENJOYPADEL S.R.L. · CUI 54726526 · <a href="./" style="color:inherit">enjoypadel.ro</a></footer>
+
+  <script>
+    // ── SETĂRI DE PREȚ ─────────────────────────────────────────
+    // O oră de antrenament = 200 lei în cursul săptămânii, oricare ar fi formatul.
+    const HOUR_PRICE = 200;          // lei / oră, luni–vineri
+    const WEEKEND_MARKUP = 0.30;     // +30% sâmbătă și duminică
+    const WEEKS = 4;                 // un abonament = 4 săptămâni
+    const WHATSAPP = '40774398456';
+
+    const FORMATS = [
+      { id: 'ind', name: 'Individual', who: '1 copil + antrenor', kids: 1, short: '1 la 1' },
+      { id: 'g2',  name: 'Grupă de 2', who: '2 copii + antrenor', kids: 2, short: 'grupă 2' },
+      { id: 'g4',  name: 'Grupă de 4', who: '4 copii + antrenor', kids: 4, short: 'grupă 4' },
+    ];
+    const FREQS = [1, 2, 3];
+    const DAYS = [
+      { id: 'L', name: 'Luni' }, { id: 'Ma', name: 'Marți' }, { id: 'Mi', name: 'Miercuri' },
+      { id: 'J', name: 'Joi' }, { id: 'V', name: 'Vineri' },
+      { id: 'S', name: 'Sâmbătă', wknd: true }, { id: 'D', name: 'Duminică', wknd: true },
+    ];
+    const SLOTS = ['10:00 – 12:00', '12:00 – 14:00', '14:00 – 16:00', '16:00 – 18:00'];
+
+    const perSession = (f, wknd) => Math.round(HOUR_PRICE * (wknd ? 1 + WEEKEND_MARKUP : 1) / f.kids);
+    const lei = n => n.toLocaleString('ro-RO') + ' lei';
+
+    // ── tabel de prețuri ──
+    document.getElementById('plans').innerHTML = FORMATS.map(f => `
+      <div class="plan ${f.id === 'g4' ? 'best' : ''}">
+        ${f.id === 'g4' ? '<span class="tag">Cel mai ales</span>' : ''}
+        <h3>${f.name}</h3>
+        <div class="who">${f.who}</div>
+        <div class="price">${perSession(f, false)} lei <small>/ ședință</small></div>
+        <div class="wk">Weekend: ${perSession(f, true)} lei / ședință</div>
+        <ul>
+          ${FREQS.map(n => `<li><span>${n}× pe săptămână</span><b>${lei(perSession(f, false) * n * WEEKS)}</b></li>`).join('')}
+        </ul>
+      </div>`).join('');
+
+    // ── opțiuni formular ──
+    const radio = (group, value, html, checked) => `
+      <div class="choice"><input type="radio" name="${group}" id="${group}-${value}" value="${value}" ${checked ? 'checked' : ''}>
+      <label for="${group}-${value}">${html}</label></div>`;
+
+    document.getElementById('formats').innerHTML = FORMATS.map((f, i) =>
+      radio('format', f.id, `${f.name}<small>${perSession(f, false)} lei / ședință</small>`, f.id === 'g4')).join('');
+    document.getElementById('freqs').innerHTML = FREQS.map(n =>
+      radio('freq', n, `${n}× <small>pe săptămână</small>`, n === 1)).join('');
+    document.getElementById('days').innerHTML = DAYS.map(d => `
+      <div class="choice day ${d.wknd ? 'wknd' : ''}"><input type="checkbox" name="day" id="day-${d.id}" value="${d.id}">
+      <label for="day-${d.id}">${d.name.slice(0, 3)}<small>${d.wknd ? '+30%' : '&nbsp;'}</small></label></div>`).join('');
+    document.getElementById('slots').innerHTML = SLOTS.map((s, i) =>
+      `<div class="choice"><input type="checkbox" name="slot" id="slot-${i}" value="${s}">
+       <label for="slot-${i}">${s}</label></div>`).join('');
+
+    const $ = s => document.querySelector(s);
+    const state = () => {
+      const f = FORMATS.find(x => x.id === $('input[name=format]:checked').value);
+      const freq = +$('input[name=freq]:checked').value;
+      const days = [...document.querySelectorAll('input[name=day]:checked')].map(i => DAYS.find(d => d.id === i.value));
+      const slots = [...document.querySelectorAll('input[name=slot]:checked')].map(i => i.value);
+      const wk = days.filter(d => !d.wknd).length, we = days.filter(d => d.wknd).length;
+      const weekly = wk * perSession(f, false) + we * perSession(f, true);
+      return { f, freq, days, slots, wk, we, weekly, total: weekly * WEEKS };
+    };
+
+    function refresh() {
+      const s = state();
+      // nu lăsa să bifeze mai multe zile decât numărul de ședințe
+      document.querySelectorAll('input[name=day]').forEach(i => { i.disabled = !i.checked && s.days.length >= s.freq; });
+      $('#daysHint').textContent = `(alege ${s.freq} ${s.freq === 1 ? 'zi' : 'zile'})`;
+
+      const picked = s.days.length === s.freq;
+      // dacă nu a ales încă zilele, arată prețul pentru zile lucrătoare
+      const est = picked ? s.total : perSession(s.f, false) * s.freq * WEEKS;
+      const sessions = s.freq * WEEKS;
+      $('#summary').innerHTML = `
+        <div class="row"><span>Format</span><b>${s.f.name}</b></div>
+        <div class="row"><span>Ședințe</span><b>${s.freq}× pe săptămână · ${sessions} ședințe</b></div>
+        <div class="row"><span>Zile</span><b>${picked ? s.days.map(d => d.name).join(', ') : 'nealese încă'}</b></div>
+        ${s.we ? `<div class="row"><span>Weekend (+30%)</span><b>${s.we} ${s.we === 1 ? 'ședință' : 'ședințe'} / săptămână</b></div>` : ''}
+        <div class="total"><span>Abonament 4 săptămâni</span><b>${lei(est)}</b></div>
+        <div class="note">${picked ? 'Prețul pentru un copil.' : 'Preț calculat pentru zile din timpul săptămânii. Alege zilele ca să vezi prețul exact.'}</div>`;
+    }
+
+    document.getElementById('form').addEventListener('change', e => {
+      if (e.target.name === 'freq') {
+        // la schimbarea frecvenței, păstrează doar primele zile bifate
+        const s = state();
+        [...document.querySelectorAll('input[name=day]:checked')].slice(s.freq).forEach(i => i.checked = false);
+      }
+      refresh();
+    });
+    refresh();
+
+    document.getElementById('form').addEventListener('submit', e => {
+      e.preventDefault();
+      const s = state();
+      const v = id => document.getElementById(id).value.trim();
+      const errs = [];
+      if (s.days.length !== s.freq) errs.push(`alege ${s.freq} ${s.freq === 1 ? 'zi' : 'zile'}`);
+      if (!s.slots.length) errs.push('alege cel puțin un interval orar');
+      if (!v('parent')) errs.push('scrie numele părintelui');
+      if (v('phone').replace(/\D/g, '').length < 10) errs.push('scrie un număr de telefon valid');
+      if (!v('child')) errs.push('scrie prenumele copilului');
+      if (!v('age')) errs.push('alege vârsta copilului');
+      if (!document.getElementById('gdpr').checked) errs.push('bifează acordul pentru date');
+      $('#err').textContent = errs.length ? 'Te rugăm să: ' + errs.join(', ') + '.' : '';
+      if (errs.length) return;
+
+      const msg = [
+        'Bună! Vreau să înscriu copilul la antrenamente de padel 🎾',
+        '',
+        `Copil: ${v('child')}, ${v('age')}`,
+        `Nivel: ${v('level')}`,
+        `Format: ${s.f.name}`,
+        `Ședințe: ${s.freq}× pe săptămână`,
+        `Zile: ${s.days.map(d => d.name).join(', ')}`,
+        `Interval: ${s.slots.join(' / ')}`,
+        `Abonament 4 săptămâni: ${lei(s.total)}`,
+        v('friend') ? `Vine cu: ${v('friend')}` : '',
+        v('notes') ? `Detalii: ${v('notes')}` : '',
+        '',
+        `Părinte: ${v('parent')}`,
+        `Telefon: ${v('phone')}`,
+      ].join('\n').replace(/\n{3,}/g, '\n\n');
+
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+      document.getElementById('done').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
