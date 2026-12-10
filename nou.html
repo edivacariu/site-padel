@@ -236,12 +236,14 @@
           <div><label for="bd">Ziua</label><input id="bd" type="date"></div>
           <div><label for="bo">Ora</label><select id="bo"></select></div>
         </div>
-        <label>Cât joci</label>
-        <div class="dur">
-          <label><input type="radio" name="dur" value="60 min">1 oră</label>
-          <label><input type="radio" name="dur" value="90 min" checked>1 oră și jumătate</label>
-          <label><input type="radio" name="dur" value="120 min">2 ore</label>
-        </div>
+        <label for="bdu">Cât joci</label>
+        <select id="bdu">
+          <option>1 oră</option>
+          <option selected>1 oră și jumătate</option>
+          <option>2 ore</option>
+          <option>2 ore și jumătate</option>
+          <option>3 ore</option>
+        </select>
         <div class="err" id="be" role="alert"></div>
         <button class="btn" type="submit">Rezervă pe WhatsApp</button>
         <p class="alt">sau <a href="https://padelrankup.com/clubs/enjoy-padel-botosani-romania" target="_blank">rezervă în aplicație</a></p>
@@ -571,7 +573,7 @@
       var luni=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
       $('bf').addEventListener('submit',function(e){
         e.preventDefault();
-        var n=$('bn').value.trim(),dv=$('bd').value,ov=$('bo').value,du=(document.querySelector('input[name=dur]:checked')||{}).value||'90 min';
+        var n=$('bn').value.trim(),dv=$('bd').value,ov=$('bo').value,du=$('bdu').value;
         if(!n){$('be').textContent='Scrie-ți numele.';$('bn').focus();return}
         if(!dv){$('be').textContent='Alege ziua.';return}
         $('be').textContent='';
