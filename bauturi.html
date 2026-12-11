@@ -290,7 +290,9 @@ async function loadDrinks() {
   try {
     const res = await fetch(WORKER + '/drinks');
     if (!res.ok) throw new Error();
-    allDrinks = await res.json();
+    // Produsele cu stoc epuizat nu se mai afiseaza pe site (le tratam ca
+    // inactive); reapar automat cand pui stoc din admin.
+    allDrinks = (await res.json()).map(d => (d.stock || 0) > 0 ? d : { ...d, active: 0 });
     renderPage();
   } catch(e) {
     document.getElementById('mainContainer').innerHTML = '<div class="empty-state">⚠️ Nu s-au putut încărca băuturile.</div>';
