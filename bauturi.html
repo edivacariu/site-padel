@@ -301,6 +301,7 @@ function renderPage() {
   let html = '';
   const order = ['apa', 'pepsi-05', 'pepsi-doza', 'sucuri', 'racoritoare', 'energizante'];
 
+  let energizanteLabel = false;
   order.forEach(key => {
     const g = GROUPS[key];
     // Daca grupul mai are o singura varianta activa (celelalte au fost
@@ -311,6 +312,7 @@ function renderPage() {
       .filter(Boolean);
     if (activeVariants.length === 0) return;
     if (g.catLabel) html += `<div class="cat-label">${g.catLabel}</div>`;
+    if (key === 'energizante') energizanteLabel = true;
     if (activeVariants.length === 1) {
       html += buildSingleCard(activeVariants[0]);
     } else {
@@ -318,8 +320,12 @@ function renderPage() {
     }
   });
 
-  // Individual: RockStar
+  // Individual: Red Bull + RockStar (sub "Energizante"; eticheta apare si
+  // daca Mountain Dew nu e activ)
+  const redbull = allDrinks.find(d => d.name === 'RED BULL' && d.active);
   const rockstar = allDrinks.find(d => d.name === 'Energizant RockStar' && d.active);
+  if ((redbull || rockstar) && !energizanteLabel) html += `<div class="cat-label">Energizante</div>`;
+  if (redbull) html += buildSingleCard(redbull);
   if (rockstar) html += buildSingleCard(rockstar);
 
   // Bere

@@ -312,6 +312,7 @@ const COST_MAP = [
   { match: (n,p) => n.includes('Cooler'),                                           cost: 4.50 },
   { match: (n,p) => n.includes('Apa cu vitamine'),                                   cost: 5.60 },
   { match: (n,p) => n.includes('RockStar') || n.includes('Rockstar'),              cost: 3.73 },
+  { match: (n,p) => n.includes('RED BULL') || n.includes('Red Bull'),               cost: 5.76 },
   { match: (n,p) => n.includes('PRIGAT') && (n.includes('psuni') || n.includes('banane')), cost: 4.45 },
   { match: (n,p) => n.includes('PRIGAT'),                                           cost: 4.45 },
   { match: (n,p) => n.includes('LIPTON'),                                           cost: 4.43 },
@@ -344,7 +345,7 @@ function calcProfit(drinks) {
 }
 
 // Grupare vizuala (nu schimba categoria din baza de date)
-const CATEGORY_DISPLAY_GROUP = { 'Ice Tea': 'Sucuri naturale', 'Aqua Flavours': 'Apă' };
+const CATEGORY_DISPLAY_GROUP = { 'Ice Tea': 'Sucuri naturale', 'Aqua Flavours': 'Apă', 'Energizante': 'Alte răcoritoare' };
 const CAT_ORDER = ['Pepsi', 'Alte răcoritoare', 'Sucuri naturale', 'Apă', 'Cooler'];
 const LOW = 3;
 const $ = id => document.getElementById(id);
