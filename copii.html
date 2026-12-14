@@ -354,9 +354,11 @@
         `Telefon: ${v('phone')}`,
       ].join('\n').replace(/\n{3,}/g, '\n\n');
 
+      if (window.epTrack) epTrack('form');
       window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
       document.getElementById('done').style.display = 'block';
     });
   </script>
+  <script src="t.js" defer></script>
 </body>
 </html>

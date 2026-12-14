@@ -179,6 +179,16 @@
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 
   .hide{display:none!important}
+  .adt{margin-top:14px;overflow-x:auto}
+  .adt table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+  .adt th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .adt td{padding:10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .adt td.n,.adt th.n{text-align:right}
+  .adt tr.camp td{font-weight:700;background:#f6faf7}
+  .adt td small{display:block;color:var(--muted);font-size:12px;font-weight:500}
+  .code{margin-top:12px;background:#0f1a14;color:#c6f6d5;border-radius:12px;padding:12px 14px;font:13px/1.5 ui-monospace,Menlo,monospace;word-break:break-all}
+  .col b.ad{background:linear-gradient(180deg,#4ade80,var(--green-d))}
+  .col b.org{background:#dfe6e1;border-radius:3px 3px 0 0}
   @media (min-width:700px){.modal{align-items:center}}
   @media (max-width:860px){.stats{grid-template-columns:repeat(2,1fr)}}
   @media (max-width:560px){
@@ -237,13 +247,14 @@
         <div class="tabs" role="tablist">
           <button class="tab on" id="t-fridge" onclick="tab('fridge')">Frigider</button>
           <button class="tab" id="t-ist" onclick="tab('ist')">Vânzări</button>
+          <button class="tab" id="t-ads" onclick="tab('ads')">Reclame</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="wrap" style="padding-bottom:60px">
-    <div class="stats">
+    <div class="stats" id="fridgeStats">
       <div class="stat hl"><div class="k">Vândute azi</div><div class="v" id="s-today">—</div><div class="s" id="s-today-lei">&nbsp;</div></div>
       <div class="stat"><div class="k">În frigider</div><div class="v" id="s-stock">—</div><div class="s" id="s-active">&nbsp;</div></div>
       <div class="stat"><div class="k">Încasări totale</div><div class="v" id="s-rev">—</div><div class="s">de când ai frigiderul</div></div>
@@ -274,6 +285,39 @@
         <h3>Pe zile</h3>
         <div class="sub">Apasă pe o zi ca să vezi ce s-a vândut.</div>
         <div class="days" id="days"><div class="empty">Se încarcă…</div></div>
+      </div>
+    </section>
+    <!-- RECLAME -->
+    <section id="v-ads" class="hide">
+      <div class="stats" style="margin-top:-44px">
+        <div class="stat hl"><div class="k">Vizitatori din reclame</div><div class="v" id="a-vis">—</div><div class="s" id="a-vis-s">&nbsp;</div></div>
+        <div class="stat"><div class="k">Formulare copii trimise</div><div class="v" id="a-form">—</div><div class="s" id="a-form-s">&nbsp;</div></div>
+        <div class="stat"><div class="k">Click pe WhatsApp</div><div class="v" id="a-wa">—</div><div class="s" id="a-wa-s">&nbsp;</div></div>
+        <div class="stat"><div class="k">Apeluri + rezervări</div><div class="v" id="a-tel">—</div><div class="s" id="a-tel-s">&nbsp;</div></div>
+      </div>
+      <div class="tools">
+        <div class="chips" id="adRange">
+          <button class="chip" data-d="1" onclick="setAdRange(1)">Azi</button>
+          <button class="chip on" data-d="7" onclick="setAdRange(7)">7 zile</button>
+          <button class="chip" data-d="30" onclick="setAdRange(30)">30 zile</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Pe zile</h3>
+        <div class="sub">Vizitatori pe site: verde = din reclame, gri = restul</div>
+        <div class="chart" id="adChart"></div>
+      </div>
+      <div class="panel">
+        <h3>Pe campanii și reclame</h3>
+        <div class="sub">Care reclamă aduce oameni și câți dintre ei trimit formularul sau scriu pe WhatsApp.</div>
+        <div id="adTable" class="adt"><div class="empty">Se încarcă…</div></div>
+      </div>
+      <div class="panel">
+        <h3>Cum legi reclamele de contorul ăsta</h3>
+        <div class="sub">În Meta Ads Manager, la fiecare reclamă care trimite pe site: <b>Destinație → Parametri URL</b>, lipește exact rândul de mai jos. Facebook completează singur numele campaniei și al reclamei.</div>
+        <div class="code" id="utmCode">utm_source=facebook&amp;utm_medium=paid&amp;utm_campaign={{campaign.name}}&amp;utm_content={{ad.name}}</div>
+        <button class="btn" style="margin-top:10px" onclick="copyUtm(this)">Copiază</button>
+        <div class="sub" style="margin-top:12px">Reclamele cu buton de WhatsApp direct nu trec prin site, așa că rezultatele lor le vezi doar în Meta Ads Manager (la „Conversații începute”).</div>
       </div>
     </section>
   </main>
@@ -398,6 +442,7 @@ async function refreshAll(quiet) {
     try { hist = await r3.json(); if (!Array.isArray(hist)) hist = []; } catch(e) { hist = []; }
     $('upd').textContent = 'Actualizat la ' + new Date().toLocaleTimeString('ro-RO', {hour:'2-digit', minute:'2-digit'});
     stats(); render(); renderHist();
+    if (!$('v-ads').classList.contains('hide')) loadAds();
   } catch(e) {
     if (!quiet) $('list').innerHTML = '<div class="empty">Nu am putut încărca datele. Verifică internetul și apasă Reîncarcă.<br><small>' + esc(e.message) + '</small></div>';
   } finally { b.classList.remove('spin'); }
@@ -587,10 +632,69 @@ function renderHist() {
 }
 
 function tab(t) {
-  $('t-fridge').classList.toggle('on', t === 'fridge');
-  $('t-ist').classList.toggle('on', t === 'ist');
-  $('v-fridge').classList.toggle('hide', t !== 'fridge');
-  $('v-ist').classList.toggle('hide', t !== 'ist');
+  ['fridge', 'ist', 'ads'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
+  $('fridgeStats').classList.toggle('hide', t === 'ads');
+  $('helloSub').textContent = t === 'ads' ? 'Uite ce aduc reclamele.' : 'Uite cum stă frigiderul acum.';
+  if (t === 'ads') loadAds();
+}
+
+/* ---------- reclame ---------- */
+let adEvents = null, adRange = 7;
+const roDay = ts => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Bucharest', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(String(ts).replace(' ', 'T') + 'Z'));
+async function loadAds() {
+  try {
+    const r = await fetch(WORKER_URL + '/ad-stats?pass=' + PASS);
+    if (!r.ok) throw new Error('(' + r.status + ')');
+    adEvents = (await r.json()).map(e => Object.assign(e, { day: roDay(e.ts) }));
+    renderAds();
+  } catch (e) { $('adTable').innerHTML = '<div class="empty">Nu am putut încărca datele despre reclame. ' + esc(e.message) + '</div>'; }
+}
+function setAdRange(d) {
+  adRange = d;
+  document.querySelectorAll('#adRange .chip').forEach(c => c.classList.toggle('on', +c.dataset.d === d));
+  renderAds();
+}
+function dayKeys(n) {
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) out.push(roDay(new Date(Date.now() - i * 864e5).toISOString().slice(0, 19).replace('T', ' ')));
+  return out;
+}
+function renderAds() {
+  if (!adEvents) return;
+  const days = dayKeys(adRange), set = new Set(days);
+  const ev = adEvents.filter(e => set.has(e.day));
+  const ad = ev.filter(e => e.src && e.src !== 'direct');
+  const uniq = (arr, ty) => new Set(arr.filter(e => e.ev === ty).map(e => e.sid)).size;
+  const cnt = (arr, ty) => arr.filter(e => e.ev === ty).length;
+  const allVis = uniq(ev, 'view'), adVis = uniq(ad, 'view');
+  const pct = (a, b) => b ? Math.round(a * 100 / b) + '%' : '—';
+  $('a-vis').textContent = adVis;
+  $('a-vis-s').textContent = 'din ' + allVis + ' vizitatori în total';
+  $('a-form').textContent = cnt(ad, 'form');
+  $('a-form-s').textContent = cnt(ev, 'form') + ' în total · ' + pct(cnt(ad, 'form'), adVis) + ' din vizitatori';
+  $('a-wa').textContent = cnt(ad, 'wa');
+  $('a-wa-s').textContent = cnt(ev, 'wa') + ' în total pe site';
+  $('a-tel').textContent = cnt(ad, 'tel') + cnt(ad, 'book');
+  $('a-tel-s').textContent = cnt(ad, 'tel') + ' apeluri · ' + cnt(ad, 'book') + ' rezervări';
+  // grafic pe zile (ultimele 14 zile sau intervalul ales, minim 7)
+  const cd = dayKeys(Math.max(adRange, 14));
+  const per = cd.map(d => { const x = adEvents.filter(e => e.day === d && e.ev === 'view'); const a = new Set(x.filter(e => e.src !== 'direct').map(e => e.sid)).size; return { d, a, o: new Set(x.map(e => e.sid)).size - a }; });
+  const mx = Math.max(1, ...per.map(p => p.a + p.o));
+  $('adChart').innerHTML = per.map((p, i) => `<div class="col${i === per.length - 1 ? ' today' : ''}"><span class="tip">${p.a + p.o || ''}</span>
+    <b class="org" style="height:${p.o / mx * 100}%;min-height:${p.o ? 3 : 0}px"></b><b class="ad" style="height:${p.a / mx * 100}%;min-height:${p.a ? 3 : 0}px;border-radius:${p.o ? '0' : '8px 8px'} 3px 3px"></b>
+    <em>${p.d.slice(8)}.${p.d.slice(5, 7)}</em></div>`).join('');
+  // tabel campanii → reclame
+  const camps = {};
+  ad.forEach(e => { const c = camps[e.camp || '(fără nume)'] ||= {}; (c[e.ad || '(fără nume)'] ||= []).push(e); });
+  const row = (name, arr, cls, sub) => { const v = uniq(arr, 'view'), f = cnt(arr, 'form'); return `<tr class="${cls}"><td>${esc(name)}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="n">${v}</td><td class="n">${f}</td><td class="n">${cnt(arr, 'wa')}</td><td class="n">${cnt(arr, 'tel') + cnt(arr, 'book')}</td><td class="n">${pct(f + cnt(arr, 'wa') + cnt(arr, 'tel') + cnt(arr, 'book'), v)}</td></tr>`; };
+  const keys = Object.keys(camps).sort((a, b) => Object.values(camps[b]).flat().length - Object.values(camps[a]).flat().length);
+  $('adTable').innerHTML = keys.length ? `<table><thead><tr><th>Campanie / reclamă</th><th class="n">Vizitatori</th><th class="n">Formulare</th><th class="n">WhatsApp</th><th class="n">Apel / rez.</th><th class="n">Conversie</th></tr></thead><tbody>${
+    keys.map(k => row(k, Object.values(camps[k]).flat(), 'camp', 'campanie') + Object.keys(camps[k]).sort().map(a => row(a, camps[k][a], '', '')).join('')).join('')
+  }</tbody></table>` : '<div class="empty">Încă nu a venit nimeni de pe reclame în perioada asta.<br><small>Pune parametrii URL de mai jos în reclame și aici apar rezultatele.</small></div>';
+}
+function copyUtm(b) {
+  const t = $('utmCode').textContent;
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { b.textContent = 'Copiat ✓'; setTimeout(() => b.textContent = 'Copiază', 1500); }).catch(() => {});
 }
 
 try { if (sessionStorage.getItem('ep_admin') === '1') start(); } catch(e) {}

@@ -568,6 +568,7 @@
       var zile=['duminică','luni','marți','miercuri','joi','vineri','sâmbătă'];
       var luni=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
       $('bf').addEventListener('submit',function(e){
+        if(window.epTrack&&$('bn').value.trim()) epTrack('book');
         e.preventDefault();
         var n=$('bn').value.trim(),dv=$('bd').value,ov=$('bo').value,du=$('bdu').value;
         if(!n){$('be').textContent='Scrie-ți numele.';$('bn').focus();return}
@@ -637,5 +638,6 @@
 
   <!-- NETOPIA Payments Logo -->
   <script src="https://mny.ro/npId.js?p=165281" type="text/javascript" data-version="vertical" data-contrast-color="#ffffff"></script>
+  <script src="t.js" defer></script>
 </body>
 </html>
