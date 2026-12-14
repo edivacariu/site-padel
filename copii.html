@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Antrenamente de padel pentru copii | Enjoy Padel Botoșani</title>
-  <meta name="description" content="Antrenamente de padel pentru copii în Botoșani: individual, grupă de 2 sau grupă de 4. Calculează prețul și înscrie-ți copilul." />
+  <meta name="description" content="Antrenamente de padel pentru copii în Botoșani: individual, grupă de 2 sau grupă de 4. Înscrie-ți copilul în 1 minut." />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -133,52 +133,23 @@
     <a class="back" href="./">← Enjoy Padel Botoșani</a>
     <div class="kicker">Padel pentru copii · 6–14 ani</div>
     <h1>Antrenamente<br>de padel pentru copii</h1>
-    <p class="lead">Cu antrenor, pe terenuri acoperite și încălzite. Alegi formatul, de câte ori pe săptămână vine copilul și în ce zile. Prețul îl vezi pe loc.</p>
+    <p class="lead">Cu antrenor, pe terenuri acoperite și încălzite. Completezi formularul de mai jos în 1 minut, iar noi te contactăm pentru grupă, oră și preț.</p>
     <div class="pills">
       <span class="pill">🎾 Individual, grupă de 2 sau de 4</span>
-      <span class="pill">🕙 10:00 – 18:00</span>
-      <span class="pill">🏠 2 terenuri indoor</span>
+      <span class="pill">🔥 Terenuri încălzite</span>
+      <span class="pill">👧 Clasele I – VIII</span>
     </div>
   </header>
 
   <main class="wrap">
 
-    <h2>Prețuri</h2>
-    <p class="hint">Prețul e pentru un copil. Abonamentul acoperă 4 săptămâni. Sâmbăta și duminica prețul e cu 30% mai mare.</p>
-
-    <div class="plans" id="plans"></div>
-
     <h2 id="inscriere">Înscrie-ți copilul</h2>
-    <p class="hint">Completezi în 1 minut. Îți confirmăm grupa și ora pe WhatsApp sau la telefon.</p>
+    <p class="hint">Completezi în 1 minut. Te contactăm noi pe WhatsApp sau la telefon ca să stabilim grupa, ora și prețul. Prețul depinde de câți copii sunt în grupă și de ora antrenamentului.</p>
 
     <form id="form" novalidate>
       <div class="step">
-        <div class="step-title"><span>1.</span>Formatul antrenamentului</div>
-        <div class="choices c3" id="formats"></div>
-      </div>
-
-      <div class="step">
-        <div class="step-title"><span>2.</span>De câte ori pe săptămână?</div>
-        <div class="choices c3" id="freqs"></div>
-      </div>
-
-      <div class="step">
-        <div class="step-title"><span>3.</span>În ce zile? <small style="color:var(--muted);font-weight:500" id="daysHint"></small></div>
-        <div class="choices c7" id="days"></div>
-      </div>
-
-      <div class="step">
-        <div class="step-title"><span>4.</span>Ce interval vă convine?</div>
-        <div class="choices c4" id="slots"></div>
-      </div>
-
-      <div class="summary" id="summary"></div>
-
-      <div class="step">
-        <div class="step-title"><span>5.</span>Datele voastre</div>
+        <div class="step-title"><span>1.</span>Despre copil</div>
         <div class="fields">
-          <div class="field"><label for="parent">Numele părintelui *</label><input id="parent" autocomplete="name" required></div>
-          <div class="field"><label for="phone">Telefon *</label><input id="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" required></div>
           <div class="field"><label for="child">Prenumele copilului *</label><input id="child" required></div>
           <div class="field"><label for="age">Vârsta copilului *</label>
             <select id="age" required>
@@ -194,8 +165,45 @@
               <option>Joacă de ceva vreme</option>
             </select>
           </div>
+          <div class="field"><label for="sport">Face acum și alt sport? (opțional)</label><input id="sport" placeholder="ex: înot, fotbal, dans"></div>
+          <div class="field"><label for="racket">Are paletă de padel?</label>
+            <select id="racket">
+              <option>Nu, folosește una de la voi</option>
+              <option>Da, are paleta lui</option>
+            </select>
+          </div>
           <div class="field"><label for="friend">Vine cu un frate sau prieten? (opțional)</label><input id="friend" placeholder="ex: Andrei, 9 ani"></div>
-          <div class="field full"><label for="notes">Alte detalii (opțional)</label><textarea id="notes" placeholder="ex: iese de la școală la 13:00, preferă marțea..."></textarea></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>2.</span>Formatul antrenamentului</div>
+        <div class="choices c3" id="formats"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>3.</span>De câte ori pe săptămână?</div>
+        <div class="choices c3" id="freqs"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>4.</span>În ce zile? <small style="color:var(--muted);font-weight:500" id="daysHint"></small></div>
+        <div class="choices c7" id="days"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span>5.</span>Ce interval vă convine?</div>
+        <div class="choices c4" id="slots"></div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+
+      <div class="step">
+        <div class="step-title"><span>6.</span>Datele părintelui</div>
+        <div class="fields">
+          <div class="field"><label for="parent">Numele părintelui *</label><input id="parent" autocomplete="name" required></div>
+          <div class="field"><label for="phone">Telefon *</label><input id="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" required></div>
+          <div class="field full"><label for="notes">Alte detalii (opțional)</label><textarea id="notes" placeholder="ex: iese de la școală la 13:00, preferă marțea, orice ar trebui să știe antrenorul..."></textarea></div>
         </div>
       </div>
 
@@ -216,7 +224,7 @@
       <details><summary>Cum se formează grupele?</summary>
         <p>Grupele le formăm noi, după vârstă și nivel, ca toți copiii din grupă să joace la fel de bine. O grupă începe când are toți copiii (2 sau 4). Până atunci îți spunem cât mai e de așteptat. Dacă vii cu un frate sau un prieten, grupa se formează mai repede.</p></details>
       <details><summary>Cum se plătește?</summary>
-        <p>Abonamentul se plătește la început, pentru 4 săptămâni. Ședințele fixe (aceeași zi și oră în fiecare săptămână) sunt păstrate pentru copilul tău cât timp abonamentul e activ.</p></details>
+        <p>Plata se face pe abonament, la începutul fiecărei luni de antrenamente. Prețul ți-l spunem când te contactăm, în funcție de câți copii sunt în grupă și de ora antrenamentului. Ședințele fixe (aceeași zi și oră în fiecare săptămână) sunt păstrate pentru copilul tău cât timp abonamentul e activ.</p></details>
       <details><summary>Ce se întâmplă dacă lipsește?</summary>
         <p>La grupe, ședința ratată nu se returnează, pentru că locul în grupă rămâne ocupat. Dacă anunți cu cel puțin 24 de ore înainte, încercăm să o recuperăm în aceeași lună, într-o grupă cu loc liber. La antrenamentul individual, ședința anunțată cu 24 de ore înainte se reprogramează.</p></details>
       <details><summary>Ce trebuie să aibă copilul?</summary>
@@ -230,41 +238,20 @@
   <footer>© 2026 ENJOYPADEL S.R.L. · CUI 54726526 · <a href="./" style="color:inherit">enjoypadel.ro</a></footer>
 
   <script>
-    // ── SETĂRI DE PREȚ ─────────────────────────────────────────
-    // O oră de antrenament = 200 lei în cursul săptămânii, oricare ar fi formatul.
-    const HOUR_PRICE = 200;          // lei / oră, luni–vineri
-    const WEEKEND_MARKUP = 0.30;     // +30% sâmbătă și duminică
-    const WEEKS = 4;                 // un abonament = 4 săptămâni
     const WHATSAPP = '40774398456';
 
     const FORMATS = [
-      { id: 'ind', name: 'Individual', who: '1 copil + antrenor', kids: 1, short: '1 la 1' },
-      { id: 'g2',  name: 'Grupă de 2', who: '2 copii + antrenor', kids: 2, short: 'grupă 2' },
-      { id: 'g4',  name: 'Grupă de 4', who: '4 copii + antrenor', kids: 4, short: 'grupă 4' },
+      { id: 'ind', name: 'Individual', who: '1 copil + antrenor' },
+      { id: 'g2',  name: 'Grupă de 2', who: '2 copii + antrenor' },
+      { id: 'g4',  name: 'Grupă de 4', who: '4 copii + antrenor' },
     ];
     const FREQS = [1, 2, 3];
     const DAYS = [
       { id: 'L', name: 'Luni' }, { id: 'Ma', name: 'Marți' }, { id: 'Mi', name: 'Miercuri' },
       { id: 'J', name: 'Joi' }, { id: 'V', name: 'Vineri' },
-      { id: 'S', name: 'Sâmbătă', wknd: true }, { id: 'D', name: 'Duminică', wknd: true },
+      { id: 'S', name: 'Sâmbătă' }, { id: 'D', name: 'Duminică' },
     ];
     const SLOTS = ['10:00 – 12:00', '12:00 – 14:00', '14:00 – 16:00', '16:00 – 18:00'];
-
-    const perSession = (f, wknd) => Math.round(HOUR_PRICE * (wknd ? 1 + WEEKEND_MARKUP : 1) / f.kids);
-    const lei = n => n.toLocaleString('ro-RO') + ' lei';
-
-    // ── tabel de prețuri ──
-    document.getElementById('plans').innerHTML = FORMATS.map(f => `
-      <div class="plan ${f.id === 'g4' ? 'best' : ''}">
-        ${f.id === 'g4' ? '<span class="tag">Cel mai ales</span>' : ''}
-        <h3>${f.name}</h3>
-        <div class="who">${f.who}</div>
-        <div class="price">${perSession(f, false)} lei <small>/ ședință</small></div>
-        <div class="wk">Weekend: ${perSession(f, true)} lei / ședință</div>
-        <ul>
-          ${FREQS.map(n => `<li><span>${n}× pe săptămână</span><b>${lei(perSession(f, false) * n * WEEKS)}</b></li>`).join('')}
-        </ul>
-      </div>`).join('');
 
     // ── opțiuni formular ──
     const radio = (group, value, html, checked) => `
@@ -272,12 +259,12 @@
       <label for="${group}-${value}">${html}</label></div>`;
 
     document.getElementById('formats').innerHTML = FORMATS.map((f, i) =>
-      radio('format', f.id, `${f.name}<small>${perSession(f, false)} lei / ședință</small>`, f.id === 'g4')).join('');
+      radio('format', f.id, `${f.name}<small>${f.who}</small>`, f.id === 'g4')).join('');
     document.getElementById('freqs').innerHTML = FREQS.map(n =>
       radio('freq', n, `${n}× <small>pe săptămână</small>`, n === 1)).join('');
     document.getElementById('days').innerHTML = DAYS.map(d => `
-      <div class="choice day ${d.wknd ? 'wknd' : ''}"><input type="checkbox" name="day" id="day-${d.id}" value="${d.id}">
-      <label for="day-${d.id}">${d.name.slice(0, 3)}<small>${d.wknd ? '+30%' : '&nbsp;'}</small></label></div>`).join('');
+      <div class="choice day"><input type="checkbox" name="day" id="day-${d.id}" value="${d.id}">
+      <label for="day-${d.id}">${d.name.slice(0, 3)}</label></div>`).join('');
     document.getElementById('slots').innerHTML = SLOTS.map((s, i) =>
       `<div class="choice"><input type="checkbox" name="slot" id="slot-${i}" value="${s}">
        <label for="slot-${i}">${s}</label></div>`).join('');
@@ -288,9 +275,7 @@
       const freq = +$('input[name=freq]:checked').value;
       const days = [...document.querySelectorAll('input[name=day]:checked')].map(i => DAYS.find(d => d.id === i.value));
       const slots = [...document.querySelectorAll('input[name=slot]:checked')].map(i => i.value);
-      const wk = days.filter(d => !d.wknd).length, we = days.filter(d => d.wknd).length;
-      const weekly = wk * perSession(f, false) + we * perSession(f, true);
-      return { f, freq, days, slots, wk, we, weekly, total: weekly * WEEKS };
+      return { f, freq, days, slots };
     };
 
     function refresh() {
@@ -300,16 +285,11 @@
       $('#daysHint').textContent = `(alege ${s.freq} ${s.freq === 1 ? 'zi' : 'zile'})`;
 
       const picked = s.days.length === s.freq;
-      // dacă nu a ales încă zilele, arată prețul pentru zile lucrătoare
-      const est = picked ? s.total : perSession(s.f, false) * s.freq * WEEKS;
-      const sessions = s.freq * WEEKS;
       $('#summary').innerHTML = `
         <div class="row"><span>Format</span><b>${s.f.name}</b></div>
-        <div class="row"><span>Ședințe</span><b>${s.freq}× pe săptămână · ${sessions} ședințe</b></div>
+        <div class="row"><span>Ședințe</span><b>${s.freq}× pe săptămână</b></div>
         <div class="row"><span>Zile</span><b>${picked ? s.days.map(d => d.name).join(', ') : 'nealese încă'}</b></div>
-        ${s.we ? `<div class="row"><span>Weekend (+30%)</span><b>${s.we} ${s.we === 1 ? 'ședință' : 'ședințe'} / săptămână</b></div>` : ''}
-        <div class="total"><span>Abonament 4 săptămâni</span><b>${lei(est)}</b></div>
-        <div class="note">${picked ? 'Prețul pentru un copil.' : 'Preț calculat pentru zile din timpul săptămânii. Alege zilele ca să vezi prețul exact.'}</div>`;
+        <div class="note">Prețul ți-l spunem noi când te contactăm. Depinde de câți copii sunt în grupă și de ora antrenamentului.</div>`;
     }
 
     document.getElementById('form').addEventListener('change', e => {
@@ -342,11 +322,12 @@
         '',
         `Copil: ${v('child')}, ${v('age')}`,
         `Nivel: ${v('level')}`,
+        v('sport') ? `Alt sport: ${v('sport')}` : '',
+        `Paletă: ${v('racket')}`,
         `Format: ${s.f.name}`,
         `Ședințe: ${s.freq}× pe săptămână`,
         `Zile: ${s.days.map(d => d.name).join(', ')}`,
         `Interval: ${s.slots.join(' / ')}`,
-        `Abonament 4 săptămâni: ${lei(s.total)}`,
         v('friend') ? `Vine cu: ${v('friend')}` : '',
         v('notes') ? `Detalii: ${v('notes')}` : '',
         '',
