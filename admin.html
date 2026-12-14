@@ -662,7 +662,8 @@ function dayKeys(n) {
 function renderAds() {
   if (!adEvents) return;
   const days = dayKeys(adRange), set = new Set(days);
-  const ev = adEvents.filter(e => set.has(e.day));
+  const EVS = new Set(['view', 'wa', 'tel', 'form', 'book']);
+  const ev = adEvents.filter(e => set.has(e.day) && EVS.has(e.ev));
   const ad = ev.filter(e => e.src && e.src !== 'direct');
   const uniq = (arr, ty) => new Set(arr.filter(e => e.ev === ty).map(e => e.sid)).size;
   const cnt = (arr, ty) => arr.filter(e => e.ev === ty).length;
