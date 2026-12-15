@@ -433,6 +433,7 @@ function buildCatNav() {
   const mark = () => {
     let cur = heads[0].id;
     heads.forEach(h => { if (h.getBoundingClientRect().top < 160) cur = h.id; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = heads[heads.length - 1].id;
     chips.forEach(c => {
       const on = c.dataset.t === cur;
       if (on && !c.classList.contains('on')) c.scrollIntoView({ inline: 'center', block: 'nearest' });
