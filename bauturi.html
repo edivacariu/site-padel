@@ -696,6 +696,7 @@ function openCartModal() {
       <div class="modal-sub">Verifică înainte de plată</div>
       ${lines}
       <div class="total-line"><span>Total</span><span class="total-amount">${total} lei</span></div>
+      ${(() => { const c = getCustomerData(); return c ? `<div style="margin-top:14px;font-size:13px;color:var(--text-muted);display:flex;justify-content:space-between;gap:10px;align-items:center"><span>Factura pe: <b style="color:var(--text)">${esc(c.prenume)} ${esc(c.nume)}</b></span><button onclick="editCustomerData()" style="background:none;border:none;color:var(--green);font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:4px 0">Schimbă datele</button></div>` : ''; })()}
       <button class="modal-pay-btn" onclick="processPayment()">💳 Plătește ${total} lei</button>
       <button class="modal-cancel-btn" onclick="closeModal()">Înapoi</button>
     </div>`;
@@ -706,23 +707,60 @@ function closeModalOutside(e) { if (e.target === document.getElementById('modalO
 
 // ── CUSTOMER DATA (localStorage, 1 an) ───────────────────────
 const LS_KEY = 'enjoypadel_customer';
+const CK_KEY = 'ep_client';
 const LS_TTL = 365 * 24 * 60 * 60 * 1000; // 1 an în ms
+// Datele de factura se tin in 2 locuri (localStorage + cookie), ca sa
+// supravietuiasca daca unul dintre ele e sters. La fiecare vizita si la
+// fiecare plata termenul de 1 an se reia de la zero, deci un client care
+// cumpara macar o data pe an nu mai e intrebat niciodata.
 
-function getCustomerData() {
+function readLS() {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return null;
     const { data, expires } = JSON.parse(raw);
-    if (Date.now() > expires) { localStorage.removeItem(LS_KEY); return null; }
-    return data; // { prenume, nume, adresa }
+    if (!data || Date.now() > expires) return null;
+    return data;
   } catch(e) { return null; }
+}
+function readCookie() {
+  try {
+    const m = document.cookie.match(new RegExp('(?:^|; )' + CK_KEY + '=([^;]*)'));
+    if (!m) return null;
+    const { data, expires } = JSON.parse(decodeURIComponent(m[1]));
+    if (!data || Date.now() > expires) return null;
+    return data;
+  } catch(e) { return null; }
+}
+function validCustomer(d) { return d && d.prenume && d.nume && d.adresa; }
+
+function getCustomerData() {
+  const d = readLS() || readCookie();
+  return validCustomer(d) ? d : null;
 }
 
 function saveCustomerData(data) {
-  localStorage.setItem(LS_KEY, JSON.stringify({
-    data,
-    expires: Date.now() + LS_TTL
-  }));
+  const box = JSON.stringify({ data, expires: Date.now() + LS_TTL });
+  try { localStorage.setItem(LS_KEY, box); } catch(e) {}
+  try {
+    document.cookie = CK_KEY + '=' + encodeURIComponent(box) + '; max-age=' + (365 * 24 * 60 * 60) +
+      '; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+  } catch(e) {}
+}
+
+// La fiecare deschidere a paginii: reimprospatam termenul si rescriem in
+// ambele locuri (daca unul a fost sters, il refacem din celalalt).
+(function refreshCustomer() {
+  const d = getCustomerData();
+  if (d) saveCustomerData(d);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e) {}
+})();
+
+function esc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+function editCustomerData() {
+  closeModal();
+  openCustomerModal();
 }
 
 // ── MODAL DATE CLIENT ─────────────────────────────────────────
@@ -766,6 +804,7 @@ function processPayment() {
   // Dacă avem deja datele salvate, mergem direct la plată
   const customer = getCustomerData();
   if (customer) {
+    saveCustomerData(customer); // reia termenul de 1 an de la ultima cumparare
     doProcessPayment(customer);
   } else {
     // Deschide mai întâi modalul de date client
