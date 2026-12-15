@@ -12,54 +12,63 @@
     --bg: #f2f2ef; --card: #fff; --border: #e8e8e4;
     --text: #111110; --text-muted: #999990;
     --green: #1a9e5c; --green-dark: #157a47;
-    --accent: #0e1117; --red: #e53935;
+    --accent: #0e1117; --red: #e53935; --lime: #c6e61a;
     --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 2px 8px rgba(0,0,0,0.04);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
 
-  .top-bar { background: var(--accent); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
-  .top-bar-title { font-size: 16px; font-weight: 700; }
-  .top-bar-sub { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+  .top-bar { background: var(--accent); color: #fff; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .top-bar-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .top-bar-title b { color: var(--lime); }
+  .top-bar-sub { font-size: 12px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+  /* bara cu categorii */
+  .cat-nav { position: sticky; top: 62px; z-index: 40; background: rgba(242,242,239,0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+  .cat-nav-inner { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; scrollbar-width: none; }
+  .cat-nav-inner::-webkit-scrollbar { display: none; }
+  .cat-chip { flex-shrink: 0; border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; white-space: nowrap; }
+  .cat-chip.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .cat-nav:empty { display: none; }
+  /* cum functioneaza */
+  .how { display: flex; gap: 8px; margin: 2px 0 6px; }
+  .how div { flex: 1; background: var(--accent); color: #fff; border-radius: 14px; padding: 11px 10px; font-size: 12px; line-height: 1.3; display: flex; align-items: center; gap: 8px; }
+  .how b { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--lime); color: var(--accent); display: flex; align-items: center; justify-content: center; font-size: 13px; }
   .cart-btn { background: var(--green); border: none; border-radius: 10px; color: #fff; padding: 8px 14px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 7px; }
   .cart-btn:hover { background: var(--green-dark); }
   .cart-btn.hidden { opacity: 0; pointer-events: none; }
   .cart-count { background: #fff; color: var(--green-dark); border-radius: 50%; width: 20px; height: 20px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 
   .container { max-width: 640px; margin: 0 auto; padding: 16px 14px 120px; }
-  .cat-label { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; padding: 22px 2px 9px; }
-  .cat-label:first-child { padding-top: 4px; }
+  .cat-label { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; color: var(--text); padding: 26px 2px 10px; scroll-margin-top: 130px; display: flex; align-items: center; gap: 8px; }
+  .cat-label .ce { font-size: 20px; }
 
   /* ── CARD SIMPLU ── */
-  .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 9px; box-shadow: var(--shadow); }
-  .item-img { width: 90px; height: 90px; border-radius: 12px; background: #f5f5f2; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+  .item-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 12px 14px; display: flex; align-items: center; gap: 14px; margin-bottom: 9px; box-shadow: var(--shadow); }
+  .item-img { width: 92px; height: 92px; border-radius: 14px; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
   .item-img img { width: 100%; height: 100%; object-fit: contain; padding: 8px; }
   .item-img .emoji-fb { font-size: 40px; }
   .item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-  .item-name { font-size: 15px; font-weight: 700; }
+  .item-name { font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .item-note { font-size: 12px; color: #6d6d66; line-height: 1.35; }
   .item-size { font-size: 12px; color: var(--text-muted); }
-  .item-price { font-size: 16px; font-weight: 700; color: var(--green); margin-top: 2px; }
+  .item-price { font-size: 17px; font-weight: 800; color: var(--green); margin-top: 2px; }
   .item-oos { font-size: 12px; color: var(--red); font-weight: 600; }
   .item-action { flex-shrink: 0; }
 
   /* ── CARD GRUP ── */
-  .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 9px; box-shadow: var(--shadow); overflow: hidden; }
+  .group-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; margin-bottom: 9px; box-shadow: var(--shadow); overflow: hidden; }
   .group-header { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
 
   /* Poze suprapuse */
-  .group-imgs { position: relative; flex-shrink: 0; width: 90px; height: 90px; }
-  .group-img { position: absolute; width: 65px; height: 65px; border-radius: 10px; background: #f5f5f2; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
-  .group-img:first-child { top: 0; left: 0; z-index: 2; }
-  .group-img:nth-child(2) { bottom: 0; right: 0; z-index: 1; width: 58px; height: 58px; }
-  .group-img:nth-child(3) { bottom: 0; left: 18px; z-index: 0; width: 52px; height: 52px; }
-  .group-img:only-child { top: 50%; left: 50%; transform: translate(-50%,-50%); width: 80px; height: 80px; }
-  .group-img img { width: 100%; height: 100%; object-fit: contain; padding: 6px; }
+  .group-imgs { flex-shrink: 0; width: 96px; height: 92px; display: flex; align-items: flex-end; justify-content: center; gap: 1px; background: #fff; border-radius: 14px; padding: 4px 3px; }
+  .group-img { flex: 1; min-width: 0; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .group-img img { width: 100%; height: 100%; object-fit: contain; }
   .group-img .emoji-fb { font-size: 28px; }
 
   .group-header-info { flex: 1; min-width: 0; }
   .group-title { font-size: 15px; font-weight: 700; }
   .group-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
-  .group-price-range { font-size: 20px; font-weight: 800; color: var(--green); margin-top: 4px; }
+  .group-price-range { font-size: 18px; font-weight: 800; color: var(--green); margin-top: 4px; }
 
   .group-toggle { background: none; border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background 0.15s; white-space: nowrap; flex-shrink: 0; }
   .group-toggle:hover { background: #f5f5f2; }
@@ -74,7 +83,8 @@
   .variant-img { width: 52px; height: 52px; border-radius: 8px; background: #f5f5f2; flex-shrink: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
   .variant-img img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
   .variant-img .emoji-fb { font-size: 24px; }
-  .variant-name { flex: 1; font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .variant-name { flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .variant-name small { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); }
   .variant-price { font-size: 13px; font-weight: 700; color: var(--green); margin-right: 6px; white-space: nowrap; }
   .variant-qty { display: flex; align-items: center; background: #f0f0ec; border-radius: 8px; padding: 2px; flex-shrink: 0; }
   .vqty-btn { width: 30px; height: 30px; border: none; background: transparent; border-radius: 6px; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text); transition: background 0.12s; }
@@ -92,7 +102,7 @@
   .qty-btn.plus { background: var(--accent); color: #fff; }
   .qty-btn.plus:hover { background: #2a2f3a; }
   .qty-num { width: 30px; text-align: center; font-size: 16px; font-weight: 700; font-family: 'DM Mono', monospace; }
-  .add-btn { padding: 10px 16px; background: var(--accent); color: #fff; border: none; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
+  .add-btn { padding: 11px 16px; background: var(--accent); color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; display: flex; align-items: center; gap: 5px; }
   .add-btn:hover { background: #2a2f3a; }
 
   .sticky-bar { position: fixed; bottom: 0; left: 0; right: 0; z-index: 50; padding: 12px 16px 22px; background: linear-gradient(to top, var(--bg) 65%, transparent); display: flex; justify-content: center; pointer-events: none; }
@@ -152,14 +162,15 @@
 
 <div class="top-bar">
   <div>
-    <div class="top-bar-title">🥤 Băuturi & Răcoritoare</div>
-    <div class="top-bar-sub">Alege, plătești, iei din frigider</div>
+    <div class="top-bar-title">Frigiderul <b>EnjoyPadel</b></div>
+    <div class="top-bar-sub">Alegi · plătești cu cardul · iei din frigider</div>
   </div>
   <button class="cart-btn hidden" id="cartBtn" onclick="openCartModal()">
     Coș <span class="cart-count" id="cartCount">0</span>
   </button>
 </div>
 
+<nav class="cat-nav" id="catNav"></nav>
 <div class="container" id="mainContainer">
   <div class="loading-state"><div class="spinner"></div><div>Se încarcă băuturile...</div></div>
 </div>
@@ -275,6 +286,30 @@ const GROUPS = {
       { name: '7UP',     size: '0.5L', img: '7UP 0.5ML.png' },
     ]
   },
+  'vinuri': {
+    catLabel: 'Vinuri și spumante',
+    title: 'Vin și prosecco',
+    subtitle: 'vin alb mic · prosecco · vin la sticlă mare',
+    imgs: ['Vin Castel Huniade 0.187L.png', 'Prosecco Mionetto 0.2L.png', 'Samburesti chardonnay.png'],
+    variants: [
+      { name: 'Vin alb Castel Huniade', size: '0.187L', img: 'Vin Castel Huniade 0.187L.png', note: 'Sauvignon Blanc, demisec' },
+      { name: 'Prosecco Mionetto',      size: '0.2L',   img: 'Prosecco Mionetto 0.2L.png',    note: 'spumant italian' },
+      { name: 'Samburesti chardonnay',  size: '750ml',  img: 'Samburesti chardonnay.png',     note: 'sticla mare' },
+    ]
+  },
+  'spirtoase': {
+    catLabel: 'Băuturi spirtoase',
+    title: 'Whisky, vodka și gin',
+    subtitle: 'sticle mici, numai bune după meci',
+    imgs: ['Whisky Jameson 0.2L.png', 'Whisky Jack Daniels 0.05L.png', 'Gin Wembley 0.05L.png'],
+    variants: [
+      { name: 'Whisky Jameson',       size: '0.2L',  img: 'Whisky Jameson 0.2L.png' },
+      { name: "Whisky Jack Daniel's", size: '0.05L', img: 'Whisky Jack Daniels 0.05L.png' },
+      { name: "Whisky Ballantine's",  size: '0.05L', img: 'Whisky Ballantines 0.05L.png' },
+      { name: 'Vodka Absolut',        size: '0.2L',  img: 'Vodka Absolut 0.2L.png' },
+      { name: 'Gin Wembley Pink',     size: '0.05L', img: 'Gin Wembley 0.05L.png' },
+    ]
+  },
   'energizante': {
     catLabel: 'Energizante',
     title: 'MOUNTAIN DEW',
@@ -286,6 +321,17 @@ const GROUPS = {
     ]
   },
 };
+
+// Produse cu mai multe arome la frigider, fara alegere pe site
+const NOTES = {
+  'Strongbow cidru': 'mere, coacăze negre sau fructe de pădure · alegi aroma din frigider',
+  'Schweppes': 'Apă tonică sau Bitter Lemon · alegi din frigider',
+};
+const CAT_EMOJI = { 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
+function catHead(label) {
+  const id = 'cat-' + label.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-');
+  return `<div class="cat-label" id="${id}" data-label="${label}"><span class="ce">${CAT_EMOJI[label] || '🥤'}</span>${label}</div>`;
+}
 
 async function loadDrinks() {
   try {
@@ -301,10 +347,11 @@ async function loadDrinks() {
 }
 
 function renderPage() {
-  let html = '';
+  let html = `<div class="how"><div><b>1</b>Alegi băuturile</div><div><b>2</b>Plătești cu cardul</div><div><b>3</b>Le iei din frigider</div></div>`;
   const order = ['apa', 'pepsi-05', 'pepsi-doza', 'sucuri', 'racoritoare', 'energizante'];
 
   let energizanteLabel = false;
+  let racoritoareLabel = false;
   order.forEach(key => {
     const g = GROUPS[key];
     // Daca grupul mai are o singura varianta activa (celelalte au fost
@@ -314,8 +361,14 @@ function renderPage() {
       .map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active))
       .filter(Boolean);
     if (activeVariants.length === 0) return;
-    if (g.catLabel) html += `<div class="cat-label">${g.catLabel}</div>`;
+    if (key === 'energizante') {
+      // Schweppes sta la "Alte Racoritoare", inainte de energizante
+      html += schweppesHtml(racoritoareLabel);
+      racoritoareLabel = true;
+    }
+    if (g.catLabel) html += catHead(g.catLabel);
     if (key === 'energizante') energizanteLabel = true;
+    if (key === 'racoritoare') racoritoareLabel = true;
     if (activeVariants.length === 1) {
       html += buildSingleCard(activeVariants[0]);
     } else {
@@ -327,21 +380,22 @@ function renderPage() {
   // daca Mountain Dew nu e activ)
   const redbull = allDrinks.find(d => d.name === 'RED BULL' && d.active);
   const rockstar = allDrinks.find(d => d.name === 'Energizant RockStar' && d.active);
-  if ((redbull || rockstar) && !energizanteLabel) html += `<div class="cat-label">Energizante</div>`;
+  if (!energizanteLabel) html += schweppesHtml(racoritoareLabel);
+  if ((redbull || rockstar) && !energizanteLabel) html += catHead('Energizante');
   if (redbull) html += buildSingleCard(redbull);
   if (rockstar) html += buildSingleCard(rockstar);
 
-  // Bere
-  const bere = allDrinks.filter(d => d.category === 'Bere' && d.active);
+  // Bere si cidru
+  const bere = allDrinks.filter(d => (d.category === 'Bere' || d.category === 'Cidru') && d.active);
   if (bere.length > 0) {
-    html += `<div class="cat-label">Bere</div>`;
+    html += catHead('Bere și cidru');
     bere.forEach(d => { html += buildSingleCard(d); });
   }
 
   // Cooler — pot fi mai multe produse, fiecare cu cardul lui simplu (+ Adaugă)
   const coolerItems = allDrinks.filter(d => d.category === 'Cooler' && d.active && d.stock > 0);
   if (coolerItems.length > 0) {
-    html += `<div class="cat-label">Cooler</div>`;
+    html += catHead('Cooler');
     coolerItems.forEach(d => { html += buildSingleCard(d); });
   }
 
@@ -351,14 +405,41 @@ function renderPage() {
     html += buildAquaFlavoursCard(flavours);
   }
 
-  // Vinuri
-  const vinuri = allDrinks.filter(d => d.category === 'Vinuri' && d.active && d.stock > 0);
-  if (vinuri.length > 0) {
-    html += `<div class="cat-label">Vinuri</div>`;
-    vinuri.forEach(d => { html += buildSingleCard(d); });
-  }
+  // Vinuri si spumante + Spirtoase — bara care se deschide in jos
+  ['vinuri', 'spirtoase'].forEach(key => {
+    const g = GROUPS[key];
+    const act = g.variants.map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active)).filter(Boolean);
+    if (!act.length) return;
+    html += catHead(g.catLabel);
+    html += act.length === 1 ? buildSingleCard(act[0]) : buildGroupCard(key);
+  });
 
   document.getElementById('mainContainer').innerHTML = html;
+  buildCatNav();
+}
+
+function schweppesHtml(labelShown) {
+  const sw = allDrinks.find(d => d.name === 'Schweppes' && d.active);
+  if (!sw) return '';
+  return (labelShown ? '' : catHead('Alte Răcoritoare')) + buildSingleCard(sw);
+}
+
+function buildCatNav() {
+  const heads = [...document.querySelectorAll('#mainContainer .cat-label')];
+  const nav = document.getElementById('catNav');
+  if (heads.length < 2) { nav.innerHTML = ''; return; }
+  nav.innerHTML = `<div class="cat-nav-inner">${heads.map(h => `<button class="cat-chip" data-t="${h.id}" onclick="document.getElementById('${h.id}').scrollIntoView({behavior:'smooth'})">${CAT_EMOJI[h.dataset.label] || ''} ${h.dataset.label}</button>`).join('')}</div>`;
+  const chips = [...nav.querySelectorAll('.cat-chip')];
+  const mark = () => {
+    let cur = heads[0].id;
+    heads.forEach(h => { if (h.getBoundingClientRect().top < 160) cur = h.id; });
+    chips.forEach(c => {
+      const on = c.dataset.t === cur;
+      if (on && !c.classList.contains('on')) c.scrollIntoView({ inline: 'center', block: 'nearest' });
+      c.classList.toggle('on', on);
+    });
+  };
+  window.onscroll = mark; mark();
 }
 
 function buildGroupCard(groupKey) {
@@ -376,7 +457,7 @@ function buildGroupCard(groupKey) {
   ).join('');
 
   const prices = [...new Set(variants.map(v => v.drink.price))].sort((a,b)=>a-b);
-  const priceLabel = prices.length > 1 ? `${prices.join('/')} lei` : `${prices[0]} lei`;
+  const priceLabel = prices.length > 2 ? `de la ${prices[0]} lei` : prices.length > 1 ? `${prices.join('/')} lei` : `${prices[0]} lei`;
   const toggleLabel = totalInCart > 0 ? `${totalInCart} în coș ▾` : `Alege varianta ▾`;
 
   const variantsHtml = variants.map(v => {
@@ -396,7 +477,7 @@ function buildGroupCard(groupKey) {
     return `
     <div class="variant-row${oos ? ' oos' : ''}">
       <div class="variant-img">${imgHtml}</div>
-      <span class="variant-name">${v.name}</span>
+      <span class="variant-name">${v.name}${(v.note || g.variants.some(x => x.size !== v.size)) ? `<small>${v.size}${v.note ? ' · ' + v.note : ''}</small>` : ''}</span>
       <span class="variant-price">${v.drink.price} lei</span>
       ${ctrl}
     </div>`;
@@ -567,6 +648,7 @@ function buildSingleCard(d) {
     <div class="item-info">
       <div class="item-name">${d.name}</div>
       <div class="item-size">${d.size}</div>
+      ${NOTES[d.name] ? `<div class="item-note">${NOTES[d.name]}</div>` : ''}
       ${oos ? '<div class="item-oos">Stoc epuizat</div>' : `<div class="item-price">${d.price} lei</div>`}
     </div>
     ${oos ? '' : `<div class="item-action" id="qty-${d.id}">${qty > 0 ? sQtyHtml(d.id, qty) : `<button class="add-btn" onclick="changeSQty(${d.id},1)">+ Adaugă</button>`}</div>`}

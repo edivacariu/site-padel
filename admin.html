@@ -344,6 +344,16 @@ const PASS = 'enjoy';
 // Costuri de achiziție per produs (cost fără SGR -25% + 0.50 lei SGR)
 // match(name, price) — price ajută să distingem 0.5ml de doză 0.33ml
 const COST_MAP = [
+  // Factura METRO 14.12.2026 (cu TVA, + 0.50 lei SGR unde e cazul; sticlele de 0.05L nu au SGR)
+  { match: (n,p) => n.includes('Strongbow'),                                       cost: 6.05 },
+  { match: (n,p) => n.includes('Schweppes'),                                       cost: 5.00 },
+  { match: (n,p) => n.includes('Jameson'),                                         cost: 26.39 },
+  { match: (n,p) => n.includes('Jack Daniel'),                                     cost: 10.40 },
+  { match: (n,p) => n.includes('Ballantine'),                                      cost: 7.95 },
+  { match: (n,p) => n.includes('Absolut'),                                         cost: 21.00 },
+  { match: (n,p) => n.includes('Wembley'),                                         cost: 5.50 },
+  { match: (n,p) => n.includes('Castel Huniade'),                                  cost: 6.55 },
+  { match: (n,p) => n.includes('Mionetto') || n.includes('Prosecco'),              cost: 14.62 },
   { match: (n,p) => n.includes('APA PLATA'),                                      cost: 2.78 },
   { match: (n,p) => n.includes('CARBOGAZOASA') || n.includes('CARBOGAZOASĂ'),     cost: 2.78 },
   { match: (n,p) => n.includes('FLAVOURS'),                                        cost: 4.62 },
@@ -391,7 +401,7 @@ function calcProfit(drinks) {
 
 // Grupare vizuala (nu schimba categoria din baza de date)
 const CATEGORY_DISPLAY_GROUP = { 'Ice Tea': 'Sucuri naturale', 'Aqua Flavours': 'Apă', 'Energizante': 'Alte răcoritoare' };
-const CAT_ORDER = ['Pepsi', 'Alte răcoritoare', 'Sucuri naturale', 'Apă', 'Cooler'];
+const CAT_ORDER = ['Pepsi', 'Alte răcoritoare', 'Sucuri naturale', 'Apă', 'Cooler', 'Bere', 'Cidru', 'Vinuri', 'Spirtoase'];
 const LOW = 3;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
