@@ -56,6 +56,7 @@
     .step-title { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
     .step-title span { color: var(--accent); margin-right: 6px; }
     .choices { display: grid; gap: 10px; }
+    .c2 { grid-template-columns: repeat(2, 1fr); }
     .c3 { grid-template-columns: repeat(3, 1fr); }
     .c4 { grid-template-columns: repeat(4, 1fr); }
     .c7 { grid-template-columns: repeat(7, 1fr); }
@@ -165,10 +166,9 @@
 
       <div class="step">
         <div class="step-title">La școală învață…</div>
-        <div class="choices c3">
+        <div class="choices c2">
           <div class="choice"><input type="radio" name="school" id="sc-dim" value="Dimineața"><label for="sc-dim">Dimineața</label></div>
           <div class="choice"><input type="radio" name="school" id="sc-dupa" value="După-amiaza"><label for="sc-dupa">După-amiaza</label></div>
-          <div class="choice"><input type="radio" name="school" id="sc-alt" value="Alternativ"><label for="sc-alt">Alternativ</label></div>
         </div>
       </div>
 
