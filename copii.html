@@ -133,7 +133,7 @@
     <a class="back" href="./">← Enjoy Padel Botoșani</a>
     <div class="kicker">Padel pentru copii · 6–14 ani</div>
     <h1>Antrenamente<br>de padel pentru copii</h1>
-    <p class="lead">Cu antrenor, pe terenuri acoperite și încălzite. Completezi formularul de mai jos în 1 minut, iar noi te contactăm pentru grupă, oră și preț.</p>
+    <p class="lead">Cu antrenor, pe terenuri acoperite și încălzite. Completezi formularul de mai jos în 30 de secunde, iar noi te sunăm pentru grupă, oră și preț.</p>
     <div class="pills">
       <span class="pill">🎾 Individual, grupă de 2 sau de 4</span>
       <span class="pill">🔥 Terenuri încălzite</span>
@@ -144,79 +144,50 @@
   <main class="wrap">
 
     <h2 id="inscriere">Înscrie-ți copilul</h2>
-    <p class="hint">Completezi în 1 minut. Te contactăm noi pe WhatsApp sau la telefon ca să stabilim grupa, ora și prețul. Prețul depinde de câți copii sunt în grupă și de ora antrenamentului.</p>
+    <p class="hint">Durează 30 de secunde. Te sunăm noi ca să stabilim grupa, ora și prețul.</p>
 
     <form id="form" novalidate>
       <div class="step">
-        <div class="step-title"><span>1.</span>Despre copil</div>
         <div class="fields">
-          <div class="field"><label for="child">Prenumele copilului *</label><input id="child" required></div>
-          <div class="field"><label for="age">Vârsta copilului *</label>
-            <select id="age" required>
-              <option value="">Alege</option>
-              <option>6 ani</option><option>7 ani</option><option>8 ani</option><option>9 ani</option><option>10 ani</option>
-              <option>11 ani</option><option>12 ani</option><option>13 ani</option><option>14 ani</option><option>Peste 14 ani</option>
-            </select>
-          </div>
-          <div class="field"><label for="level">A mai jucat padel sau tenis?</label>
-            <select id="level">
-              <option>Nu, e începător</option>
-              <option>A încercat de câteva ori</option>
-              <option>Joacă de ceva vreme</option>
-            </select>
-          </div>
-          <div class="field"><label for="sport">Face acum și alt sport? (opțional)</label><input id="sport" placeholder="ex: înot, fotbal, dans"></div>
-          <div class="field"><label for="racket">Are paletă de padel?</label>
-            <select id="racket">
-              <option>Nu, folosește una de la voi</option>
-              <option>Da, are paleta lui</option>
-            </select>
-          </div>
-          <div class="field"><label for="friend">Vine cu un frate sau prieten? (opțional)</label><input id="friend" placeholder="ex: Andrei, 9 ani"></div>
+          <div class="field"><label for="child">Prenumele copilului *</label><input id="child" autocomplete="off" required></div>
+          <div class="field"><label for="age">Vârsta copilului *</label><input id="age" type="number" inputmode="numeric" min="3" max="18" placeholder="ex: 9" required></div>
         </div>
       </div>
 
       <div class="step">
-        <div class="step-title"><span>2.</span>Formatul antrenamentului</div>
-        <div class="choices c3" id="formats"></div>
+        <div class="step-title">A mai jucat padel?</div>
+        <div class="choices c3">
+          <div class="choice"><input type="radio" name="played" id="pl-nu" value="Nu" checked><label for="pl-nu">Nu</label></div>
+          <div class="choice"><input type="radio" name="played" id="pl-cateva" value="De câteva ori"><label for="pl-cateva">De câteva ori</label></div>
+          <div class="choice"><input type="radio" name="played" id="pl-da" value="Da, joacă"><label for="pl-da">Da, joacă</label></div>
+        </div>
       </div>
 
       <div class="step">
-        <div class="step-title"><span>3.</span>De câte ori pe săptămână?</div>
-        <div class="choices c3" id="freqs"></div>
+        <div class="step-title">La școală învață…</div>
+        <div class="choices c3">
+          <div class="choice"><input type="radio" name="school" id="sc-dim" value="Dimineața"><label for="sc-dim">Dimineața</label></div>
+          <div class="choice"><input type="radio" name="school" id="sc-dupa" value="După-amiaza"><label for="sc-dupa">După-amiaza</label></div>
+          <div class="choice"><input type="radio" name="school" id="sc-alt" value="Alternativ"><label for="sc-alt">Alternativ</label></div>
+        </div>
       </div>
 
       <div class="step">
-        <div class="step-title"><span>4.</span>În ce zile? <small style="color:var(--muted);font-weight:500" id="daysHint"></small></div>
-        <div class="choices c7" id="days"></div>
-      </div>
-
-      <div class="step">
-        <div class="step-title"><span>5.</span>Ce interval vă convine?</div>
-        <div class="choices c4" id="slots"></div>
-      </div>
-
-      <div class="summary" id="summary"></div>
-
-      <div class="step">
-        <div class="step-title"><span>6.</span>Datele părintelui</div>
         <div class="fields">
           <div class="field"><label for="parent">Numele părintelui *</label><input id="parent" autocomplete="name" required></div>
-          <div class="field"><label for="phone">Telefon *</label><input id="phone" type="tel" autocomplete="tel" placeholder="07xx xxx xxx" required></div>
-          <div class="field full"><label for="notes">Alte detalii (opțional)</label><textarea id="notes" placeholder="ex: iese de la școală la 13:00, preferă marțea, orice ar trebui să știe antrenorul..."></textarea></div>
+          <div class="field"><label for="phone">Telefon *</label><input id="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="07xx xxx xxx" required></div>
         </div>
       </div>
 
-      <label class="consent"><input type="checkbox" id="gdpr"> <span>Sunt de acord ca ENJOYPADEL S.R.L. să folosească aceste date doar ca să mă contacteze pentru înscriere.</span></label>
-
-      <button type="submit" class="submit">TRIMITE ÎNSCRIEREA</button>
+      <button type="submit" class="submit" id="sendBtn">TRIMITE ÎNSCRIEREA</button>
       <div class="err" id="err"></div>
-      <div class="submit-sub">Se deschide WhatsApp cu mesajul gata scris. Apeși doar Trimite.<br>Nu ai WhatsApp? Sună-ne la <a href="tel:0774398456">0774 398 456</a>.</div>
+      <div class="submit-sub">Trimițând, ești de acord ca ENJOYPADEL S.R.L. să folosească datele doar ca să te contacteze pentru înscriere.</div>
     </form>
 
     <div class="done" id="done">
       <h3>Mulțumim! 🎾</h3>
-      <p>Dacă WhatsApp nu s-a deschis, sună-ne la <a href="tel:0774398456">0774 398 456</a> și îți facem înscrierea la telefon.</p>
+      <p>Am primit înscrierea. Te sunăm noi în curând ca să stabilim grupa și ora.</p>
+      <p>Ai o întrebare până atunci? Sună-ne la <a href="tel:0774398456">0774 398 456</a>.</p>
     </div>
 
     <h2>Cum funcționează</h2>
@@ -238,106 +209,44 @@
   <footer>© 2026 ENJOYPADEL S.R.L. · CUI 54726526 · <a href="./" style="color:inherit">enjoypadel.ro</a></footer>
 
   <script>
-    const WHATSAPP = '40774398456';
-
-    const FORMATS = [
-      { id: 'ind', name: 'Individual', who: '1 copil + antrenor' },
-      { id: 'g2',  name: 'Grupă de 2', who: '2 copii + antrenor' },
-      { id: 'g4',  name: 'Grupă de 4', who: '4 copii + antrenor' },
-    ];
-    const FREQS = [1, 2, 3];
-    const DAYS = [
-      { id: 'L', name: 'Luni' }, { id: 'Ma', name: 'Marți' }, { id: 'Mi', name: 'Miercuri' },
-      { id: 'J', name: 'Joi' }, { id: 'V', name: 'Vineri' },
-      { id: 'S', name: 'Sâmbătă' }, { id: 'D', name: 'Duminică' },
-    ];
-    const SLOTS = ['10:00 – 12:00', '12:00 – 14:00', '14:00 – 16:00', '16:00 – 18:00'];
-
-    // ── opțiuni formular ──
-    const radio = (group, value, html, checked) => `
-      <div class="choice"><input type="radio" name="${group}" id="${group}-${value}" value="${value}" ${checked ? 'checked' : ''}>
-      <label for="${group}-${value}">${html}</label></div>`;
-
-    document.getElementById('formats').innerHTML = FORMATS.map((f, i) =>
-      radio('format', f.id, `${f.name}<small>${f.who}</small>`, f.id === 'g4')).join('');
-    document.getElementById('freqs').innerHTML = FREQS.map(n =>
-      radio('freq', n, `${n}× <small>pe săptămână</small>`, n === 1)).join('');
-    document.getElementById('days').innerHTML = DAYS.map(d => `
-      <div class="choice day"><input type="checkbox" name="day" id="day-${d.id}" value="${d.id}">
-      <label for="day-${d.id}">${d.name.slice(0, 3)}</label></div>`).join('');
-    document.getElementById('slots').innerHTML = SLOTS.map((s, i) =>
-      `<div class="choice"><input type="checkbox" name="slot" id="slot-${i}" value="${s}">
-       <label for="slot-${i}">${s}</label></div>`).join('');
-
+    const API = 'https://netopia-pay.edivacariu.workers.dev';
     const $ = s => document.querySelector(s);
-    const state = () => {
-      const f = FORMATS.find(x => x.id === $('input[name=format]:checked').value);
-      const freq = +$('input[name=freq]:checked').value;
-      const days = [...document.querySelectorAll('input[name=day]:checked')].map(i => DAYS.find(d => d.id === i.value));
-      const slots = [...document.querySelectorAll('input[name=slot]:checked')].map(i => i.value);
-      return { f, freq, days, slots };
-    };
+    const qs = new URLSearchParams(location.search);
 
-    function refresh() {
-      const s = state();
-      // nu lăsa să bifeze mai multe zile decât numărul de ședințe
-      document.querySelectorAll('input[name=day]').forEach(i => { i.disabled = !i.checked && s.days.length >= s.freq; });
-      $('#daysHint').textContent = `(alege ${s.freq} ${s.freq === 1 ? 'zi' : 'zile'})`;
-
-      const picked = s.days.length === s.freq;
-      $('#summary').innerHTML = `
-        <div class="row"><span>Format</span><b>${s.f.name}</b></div>
-        <div class="row"><span>Ședințe</span><b>${s.freq}× pe săptămână</b></div>
-        <div class="row"><span>Zile</span><b>${picked ? s.days.map(d => d.name).join(', ') : 'nealese încă'}</b></div>
-        <div class="note">Prețul ți-l spunem noi când te contactăm. Depinde de câți copii sunt în grupă și de ora antrenamentului.</div>`;
-    }
-
-    document.getElementById('form').addEventListener('change', e => {
-      if (e.target.name === 'freq') {
-        // la schimbarea frecvenței, păstrează doar primele zile bifate
-        const s = state();
-        [...document.querySelectorAll('input[name=day]:checked')].slice(s.freq).forEach(i => i.checked = false);
-      }
-      refresh();
-    });
-    refresh();
-
-    document.getElementById('form').addEventListener('submit', e => {
+    $('#form').addEventListener('submit', async e => {
       e.preventDefault();
-      const s = state();
       const v = id => document.getElementById(id).value.trim();
+      const radio = n => (document.querySelector(`input[name=${n}]:checked`) || {}).value || '';
       const errs = [];
-      if (s.days.length !== s.freq) errs.push(`alege ${s.freq} ${s.freq === 1 ? 'zi' : 'zile'}`);
-      if (!s.slots.length) errs.push('alege cel puțin un interval orar');
+      if (!v('child')) errs.push('scrie prenumele copilului');
+      const age = parseInt(v('age'), 10);
+      if (!age || age < 3 || age > 18) errs.push('scrie vârsta copilului');
+      if (!radio('school')) errs.push('alege când învață la școală');
       if (!v('parent')) errs.push('scrie numele părintelui');
       if (v('phone').replace(/\D/g, '').length < 10) errs.push('scrie un număr de telefon valid');
-      if (!v('child')) errs.push('scrie prenumele copilului');
-      if (!v('age')) errs.push('alege vârsta copilului');
-      if (!document.getElementById('gdpr').checked) errs.push('bifează acordul pentru date');
       $('#err').textContent = errs.length ? 'Te rugăm să: ' + errs.join(', ') + '.' : '';
       if (errs.length) return;
 
-      const msg = [
-        'Bună! Vreau să înscriu copilul la antrenamente de padel 🎾',
-        '',
-        `Copil: ${v('child')}, ${v('age')}`,
-        `Nivel: ${v('level')}`,
-        v('sport') ? `Alt sport: ${v('sport')}` : '',
-        `Paletă: ${v('racket')}`,
-        `Format: ${s.f.name}`,
-        `Ședințe: ${s.freq}× pe săptămână`,
-        `Zile: ${s.days.map(d => d.name).join(', ')}`,
-        `Interval: ${s.slots.join(' / ')}`,
-        v('friend') ? `Vine cu: ${v('friend')}` : '',
-        v('notes') ? `Detalii: ${v('notes')}` : '',
-        '',
-        `Părinte: ${v('parent')}`,
-        `Telefon: ${v('phone')}`,
-      ].join('\n').replace(/\n{3,}/g, '\n\n');
-
-      if (window.epTrack) epTrack('form');
-      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
-      document.getElementById('done').style.display = 'block';
+      const btn = $('#sendBtn'); btn.disabled = true; btn.textContent = 'SE TRIMITE…';
+      try {
+        const r = await fetch(API + '/kids-signup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            child: v('child'), age: String(age), played: radio('played'), school: radio('school'),
+            parent: v('parent'), phone: v('phone'),
+            src: qs.get('utm_source') || (document.referrer ? 'referral' : 'direct'),
+            camp: qs.get('utm_campaign') || '',
+          }),
+        });
+        if (!r.ok) throw new Error('server');
+        if (window.epTrack) epTrack('form');
+        $('#form').style.display = 'none';
+        $('#done').style.display = 'block';
+        $('#done').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'TRIMITE ÎNSCRIEREA';
+        $('#err').innerHTML = 'Nu s-a putut trimite. Încearcă din nou sau sună-ne la <a href="tel:0774398456">0774 398 456</a>.';
+      }
     });
   </script>
   <script src="t.js" defer></script>
