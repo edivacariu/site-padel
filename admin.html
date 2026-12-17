@@ -271,6 +271,13 @@
   .sugg h4{font-size:14px;margin-bottom:6px}
   .sugg .sg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #bbf7d0;font-size:13.5px}
   .sugg .sg small{display:block;color:var(--muted);font-size:12px}
+  .bandh{margin:12px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-d)}
+  .fk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #bbf7d0;cursor:pointer}
+  .fk input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex:none}
+  .fk .fkn{flex:1;min-width:0}.fk .fkn b{font-size:14px}.fk .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .fk select{height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:12.5px;max-width:130px}
+  .pickbar{position:sticky;bottom:10px;display:flex;align-items:center;gap:8px;margin-top:12px;background:var(--forest);color:#fff;border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .pickbar span{flex:1;font-weight:700;font-size:14px}
   /* plati + prezenta */
   .mbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
   .mbar .mnav{display:flex;align-items:center;background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line)}
@@ -1155,13 +1162,19 @@ function pasteToForm() { const d = parseLead($('pasteTxt').value); closeM('mPast
 function groupKids(g) { return crm.kids.filter(k => k.groupId === g.id && k.stage !== 'renuntat'); }
 function renderGroups() {
   const free = crm.kids.filter(k => !k.groupId && ['nou', 'contactat', 'confirmat'].includes(k.stage));
-  const buckets = {};
-  free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const s = k.school || 'program necunoscut'; (buckets[b + '|' + s] ||= []).push(k); });
-  const sg = Object.entries(buckets).filter(([, ks]) => ks.length >= 2).sort((a, b) => b[1].length - a[1].length);
-  $('sugg').innerHTML = free.length ? `<div class="sugg"><h4>💡 Cine s-ar potrivi împreună (${free.length} copii fără grupă)</h4>${sg.length ? sg.map(([key, ks]) => {
-    const [b, s] = key.split('|');
-    return `<div class="sg"><div><b>${ks.length} copii · ${esc(b)} · ${s === 'program necunoscut' ? 'nu știm când învață' : 'învață ' + esc(s.toLowerCase())}</b><small>${ks.map(k => esc(kidTitle(k)) + ' (' + STG[k.stage].t.toLowerCase() + ')').join(', ')}</small></div><button class="btn light" onclick="groupFromSugg('${ks.map(k => k.id).join(',')}','${esc(b)}','${esc(s)}')">Fă grupă</button></div>`;
-  }).join('') : '<div class="sg">Încă nu sunt 2 copii cu aceeași vârstă și același program.</div>'}</div>` : '';
+  const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'];
+  const byBand = {};
+  free.forEach(k => (byBand[ageBand(k.age) || 'vârstă necunoscută'] ||= []).push(k));
+  const gopts = crm.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  const sel = free.filter(k => pickIds.has(k.id)).length;
+  $('sugg').innerHTML = free.length ? `<div class="sugg"><h4>🧩 Copii fără grupă (${free.length}) — bifează-i pe cei pe care vrei să-i pui împreună</h4>
+    ${BANDS.filter(b => byBand[b]).map(b => `<div class="bandh">${esc(b)} · ${byBand[b].length}</div>` + byBand[b].sort((x, y) => (ageNum(x.age) || 99) - (ageNum(y.age) || 99)).map(k => {
+      const sc = k.school === 'Dimineața' ? 'dim' : k.school === 'După-amiaza' ? 'dupa' : '';
+      return `<label class="fk"><input type="checkbox" ${pickIds.has(k.id) ? 'checked' : ''} onchange="togglePick('${k.id}',this.checked)">
+        <span class="fkn"><b>${esc(kidTitle(k))}</b><span class="tags"><span class="tg age">${esc(k.age || 'vârstă ?')}</span><span class="tg ${sc}">🏫 ${esc(k.school || 'program ?')}</span><span class="tg">${STG[k.stage].t}</span>${k.notes ? `<span class="tg" title="${esc(k.notes)}">📝</span>` : ''}</span></span>
+        ${gopts ? `<select onclick="event.stopPropagation()" onchange="if(this.value)addToGroup('${k.id}',this.value)" aria-label="Pune în grupă"><option value="">În grupa…</option>${gopts}</select>` : ''}</label>`;
+    }).join('')).join('')}
+    <div class="pickbar ${sel ? '' : 'hide'}"><span>${sel} bifați</span><button class="btn light" onclick="pickIds.clear();renderGroups()">Debifează</button><button class="btn add" onclick="groupFromPick()">Fă grupă cu ei</button></div></div>` : '';
   $('groups').innerHTML = crm.groups.length ? crm.groups.map(g => {
     const ks = groupKids(g), size = +g.size || 4;
     const opts = free.map(k => `<option value="${k.id}">${esc(kidTitle(k))}${k.age ? ' · ' + esc(k.age) : ''}${k.school ? ' · ' + esc(k.school) : ''}</option>`).join('');
@@ -1170,10 +1183,18 @@ function renderGroups() {
       <div class="mbar" style="margin-top:10px">${opts ? `<select onchange="if(this.value)addToGroup(this.value,'${g.id}')" aria-label="Adaugă copil"><option value="">+ Adaugă copil…</option>${opts}</select>` : ''}<button class="btn light" onclick="openGroup('${g.id}')">✎</button></div></div>`;
   }).join('') : '<div class="panel" style="margin-top:0"><div class="empty">Nicio grupă încă. Apasă „+ Grupă nouă” sau folosește sugestiile de mai sus.</div></div>';
 }
+const pickIds = new Set();
+function togglePick(id, on) { if (on) pickIds.add(id); else pickIds.delete(id); renderGroups(); }
+function groupFromPick() {
+  const ids = [...pickIds]; if (!ids.length) return;
+  const ks = crm.kids.filter(k => ids.includes(k.id)); const bands = [...new Set(ks.map(k => ageBand(k.age)).filter(Boolean))];
+  pickIds.clear();
+  groupFromSugg(ids.join(','), bands.length === 1 ? bands[0] : 'mixtă', [...new Set(ks.map(k => k.school))].length === 1 && ks[0].school ? ks[0].school : 'program necunoscut');
+}
 function groupFromSugg(ids, band, school) {
   const n = crm.groups.length + 1, list = ids.split(',');
   mutate(c => {
-    const g = { id: uid(), name: 'Grupa ' + n + ' · ' + band, sched: school !== 'program necunoscut' ? 'învață ' + school.toLowerCase() : '', size: list.length <= 2 ? 2 : 4, price: '' };
+    const g = { id: uid(), name: 'Grupa ' + n + ' · ' + band, sched: school !== 'program necunoscut' ? 'învață ' + school.toLowerCase() : '', size: list.length <= 2 ? 2 : list.length <= 4 ? 4 : list.length, price: '' };
     c.groups.push(g);
     c.kids.forEach(k => { if (list.includes(k.id)) { k.groupId = g.id; k.stage = 'grupa'; } });
   }, 'Grupa ' + n + ' creată');
