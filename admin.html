@@ -612,7 +612,7 @@ function start() {
   $('app').style.display = 'block';
   greet();
   refreshAll();
-  setInterval(() => { if (!busy.size && !document.hidden) refreshAll(true); }, 60000);
+  setInterval(tick, 60000);
 }
 function logout() {
   try { sessionStorage.removeItem('ep_pass'); } catch(e) {}
@@ -624,7 +624,17 @@ function greet() {
 }
 
 /* ---------- date ---------- */
+// Frigiderul citește tot istoricul vânzărilor, deci se reia rar: când deschizi tab-ul lui, apoi la 5 minute.
+// Copiii se citesc ieftin și se actualizează în fiecare minut.
+const FRIDGE_MS = 5 * 60000;
+let curTab = 'fridge', fridgeAt = 0;
+function tick() {
+  if (document.hidden) return;
+  if (curTab !== 'kids' && !busy.size && Date.now() - fridgeAt > FRIDGE_MS - 5000) refreshAll(true);
+  else if (!saving) loadKids();
+}
 async function refreshAll(quiet) {
+  fridgeAt = Date.now();
   const b = $('refreshBtn'); b.classList.add('spin');
   try {
     const [r1, r2, r3] = await Promise.all([
@@ -641,6 +651,7 @@ async function refreshAll(quiet) {
     stats(); render(); renderHist();
     loadKids();
   } catch(e) {
+    fridgeAt = 0;
     if (!quiet) $('list').innerHTML = '<div class="empty">Nu am putut încărca datele. Verifică internetul și apasă Reîncarcă.<br><small>' + esc(e.message) + '</small></div>';
   } finally { b.classList.remove('spin'); }
 }
@@ -829,10 +840,12 @@ function renderHist() {
 }
 
 function tab(t) {
+  curTab = t;
   ['fridge', 'ist', 'kids'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
   $('fridgeStats').classList.toggle('hide', t === 'kids');
   $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : 'Uite cum stă frigiderul acum.';
   if (t === 'kids') loadKids();
+  else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
 }
 
 /* ---------- CRM copii ---------- */
@@ -876,11 +889,14 @@ const schoolOf = k => k.school || schoolFromNotes(k.notes);
 function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, seeded: false }; }
 
 async function loadKids() {
+  const seq = mutSeq;
   try {
     const r = await fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=' + CRM_KEY);
+    if (r.status === 401) { logout(); return; }
     if (r.status === 404) throw new Error('offline');
     if (!r.ok) throw new Error('(' + r.status + ')');
     const j = await r.json();
+    if (crm && (seq !== mutSeq || saving)) return;   // tocmai se salvează ceva: nu suprascriem
     crm = j.v ? JSON.parse(j.v) : emptyCrm(); crmVer = j.ver || 0; crmOffline = false;
   } catch (e) {
     crmOffline = true;
