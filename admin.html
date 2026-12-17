@@ -1138,7 +1138,8 @@ function pasteToForm() { const d = parseLead($('pasteTxt').value); closeM('mPast
 /* --- grupe --- */
 function groupKids(g) { return crm.kids.filter(k => k.groupId === g.id && k.stage !== 'renuntat'); }
 function renderGroups() {
-  const free = crm.kids.filter(k => !k.groupId && ['nou', 'contactat', 'confirmat'].includes(k.stage));
+  // cei de la „Nou” nu intră aici: cu ei încă nu s-a vorbit
+  const free = crm.kids.filter(k => !k.groupId && ['contactat', 'confirmat'].includes(k.stage));
   const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'], SCH = ['Dimineața', 'După-amiaza', 'program necunoscut'];
   const buckets = {};
   free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const sc = schoolOf(k) || 'program necunoscut'; (buckets[b + '|' + sc] ||= []).push(k); });
