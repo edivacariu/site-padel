@@ -948,10 +948,12 @@ async function loadKids() {
     const r = await fetch(WORKER_URL + '/kids-signups?pass=' + PASS);
     if (r.ok) {
       const rows = await r.json();
-      const have = new Set(crm.kids.map(k => k.signupId).filter(Boolean));
+      crm.seenSignups = crm.seenSignups || crm.kids.map(k => k.signupId).filter(Boolean);
+      const have = new Set(crm.seenSignups.concat(crm.kids.map(k => k.signupId).filter(Boolean)));
       const map = { nou: 'nou', contactat: 'contactat', inscris: 'confirmat', nu: 'renuntat' };
       rows.forEach(s => {
         if (have.has(s.id) || s.src === 'test') return;
+        crm.seenSignups.push(s.id);
         crm.kids.push({ id: uid(), signupId: s.id, child: s.child || '', parent: s.parent || '', phone: normPhone(s.phone), age: s.age ? s.age + (/\D/.test(s.age) ? '' : ' ani') : '', played: /^nu/i.test(s.played || '') ? 'Nu, niciodată' : (s.played || ''), school: s.school || '', src: 'Site', stage: map[s.status] || 'nou', groupId: '', created: String(s.ts || '').replace(' ', 'T').slice(0, 16), notes: '' });
         changed = true;
       });
@@ -962,9 +964,11 @@ async function loadKids() {
     const r = await fetch(WORKER_URL + '/kv?pass=' + PASS + '&k=fb_leads');
     if (r.ok) {
       const j = await r.json(); const leads = j.v ? JSON.parse(j.v) : [];
-      const haveId = new Set(crm.kids.map(k => k.fbId).filter(Boolean));
+      crm.seenFb = crm.seenFb || crm.kids.map(k => k.fbId).filter(Boolean);
+      const haveId = new Set(crm.seenFb.concat(crm.kids.map(k => k.fbId).filter(Boolean)));
       leads.forEach(L => {
         if (!L.id || haveId.has(L.id)) return;
+        crm.seenFb.push(L.id); changed = true;
         const d = parseLead(Object.entries(L.f || {}).map(([q, a]) => q + ': ' + a).join('\n'));
         const ph = normPhone(d.phone || L.phone);
         const same = ph && crm.kids.find(k => normPhone(k.phone) === ph);
