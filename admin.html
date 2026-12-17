@@ -224,20 +224,20 @@
   .crm-tabs button.on{background:var(--forest);color:#fff}
   .crm-acts{display:flex;gap:8px;flex-wrap:wrap}
   .btn.add{background:var(--green);color:#04210f}
-  .crm-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .crm-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
   .kpi{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
   .kpi b{display:block;font-size:22px;line-height:1.1}
   .kpi span{font-size:12px;color:var(--muted);font-weight:500}
-  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-renuntat b{color:var(--muted)}
+  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}
   .crm-search{margin-top:12px}
-  .board{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:12px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .board{display:grid;grid-template-columns:repeat(6,minmax(168px,1fr));gap:10px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
   .lane{background:#e4ebe6;border-radius:16px;padding:10px;min-height:140px;scroll-snap-align:start}
   .lane h4{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:2px 4px 8px;text-transform:uppercase;letter-spacing:.04em;color:#33433a}
   .lane h4 i{font-style:normal;background:#fff;border-radius:999px;padding:1px 9px;font-size:12px}
   .lane .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
   .lane.drop{outline:2px dashed var(--green);outline-offset:-4px}
   .kc{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(12,36,24,.05);cursor:grab;border-left:4px solid transparent}
-  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}
+  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-deoparte{border-left-color:#8b5cf6}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}
   .kc .nm{font-weight:700;font-size:14.5px;line-height:1.25}
   .kc .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
   .kc .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
@@ -253,6 +253,9 @@
   .kc .row .sp{flex:1}
   .kc .row a,.kc .row button{flex:none;white-space:nowrap}
   .kc .row .mv{width:30px;min-width:30px;padding:0;justify-content:center;font-size:16px}
+  .kc .row.mvs{margin-top:6px;min-height:30px}
+  @media(min-width:721px){.lane{padding:8px}.kc .row{gap:5px}.kc .row a,.kc .row button{padding:0 8px}.kc .row .mv{padding:0}}
+  .kc .row .asd{color:#6d28d9;border-color:#ddd0fb;background:#f7f3ff}
   .kc .when{font-size:11px;color:var(--muted);margin-top:6px}
   .crm-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:14px 4px}
   /* grupe */
@@ -315,9 +318,9 @@
   .btn.del{background:var(--red-bg);color:#c02d33;margin-right:auto}
   .crm-warn{margin-top:14px;background:var(--amber-bg);border:1px solid #fbd38d;border-radius:14px;padding:10px 14px;font-size:13.5px}
   @media (max-width:700px){
-    .crm-kpis{grid-template-columns:repeat(5,minmax(76px,1fr));overflow-x:auto}
+    .crm-kpis{grid-template-columns:repeat(6,minmax(76px,1fr));overflow-x:auto}
     .kpi b{font-size:19px}
-    .board{grid-template-columns:repeat(5,86%)}
+    .board{grid-template-columns:repeat(6,86%)}
     .crm-tabs{width:100%;overflow-x:auto}.crm-tabs button{flex:1;padding:0 8px;font-size:13px}
     .crm-acts{width:100%}.crm-acts .btn{flex:1;justify-content:center}
     .fm{grid-template-columns:1fr}
@@ -855,8 +858,11 @@ const STAGES = [
   { k: 'contactat', t: 'Contactat', c: '#f59e0b', h: 'Am vorbit' },
   { k: 'confirmat', t: 'Confirmat', c: '#3b82f6', h: 'Așteaptă grupa' },
   { k: 'grupa', t: 'În grupă', c: '#22c55e', h: 'Se antrenează' },
+  { k: 'deoparte', t: 'Deoparte', c: '#8b5cf6', h: 'De revenit pe viitor' },
   { k: 'renuntat', t: 'Renunțat', c: '#9aa6a0', h: 'Nu mai vrea' }
 ];
+// săgețile ‹ › merg doar pe drumul normal; „Deoparte” are butonul lui
+const FLOW = STAGES.filter(s => s.k !== 'deoparte');
 const STG = Object.fromEntries(STAGES.map(s => [s.k, s]));
 const LUNI = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
 const CRM_SEED = [];
@@ -904,6 +910,8 @@ async function loadKids() {
   }
   let changed = false;
   if (!crm.seeded) { CRM_SEED.forEach(s => crm.kids.push(Object.assign({ id: uid(), child: '', groupId: '' }, s))); crm.seeded = true; changed = true; }
+  // o singură dată (17 dec 2026): cei rămași la „Nou” până atunci trec la „Deoparte”
+  if (!crm.asideInit && !crmOffline) { crm.kids.forEach(k => { if (k.stage === 'nou' && String(k.arrived || k.created || '') < '2026-12-17T16:06') k.stage = 'deoparte'; }); crm.asideInit = true; changed = true; }
   // înscrierile de pe site
   try {
     const r = await fetch(WORKER_URL + '/kids-signups?pass=' + encodeURIComponent(PASS));
@@ -1011,7 +1019,7 @@ function kidCard(k) {
   const g = crm.groups.find(x => x.id === k.groupId);
   const pay = k.groupId ? (crm.pay[k.id + '|' + ymNow()] || {}).st : null;
   const sch = schoolOf(k), sc = sch === 'Dimineața' ? 'dim' : sch === 'După-amiaza' ? 'dupa' : '';
-  const i = STAGES.findIndex(s => s.k === k.stage);
+  const i = FLOW.findIndex(s => s.k === k.stage), aside = k.stage === 'deoparte';
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
@@ -1020,9 +1028,12 @@ function kidCard(k) {
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-      <button onclick="openKid('${k.id}')">✎ Fișa</button><span class="sp"></span>
-      ${i > 0 ? `<button class="mv" title="Înapoi la ${STAGES[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
-      ${i < STAGES.length - 1 ? `<button class="mv" title="Mută la ${STAGES[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
+      <button onclick="openKid('${k.id}')">✎ Fișa</button></div>
+    <div class="row mvs">
+      ${['nou', 'contactat', 'confirmat'].includes(k.stage) ? `<button class="asd" title="Pune-l la „Deoparte”, ca să revii la el altă dată" onclick="setKidStage('${k.id}','deoparte')">Deoparte</button>` : ''}<span class="sp"></span>
+      ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
+      ${i > 0 ? `<button class="mv" title="Înapoi la ${FLOW[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
+      ${!aside && i < FLOW.length - 1 ? `<button class="mv" title="Mută la ${FLOW[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
     </div>
     <div class="when">${esc(normPhone(k.phone))} · ${fmtWhen(k.created)}${lateTxt(k)}</div>
   </div>`;
@@ -1040,12 +1051,14 @@ function renderBoard() {
       ${ks.map(kidCard).join('') || `<div class="crm-empty">${s.h}</div>`}</div>`;
   }).join('');
 }
+function setKidStage(id, st) { mutate(c => { const x = c.kids.find(y => y.id === id); if (x) setStage(x, st); }, 'Mutat la „' + STG[st].t + '”'); }
 function setStage(k, st) { k.stage = st; if (st !== 'grupa') k.groupId = ''; }
 function moveKid(id, d) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
-  const i = STAGES.findIndex(s => s.k === k.stage) + d; if (i < 0 || i >= STAGES.length) return;
-  if (STAGES[i].k === 'grupa' && !k.groupId) { openKid(id, 'grupa'); return; }
-  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) setStage(x, STAGES[i].k); }, 'Mutat la „' + STAGES[i].t + '”');
+  if (k.stage === 'deoparte') return;
+  const i = FLOW.findIndex(s => s.k === k.stage) + d; if (i < 0 || i >= FLOW.length) return;
+  if (FLOW[i].k === 'grupa' && !k.groupId) { openKid(id, 'grupa'); return; }
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) setStage(x, FLOW[i].k); }, 'Mutat la „' + FLOW[i].t + '”');
 }
 function dropKid(st) {
   const id = dragId; dragId = null; if (!id) return;
@@ -1077,6 +1090,7 @@ function saveKid() {
   if (!d.parent && !d.child) { $('fParent').focus(); toast('Scrie măcar numele părintelui'); return; }
   if (d.groupId && (d.stage === 'nou' || d.stage === 'contactat' || d.stage === 'confirmat')) d.stage = 'grupa';
   if (d.stage === 'grupa' && !d.groupId) { $('fGroup').focus(); toast('Alege grupa sau schimbă etapa'); return; }
+  if (d.stage === 'deoparte') d.groupId = '';
   const id = editKidId;
   // notița scrisă acum spune când învață, iar câmpul nu a fost schimbat: îl completăm din notiță
   const old = id ? crm.kids.find(y => y.id === id) : null;
@@ -1136,7 +1150,7 @@ function pasteSave() {
 function pasteToForm() { const d = parseLead($('pasteTxt').value); closeM('mPaste'); openKid(null, null, d); }
 
 /* --- grupe --- */
-function groupKids(g) { return crm.kids.filter(k => k.groupId === g.id && k.stage !== 'renuntat'); }
+function groupKids(g) { return crm.kids.filter(k => k.groupId === g.id && !['renuntat', 'deoparte'].includes(k.stage)); }
 function renderGroups() {
   // cei de la „Nou” nu intră aici: cu ei încă nu s-a vorbit
   const free = crm.kids.filter(k => !k.groupId && ['contactat', 'confirmat'].includes(k.stage));
