@@ -271,6 +271,8 @@
   .sugg h4{font-size:14px;margin-bottom:6px}
   .sugg .sg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed #bbf7d0;font-size:13.5px}
   .sugg .sg small{display:block;color:var(--muted);font-size:12px}
+  .sugg .sg.solo{background:#fafcfa;border-radius:10px;padding:8px 10px;margin-top:6px;border:1px dashed #d6e4da}
+  .sgsel{margin-top:6px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:inherit;font-size:12.5px}
   .bandh{margin:12px 0 4px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--green-d)}
   .fk{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px dashed #bbf7d0;cursor:pointer}
   .fk input[type=checkbox]{width:22px;height:22px;accent-color:var(--green);flex:none}
@@ -1162,19 +1164,18 @@ function pasteToForm() { const d = parseLead($('pasteTxt').value); closeM('mPast
 function groupKids(g) { return crm.kids.filter(k => k.groupId === g.id && k.stage !== 'renuntat'); }
 function renderGroups() {
   const free = crm.kids.filter(k => !k.groupId && ['nou', 'contactat', 'confirmat'].includes(k.stage));
-  const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'];
-  const byBand = {};
-  free.forEach(k => (byBand[ageBand(k.age) || 'vârstă necunoscută'] ||= []).push(k));
+  const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'], SCH = ['Dimineața', 'După-amiaza', 'program necunoscut'];
+  const buckets = {};
+  free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const sc = k.school || 'program necunoscut'; (buckets[b + '|' + sc] ||= []).push(k); });
+  const sg = Object.entries(buckets).sort((x, y) => (y[1].length > 1) - (x[1].length > 1) || BANDS.indexOf(x[0].split('|')[0]) - BANDS.indexOf(y[0].split('|')[0]) || SCH.indexOf(x[0].split('|')[1]) - SCH.indexOf(y[0].split('|')[1]));
   const gopts = crm.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
-  const sel = free.filter(k => pickIds.has(k.id)).length;
-  $('sugg').innerHTML = free.length ? `<div class="sugg"><h4>🧩 Copii fără grupă (${free.length}) — bifează-i pe cei pe care vrei să-i pui împreună</h4>
-    ${BANDS.filter(b => byBand[b]).map(b => `<div class="bandh">${esc(b)} · ${byBand[b].length}</div>` + byBand[b].sort((x, y) => (ageNum(x.age) || 99) - (ageNum(y.age) || 99)).map(k => {
-      const sc = k.school === 'Dimineața' ? 'dim' : k.school === 'După-amiaza' ? 'dupa' : '';
-      return `<label class="fk"><input type="checkbox" ${pickIds.has(k.id) ? 'checked' : ''} onchange="togglePick('${k.id}',this.checked)">
-        <span class="fkn"><b>${esc(kidTitle(k))}</b><span class="tags"><span class="tg age">${esc(k.age || 'vârstă ?')}</span><span class="tg ${sc}">🏫 ${esc(k.school || 'program ?')}</span><span class="tg">${STG[k.stage].t}</span>${k.notes ? `<span class="tg" title="${esc(k.notes)}">📝</span>` : ''}</span></span>
-        ${gopts ? `<select onclick="event.stopPropagation()" onchange="if(this.value)addToGroup('${k.id}',this.value)" aria-label="Pune în grupă"><option value="">În grupa…</option>${gopts}</select>` : ''}</label>`;
-    }).join('')).join('')}
-    <div class="pickbar ${sel ? '' : 'hide'}"><span>${sel} bifați</span><button class="btn light" onclick="pickIds.clear();renderGroups()">Debifează</button><button class="btn add" onclick="groupFromPick()">Fă grupă cu ei</button></div></div>` : '';
+  $('sugg').innerHTML = free.length ? `<div class="sugg"><h4>💡 Cine s-ar potrivi împreună (${free.length} copii fără grupă)</h4>${sg.map(([key, ks]) => {
+    const [b, sc] = key.split('|');
+    const when = sc === 'program necunoscut' ? 'nu știm când învață' : 'învață ' + esc(sc.toLowerCase());
+    return `<div class="sg ${ks.length === 1 ? 'solo' : ''}"><div><b>${ks.length === 1 ? '1 copil' : ks.length + ' copii'} · ${esc(b)} · ${when}</b><small>${ks.map(k => esc(kidTitle(k)) + (k.age && b === 'vârstă necunoscută' ? '' : k.age ? ' – ' + esc(k.age) : '') + ' (' + STG[k.stage].t.toLowerCase() + ')').join(', ')}</small>
+      ${ks.length === 1 && gopts ? `<select class="sgsel" onchange="if(this.value)addToGroup('${ks[0].id}',this.value)" aria-label="Pune în grupă"><option value="">Pune în grupa…</option>${gopts}</select>` : ''}</div>
+      <button class="btn light" onclick="groupFromSugg('${ks.map(k => k.id).join(',')}','${esc(b)}','${esc(sc)}')">Fă grupă</button></div>`;
+  }).join('')}</div>` : '';
   $('groups').innerHTML = crm.groups.length ? crm.groups.map(g => {
     const ks = groupKids(g), size = +g.size || 4;
     const opts = free.map(k => `<option value="${k.id}">${esc(kidTitle(k))}${k.age ? ' · ' + esc(k.age) : ''}${k.school ? ' · ' + esc(k.school) : ''}</option>`).join('');
