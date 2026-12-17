@@ -957,6 +957,23 @@ async function loadKids() {
       });
     }
   } catch (e) {}
+  // clienții potențiali din formularul Facebook (trimiși automat din Google Sheets)
+  try {
+    const r = await fetch(WORKER_URL + '/kv?pass=' + PASS + '&k=fb_leads');
+    if (r.ok) {
+      const j = await r.json(); const leads = j.v ? JSON.parse(j.v) : [];
+      const haveId = new Set(crm.kids.map(k => k.fbId).filter(Boolean));
+      leads.forEach(L => {
+        if (!L.id || haveId.has(L.id)) return;
+        const d = parseLead(Object.entries(L.f || {}).map(([q, a]) => q + ': ' + a).join('\n'));
+        const ph = normPhone(d.phone || L.phone);
+        const same = ph && crm.kids.find(k => normPhone(k.phone) === ph);
+        if (same) { same.fbId = L.id; changed = true; return; }
+        crm.kids.push({ id: uid(), fbId: L.id, child: '', parent: d.parent || L.name || '', phone: ph, age: d.age || '', played: d.played || '', school: d.school || '', src: 'Facebook', stage: 'nou', groupId: '', created: String(L.t || '').slice(0, 16) || nowLocal(), notes: '' });
+        changed = true;
+      });
+    }
+  } catch (e) {}
   if (changed && !crmOffline) await crmSave();
   $('crmWarn').classList.toggle('hide', !crmOffline);
   $('crmWarn').innerHTML = crmOffline ? '⚠️ Serverul nu are încă partea nouă pentru copii, așa că modificările de acum <b>nu se salvează</b>. Se rezolvă după ce publicăm serverul.' : '';
