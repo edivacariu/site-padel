@@ -224,13 +224,13 @@
   .crm-tabs button.on{background:var(--forest);color:#fff}
   .crm-acts{display:flex;gap:8px;flex-wrap:wrap}
   .btn.add{background:var(--green);color:#04210f}
-  .crm-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+  .crm-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
   .kpi{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
   .kpi b{display:block;font-size:22px;line-height:1.1}
   .kpi span{font-size:12px;color:var(--muted);font-weight:500}
   .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}
   .crm-search{margin-top:12px}
-  .board{display:grid;grid-template-columns:repeat(6,minmax(168px,1fr));gap:10px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
   .lane{background:#e4ebe6;border-radius:16px;padding:10px;min-height:140px;scroll-snap-align:start}
   .lane h4{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:2px 4px 8px;text-transform:uppercase;letter-spacing:.04em;color:#33433a}
   .lane h4 i{font-style:normal;background:#fff;border-radius:999px;padding:1px 9px;font-size:12px}
@@ -253,6 +253,7 @@
   .kc .row .sp{flex:1}
   .kc .row a,.kc .row button{flex:none;white-space:nowrap}
   .kc .row .mv{width:30px;min-width:30px;padding:0;justify-content:center;font-size:16px}
+  .knm{cursor:pointer}.knm u{text-underline-offset:3px;text-decoration-color:#b9c7be}
   .kc .row.mvs{margin-top:6px;min-height:30px}
   @media(min-width:721px){.lane{padding:8px}.kc .row{gap:5px}.kc .row a,.kc .row button{padding:0 8px}.kc .row .mv{padding:0}}
   .kc .row .asd{color:#6d28d9;border-color:#ddd0fb;background:#f7f3ff}
@@ -318,9 +319,9 @@
   .btn.del{background:var(--red-bg);color:#c02d33;margin-right:auto}
   .crm-warn{margin-top:14px;background:var(--amber-bg);border:1px solid #fbd38d;border-radius:14px;padding:10px 14px;font-size:13.5px}
   @media (max-width:700px){
-    .crm-kpis{grid-template-columns:repeat(6,minmax(76px,1fr));overflow-x:auto}
+    .crm-kpis{grid-template-columns:repeat(5,minmax(76px,1fr));overflow-x:auto}
     .kpi b{font-size:19px}
-    .board{grid-template-columns:repeat(6,86%)}
+    .board{grid-template-columns:repeat(5,86%)}
     .crm-tabs{width:100%;overflow-x:auto}.crm-tabs button{flex:1;padding:0 8px;font-size:13px}
     .crm-acts{width:100%}.crm-acts .btn{flex:1;justify-content:center}
     .fm{grid-template-columns:1fr}
@@ -861,8 +862,8 @@ const STAGES = [
   { k: 'deoparte', t: 'Deoparte', c: '#8b5cf6', h: 'De revenit pe viitor' },
   { k: 'renuntat', t: 'Renunțat', c: '#9aa6a0', h: 'Nu mai vrea' }
 ];
-// săgețile ‹ › merg doar pe drumul normal; „Deoparte” are butonul lui
-const FLOW = STAGES.filter(s => s.k !== 'deoparte');
+// coloanele din „Panou”; copiii puși în grupe se văd doar în tab-ul „Grupe”
+const FLOW = STAGES.filter(s => s.k !== 'grupa');
 const STG = Object.fromEntries(STAGES.map(s => [s.k, s]));
 const LUNI = ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie', 'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'];
 const CRM_SEED = [];
@@ -1032,8 +1033,8 @@ function kidCard(k) {
     <div class="row mvs">
       ${['nou', 'contactat', 'confirmat'].includes(k.stage) ? `<button class="asd" title="Pune-l la „Deoparte”, ca să revii la el altă dată" onclick="setKidStage('${k.id}','deoparte')">Deoparte</button>` : ''}<span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
-      ${i > 0 ? `<button class="mv" title="Înapoi la ${FLOW[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
-      ${!aside && i < FLOW.length - 1 ? `<button class="mv" title="Mută la ${FLOW[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
+      ${i > 0 && !aside ? `<button class="mv" title="Înapoi la ${FLOW[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
+      ${i >= 0 && i < FLOW.length - 1 ? `<button class="mv" title="Mută la ${FLOW[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
     </div>
     <div class="when">${esc(normPhone(k.phone))} · ${fmtWhen(k.created)}${lateTxt(k)}</div>
   </div>`;
@@ -1043,9 +1044,10 @@ function renderBoard() {
   const q = ($('crmQ').value || '').toLowerCase().trim();
   const qd = q.replace(/\D/g, '');
   const list = crm.kids.filter(k => !q || [k.parent, k.child].join(' ').toLowerCase().includes(q) || (qd && normPhone(k.phone).includes(qd)));
-  $('crmKpis').innerHTML = STAGES.map(s => `<div class="kpi s-${s.k}"><b>${crm.kids.filter(k => k.stage === s.k).length}</b><span>${s.t}</span></div>`).join('');
-  $('board').innerHTML = STAGES.map(s => {
-    const ks = list.filter(k => k.stage === s.k).sort((a, b) => String(b.arrived || b.created).localeCompare(String(a.arrived || a.created)));
+  $('crmKpis').innerHTML = FLOW.map(s => `<div class="kpi s-${s.k}"><b>${crm.kids.filter(k => k.stage === s.k).length}</b><span>${s.t}</span></div>`).join('');
+  $('board').innerHTML = FLOW.map(s => {
+    // la căutare apar și cei din grupe, la „Confirmat”, cu numele grupei pe card
+    const ks = list.filter(k => k.stage === s.k || (q && s.k === 'confirmat' && k.stage === 'grupa')).sort((a, b) => String(b.arrived || b.created).localeCompare(String(a.arrived || a.created)));
     return `<div class="lane" data-s="${s.k}" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="this.classList.remove('drop');dropKid('${s.k}')">
       <h4><span><span class="dot" style="background:${s.c}"></span>${s.t}</span><i>${ks.length}</i></h4>
       ${ks.map(kidCard).join('') || `<div class="crm-empty">${s.h}</div>`}</div>`;
@@ -1055,7 +1057,7 @@ function setKidStage(id, st) { mutate(c => { const x = c.kids.find(y => y.id ===
 function setStage(k, st) { k.stage = st; if (st !== 'grupa') k.groupId = ''; }
 function moveKid(id, d) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
-  if (k.stage === 'deoparte') return;
+  if (k.stage === 'grupa') return;
   const i = FLOW.findIndex(s => s.k === k.stage) + d; if (i < 0 || i >= FLOW.length) return;
   if (FLOW[i].k === 'grupa' && !k.groupId) { openKid(id, 'grupa'); return; }
   mutate(c => { const x = c.kids.find(y => y.id === id); if (x) setStage(x, FLOW[i].k); }, 'Mutat la „' + FLOW[i].t + '”');
@@ -1075,7 +1077,7 @@ function openKid(id, wantStage, pre) {
   editKidId = id || null;
   const k = id ? crm.kids.find(x => x.id === id) : Object.assign({ parent: '', phone: '', child: '', age: '', played: '', school: '', stage: 'nou', groupId: '', src: 'Facebook', notes: '' }, pre || {});
   $('mKidT').textContent = id ? kidTitle(k) : 'Copil nou';
-  $('fStage').innerHTML = STAGES.map(s => `<option value="${s.k}">${s.t}</option>`).join('');
+  $('fStage').innerHTML = STAGES.filter(s => s.k !== 'grupa' || k.stage === 'grupa' || wantStage === 'grupa').map(s => `<option value="${s.k}">${s.t}</option>`).join('');
   fillGroupSelect($('fGroup'), k.groupId);
   $('fParent').value = k.parent || ''; $('fPhone').value = k.phone || ''; $('fChild').value = k.child || ''; $('fAge').value = k.age || '';
   $('fPlayed').value = k.played || ''; $('fSchool').value = schoolOf(k); $('fStage').value = wantStage || k.stage || 'nou';
@@ -1175,7 +1177,7 @@ function renderGroups() {
     const mixed = schs.length > 1 ? '<div class="sch late">⚠️ unii învață dimineața, alții după-amiaza</div>' : '';
     const opts = free.map(k => `<option value="${k.id}">${esc(kidTitle(k))}${k.age ? ' · ' + esc(k.age) : ''}${schoolOf(k) ? ' · ' + esc(schoolOf(k)) : ''}</option>`).join('');
     return `<div class="gr"><h3><span>${esc(g.name)}<div class="sch">${esc(sched || 'fără program stabilit')}${g.price ? ' · ' + esc(g.price) + ' lei/lună' : ''}</div>${mixed}</span><span class="cap ${ks.length >= size ? 'full' : ''}">${ks.length}/${size}</span></h3>
-      <ul>${ks.map(k => `<li><span>${esc(kidTitle(k))} <small>${esc(k.age || '')}${schoolOf(k) ? ' · ' + esc(schoolOf(k)) : ''}</small></span><button title="Scoate din grupă" onclick="ungroup('${k.id}')">×</button></li>`).join('') || '<li><small>Niciun copil încă.</small></li>'}</ul>
+      <ul>${ks.map(k => `<li><span class="knm" role="button" tabindex="0" title="Deschide fișa" onclick="openKid('${k.id}')" onkeydown="if(event.key==='Enter')openKid('${k.id}')"><u>${esc(kidTitle(k))}</u> <small>${esc(k.age || '')}${schoolOf(k) ? ' · ' + esc(schoolOf(k)) : ''}</small></span><button title="Scoate din grupă" onclick="ungroup('${k.id}')">×</button></li>`).join('') || '<li><small>Niciun copil încă.</small></li>'}</ul>
       <div class="mbar" style="margin-top:10px">${opts ? `<select onchange="if(this.value)addToGroup(this.value,'${g.id}')" aria-label="Adaugă copil"><option value="">+ Adaugă copil…</option>${opts}</select>` : ''}<button class="btn light" onclick="openGroup('${g.id}')">✎</button></div></div>`;
   }).join('') : '<div class="panel" style="margin-top:0"><div class="empty">Nicio grupă încă. Apasă „+ Grupă nouă” sau folosește sugestiile de mai sus.</div></div>';
 }
