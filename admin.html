@@ -843,6 +843,18 @@ const ageNum = a => { const m = String(a || '').match(/\d+/g); if (!m) return nu
 const ageBand = a => { const n = ageNum(a); if (n == null) return null; return n <= 6 ? '4–6 ani' : n <= 9 ? '7–9 ani' : n <= 12 ? '10–12 ani' : '13+ ani'; };
 const fmtWhen = s => { if (!s) return ''; const d = new Date(s.length <= 16 ? s + ':00' : s); return d.toLocaleString('ro-RO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }); };
 
+// când învață copilul: câmpul din fișă; dacă e gol, se ia din notițe („învață dimineața”, „merge la școală după-amiaza”)
+function schoolFromNotes(t) {
+  const found = new Set();
+  String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[.;,!?\n]+/).forEach(c => {
+    if (!/\binvat|\bscoal|\bgradinit/.test(c) || /\bnu\b|\bpoate\b|\bpot\b|\bliber|\bvine\b|\bvrea\b|\bprefer|\bantren|\bpadel|\bdupa (scoal|gradinit)/.test(c)) return;
+    if (/\bdimineata\b|\bdimineti/.test(c)) found.add('Dimineața');
+    if (/\bdupa[ -]?(amiaza|amiezi|masa|pranz)/.test(c)) found.add('După-amiaza');
+  });
+  return found.size === 1 ? [...found][0] : '';
+}
+const schoolOf = k => k.school || schoolFromNotes(k.notes);
+
 function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, seeded: false }; }
 
 async function loadKids() {
@@ -910,6 +922,10 @@ async function crmSave() {
 }
 // aplică o modificare și o salvează; dacă altcineva a modificat între timp, reîncarcă și o aplică din nou
 async function mutate(fn, msg) {
+  mutSeq++; saving++;
+  try { await mutateRun(fn, msg); } finally { saving--; }
+}
+async function mutateRun(fn, msg) {
   fn(crm); renderCrm();
   let res = await crmSave();
   if (res === 'conflict') {
@@ -920,8 +936,23 @@ async function mutate(fn, msg) {
   if (res === true && msg) toast(msg);
 }
 
+// aduce ce s-a modificat de pe alt telefon / calculator, fără să atingă o salvare în curs sau o fișă deschisă
+let mutSeq = 0, saving = 0;
+async function refreshCrm() {
+  if (!crm || crmOffline || saving || document.querySelector('.modal.on')) return;
+  const seq = mutSeq;
+  try {
+    const r = await fetch(WORKER_URL + '/kv?pass=' + PASS + '&k=' + CRM_KEY);
+    if (!r.ok) return;
+    const j = await r.json();
+    if (seq !== mutSeq || saving || !j.v || (j.ver || 0) <= crmVer || document.querySelector('.modal.on')) return;
+    crm = JSON.parse(j.v); crmVer = j.ver; renderCrm();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCrm(); });
+
 function crmView(v) {
-  crmTab = v;
+  crmTab = v; refreshCrm();
   document.querySelectorAll('.crm-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   ['board', 'groups', 'pay', 'att'].forEach(x => $('cv-' + x).classList.toggle('hide', x !== v));
   renderCrm();
@@ -945,12 +976,12 @@ function attCount(kid, ym) {
 function kidCard(k) {
   const g = crm.groups.find(x => x.id === k.groupId);
   const pay = k.groupId ? (crm.pay[k.id + '|' + ymNow()] || {}).st : null;
-  const sc = k.school === 'Dimineața' ? 'dim' : k.school === 'După-amiaza' ? 'dupa' : '';
+  const sch = schoolOf(k), sc = sch === 'Dimineața' ? 'dim' : sch === 'După-amiaza' ? 'dupa' : '';
   const i = STAGES.findIndex(s => s.k === k.stage);
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.played ? `<span class="tg">🎾 ${esc(k.played)}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(k.school)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}</div>
+    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.played ? `<span class="tg">🎾 ${esc(k.played)}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}</div>
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
@@ -1000,7 +1031,7 @@ function openKid(id, wantStage, pre) {
   $('fStage').innerHTML = STAGES.map(s => `<option value="${s.k}">${s.t}</option>`).join('');
   fillGroupSelect($('fGroup'), k.groupId);
   $('fParent').value = k.parent || ''; $('fPhone').value = k.phone || ''; $('fChild').value = k.child || ''; $('fAge').value = k.age || '';
-  $('fPlayed').value = k.played || ''; $('fSchool').value = k.school || ''; $('fStage').value = wantStage || k.stage || 'nou';
+  $('fPlayed').value = k.played || ''; $('fSchool').value = schoolOf(k); $('fStage').value = wantStage || k.stage || 'nou';
   $('fSrc').value = k.src || 'Facebook'; $('fNotes').value = k.notes || '';
   $('fDel').classList.toggle('hide', !id);
   openM('mKid');
@@ -1013,6 +1044,10 @@ function saveKid() {
   if (d.groupId && (d.stage === 'nou' || d.stage === 'contactat' || d.stage === 'confirmat')) d.stage = 'grupa';
   if (d.stage === 'grupa' && !d.groupId) { $('fGroup').focus(); toast('Alege grupa sau schimbă etapa'); return; }
   const id = editKidId;
+  // notița scrisă acum spune când învață, iar câmpul nu a fost schimbat: îl completăm din notiță
+  const old = id ? crm.kids.find(y => y.id === id) : null;
+  const said = schoolFromNotes(d.notes);
+  if (said && (!d.school || (old && d.notes !== (old.notes || '') && d.school === schoolOf(old)))) d.school = said;
   closeM('mKid');
   mutate(c => {
     if (id) { const x = c.kids.find(y => y.id === id); if (x) Object.assign(x, d); }
@@ -1072,7 +1107,7 @@ function renderGroups() {
   const free = crm.kids.filter(k => !k.groupId && ['nou', 'contactat', 'confirmat'].includes(k.stage));
   const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'], SCH = ['Dimineața', 'După-amiaza', 'program necunoscut'];
   const buckets = {};
-  free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const sc = k.school || 'program necunoscut'; (buckets[b + '|' + sc] ||= []).push(k); });
+  free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const sc = schoolOf(k) || 'program necunoscut'; (buckets[b + '|' + sc] ||= []).push(k); });
   const sg = Object.entries(buckets).sort((x, y) => (y[1].length > 1) - (x[1].length > 1) || BANDS.indexOf(x[0].split('|')[0]) - BANDS.indexOf(y[0].split('|')[0]) || SCH.indexOf(x[0].split('|')[1]) - SCH.indexOf(y[0].split('|')[1]));
   const gopts = crm.groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
   $('sugg').innerHTML = free.length ? `<div class="sugg"><h4>💡 Cine s-ar potrivi împreună (${free.length} copii fără grupă)</h4>${sg.map(([key, ks]) => {
@@ -1084,9 +1119,14 @@ function renderGroups() {
   }).join('')}</div>` : '';
   $('groups').innerHTML = crm.groups.length ? crm.groups.map(g => {
     const ks = groupKids(g), size = +g.size || 4;
-    const opts = free.map(k => `<option value="${k.id}">${esc(kidTitle(k))}${k.age ? ' · ' + esc(k.age) : ''}${k.school ? ' · ' + esc(k.school) : ''}</option>`).join('');
-    return `<div class="gr"><h3><span>${esc(g.name)}<div class="sch">${esc(g.sched || 'fără program stabilit')}${g.price ? ' · ' + esc(g.price) + ' lei/lună' : ''}</div></span><span class="cap ${ks.length >= size ? 'full' : ''}">${ks.length}/${size}</span></h3>
-      <ul>${ks.map(k => `<li><span>${esc(kidTitle(k))} <small>${esc(k.age || '')}${k.school ? ' · ' + esc(k.school) : ''}</small></span><button title="Scoate din grupă" onclick="ungroup('${k.id}')">×</button></li>`).join('') || '<li><small>Niciun copil încă.</small></li>'}</ul>
+    // programul pus automat („învață …”) urmează fișele copiilor; cel scris de mână rămâne cum e
+    const schs = [...new Set(ks.map(schoolOf).filter(Boolean))];
+    const auto = !g.sched || /^învață (dimineața|după-amiaza)$/.test(g.sched);
+    const sched = auto && ks.length ? (schs.length === 1 ? 'învață ' + schs[0].toLowerCase() : '') : g.sched;
+    const mixed = schs.length > 1 ? '<div class="sch late">⚠️ unii învață dimineața, alții după-amiaza</div>' : '';
+    const opts = free.map(k => `<option value="${k.id}">${esc(kidTitle(k))}${k.age ? ' · ' + esc(k.age) : ''}${schoolOf(k) ? ' · ' + esc(schoolOf(k)) : ''}</option>`).join('');
+    return `<div class="gr"><h3><span>${esc(g.name)}<div class="sch">${esc(sched || 'fără program stabilit')}${g.price ? ' · ' + esc(g.price) + ' lei/lună' : ''}</div>${mixed}</span><span class="cap ${ks.length >= size ? 'full' : ''}">${ks.length}/${size}</span></h3>
+      <ul>${ks.map(k => `<li><span>${esc(kidTitle(k))} <small>${esc(k.age || '')}${schoolOf(k) ? ' · ' + esc(schoolOf(k)) : ''}</small></span><button title="Scoate din grupă" onclick="ungroup('${k.id}')">×</button></li>`).join('') || '<li><small>Niciun copil încă.</small></li>'}</ul>
       <div class="mbar" style="margin-top:10px">${opts ? `<select onchange="if(this.value)addToGroup(this.value,'${g.id}')" aria-label="Adaugă copil"><option value="">+ Adaugă copil…</option>${opts}</select>` : ''}<button class="btn light" onclick="openGroup('${g.id}')">✎</button></div></div>`;
   }).join('') : '<div class="panel" style="margin-top:0"><div class="empty">Nicio grupă încă. Apasă „+ Grupă nouă” sau folosește sugestiile de mai sus.</div></div>';
 }
@@ -1096,7 +1136,7 @@ function groupFromPick() {
   const ids = [...pickIds]; if (!ids.length) return;
   const ks = crm.kids.filter(k => ids.includes(k.id)); const bands = [...new Set(ks.map(k => ageBand(k.age)).filter(Boolean))];
   pickIds.clear();
-  groupFromSugg(ids.join(','), bands.length === 1 ? bands[0] : 'mixtă', [...new Set(ks.map(k => k.school))].length === 1 && ks[0].school ? ks[0].school : 'program necunoscut');
+  groupFromSugg(ids.join(','), bands.length === 1 ? bands[0] : 'mixtă', [...new Set(ks.map(schoolOf))].length === 1 && schoolOf(ks[0]) ? schoolOf(ks[0]) : 'program necunoscut');
 }
 function groupFromSugg(ids, band, school) {
   const n = crm.groups.length + 1, list = ids.split(',');
