@@ -322,6 +322,7 @@
     .crm-acts{width:100%}.crm-acts .btn{flex:1;justify-content:center}
     .fm{grid-template-columns:1fr}
   }
+.kcard .when .late,.when .late{color:#c2410c;font-weight:600}
 </style>
 </head>
 <body>
@@ -832,6 +833,7 @@ let crm = null, crmVer = 0, crmOffline = false, crmTab = 'board', editKidId = nu
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const nowLocal = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+const lateTxt = k => { if (!k.arrived || !k.created) return ''; const d = new Date(k.arrived + ':00') - new Date(k.created + ':00'); return d > 36e5 ? ` · <b class="late">a intrat ${k.arrived.slice(11, 16)}</b>` : ''; };
 const ymNow = () => nowLocal().slice(0, 7);
 const ymLabel = ym => LUNI[+ym.slice(5) - 1] + ' ' + ym.slice(0, 4);
 const normPhone = p => { let d = String(p || '').replace(/[^\d+]/g, ''); if (d.startsWith('+40')) d = '0' + d.slice(3); else if (d.startsWith('0040')) d = '0' + d.slice(4); else if (d.startsWith('40') && d.length === 11) d = '0' + d.slice(2); return d; };
@@ -867,7 +869,7 @@ async function loadKids() {
       rows.forEach(s => {
         if (have.has(s.id) || s.src === 'test') return;
         crm.seenSignups.push(s.id);
-        crm.kids.push({ id: uid(), signupId: s.id, child: s.child || '', parent: s.parent || '', phone: normPhone(s.phone), age: s.age ? s.age + (/\D/.test(s.age) ? '' : ' ani') : '', played: /^nu/i.test(s.played || '') ? 'Nu, niciodată' : (s.played || ''), school: s.school || '', src: 'Site', stage: map[s.status] || 'nou', groupId: '', created: String(s.ts || '').replace(' ', 'T').slice(0, 16), notes: '' });
+        crm.kids.push({ id: uid(), signupId: s.id, child: s.child || '', parent: s.parent || '', phone: normPhone(s.phone), age: s.age ? s.age + (/\D/.test(s.age) ? '' : ' ani') : '', played: /^nu/i.test(s.played || '') ? 'Nu, niciodată' : (s.played || ''), school: s.school || '', src: 'Site', stage: map[s.status] || 'nou', groupId: '', created: String(s.ts || '').replace(' ', 'T').slice(0, 16), arrived: nowLocal(), notes: '' });
         changed = true;
       });
     }
@@ -886,7 +888,7 @@ async function loadKids() {
         const ph = normPhone(d.phone || L.phone);
         const same = ph && crm.kids.find(k => normPhone(k.phone) === ph);
         if (same) { same.fbId = L.id; changed = true; return; }
-        crm.kids.push({ id: uid(), fbId: L.id, child: '', parent: d.parent || L.name || '', phone: ph, age: d.age || '', played: d.played || '', school: d.school || '', src: 'Facebook', stage: 'nou', groupId: '', created: String(L.t || '').slice(0, 16) || nowLocal(), notes: '' });
+        crm.kids.push({ id: uid(), fbId: L.id, child: '', parent: d.parent || L.name || '', phone: ph, age: d.age || '', played: d.played || '', school: d.school || '', src: 'Facebook', stage: 'nou', groupId: '', created: String(L.t || '').slice(0, 16) || nowLocal(), arrived: nowLocal(), notes: '' });
         changed = true;
       });
     }
@@ -957,7 +959,7 @@ function kidCard(k) {
       ${i > 0 ? `<button class="mv" title="Înapoi la ${STAGES[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
       ${i < STAGES.length - 1 ? `<button class="mv" title="Mută la ${STAGES[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
     </div>
-    <div class="when">${esc(normPhone(k.phone))} · ${fmtWhen(k.created)}</div>
+    <div class="when">${esc(normPhone(k.phone))} · ${fmtWhen(k.created)}${lateTxt(k)}</div>
   </div>`;
 }
 function renderBoard() {
@@ -967,7 +969,7 @@ function renderBoard() {
   const list = crm.kids.filter(k => !q || [k.parent, k.child].join(' ').toLowerCase().includes(q) || (qd && normPhone(k.phone).includes(qd)));
   $('crmKpis').innerHTML = STAGES.map(s => `<div class="kpi s-${s.k}"><b>${crm.kids.filter(k => k.stage === s.k).length}</b><span>${s.t}</span></div>`).join('');
   $('board').innerHTML = STAGES.map(s => {
-    const ks = list.filter(k => k.stage === s.k).sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    const ks = list.filter(k => k.stage === s.k).sort((a, b) => String(b.arrived || b.created).localeCompare(String(a.arrived || a.created)));
     return `<div class="lane" data-s="${s.k}" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="this.classList.remove('drop');dropKid('${s.k}')">
       <h4><span><span class="dot" style="background:${s.c}"></span>${s.t}</span><i>${ks.length}</i></h4>
       ${ks.map(kidCard).join('') || `<div class="crm-empty">${s.h}</div>`}</div>`;
