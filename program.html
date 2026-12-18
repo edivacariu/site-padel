@@ -232,6 +232,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const lei = n => n.toLocaleString('ro-RO') + ' lei';
 const tok = (new URLSearchParams(location.search).get('t') || '').trim();
+const DEMO = tok === 'demo'; // pagină de prezentare: nu citește și nu trimite nimic la server
 let fmt = 0, freq = 0, slots = new Set(), cur = 1, sending = false;
 
 const nDays = () => new Set([...slots].map(s => s.replace(/\d+$/, ''))).size;
@@ -304,6 +305,7 @@ async function send() {
   if (!valid() || sending) return;
   sending = true; render();
   let ok = false;
+  if (DEMO) { await new Promise(r => setTimeout(r, 500)); sending = false; done(); return; }
   try {
     const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, fmt, freq, slots: [...slots], note: $('note').value }) });
     ok = r.ok; if (!ok) throw new Error(r.status);
@@ -327,6 +329,7 @@ addEventListener('touchend', e => {
 }, { passive: true });
 (async () => {
   render();
+  if (DEMO) { const g = genitiv('Ana'); $('title').innerHTML = 'Alegeți programul <em>' + esc(g) + '</em>'; $('hello').textContent = '🎾 Pregătit pentru Ana'; $('hello').classList.remove('hide'); return; }
   if (!tok) { show('sbad'); $('bar').classList.add('hide'); return; }
   try {
     const r = await fetch(API + '?t=' + encodeURIComponent(tok));
