@@ -999,10 +999,10 @@ function payBoxHtml(k) {
   const p = payOf(k) || {}, pl = p.plan || prefOf(k); if (!pl) return '';
   const amt = PRICE[pl.fmt][pl.freq - 1], u = paidUntilOfK(k, p), paid = p.pays && p.pays.length, fa = firstAtt(k);
   const st = paid ? `✅ <b>Plătit${u ? ' până la ' + dRO(u) + '.' + u.slice(0, 4) : ''}</b>${u ? '' : ' (cele 4 săpt. încep la prima ședință)'}` : p.cashPromised ? '💵 <b>A ales: plătește cash la prima ședință</b>' : 'Neplătit încă';
-  const conf = k.stage === 'confirmat' || !!k.groupId;
+  const conf = !!k.groupId;
   const invs = (p.pays || []).map(x => `<br><small>${x.method === 'cash' ? '💵 cash' : '💳 card'} · ${x.amount} lei · ${dRO(x.at.slice(0, 10))}${x.inv ? ' · factura ' + esc(x.inv.series + x.inv.number) : ' · <b style="color:#b91c1c">fără factură</b>'}</small>`).join('');
   return `<b>💳 Abonament:</b> ${FMT_T[pl.fmt]}, ${pl.freq}×/săpt · <b>${amt} lei</b> / 4 săpt.<br>${st}${p.email ? '<br><small>Factura merge pe ' + esc(p.email) + '</small>' : ''}${invs}
-    ${conf ? '' : '<br><small>Plata apare pe pagina părintelui după ce îl treci la „Confirmat” sau într-o grupă.</small>'}
+    ${conf ? '' : '<br><small>Plata apare pe pagina părintelui după ce îl pui într-o grupă.</small>'}
     <br><small>📅 Prima ședință: ${p.start ? '<b>' + dRO(p.start) + '.' + p.start.slice(0, 4) + '</b> (pusă de mână)' : fa ? '<b>' + dRO(fa) + '.' + fa.slice(0, 4) + '</b> (automat, din Prezență)' : 'se ia automat când îl bifezi prima dată la Prezență'}</small>
     <details style="margin-top:6px"><summary style="font-size:12.5px;cursor:pointer;color:#075985">Schimbă data de mână (rar)</summary><div class="pa"><input type="date" id="fStart" value="${p.start || ''}" style="height:32px;border-radius:8px;border:1px solid #bae6fd;padding:0 6px"><button onclick="kidAdmin('${k.id}', { act: 'start', start: $('fStart').value }, 'Data salvată')">Salvează</button>${p.start ? `<button onclick="kidAdmin('${k.id}', { act: 'start', start: '' }, 'Revenit la automat')">Înapoi la automat</button>` : ''}</div></details>
     <div class="pa"><button onclick="cashKid('${k.id}')" style="background:#16a34a;color:#fff;border-color:#16a34a">💵 Încasat cash</button></div>`;
@@ -1037,6 +1037,13 @@ async function loadKids() {
     k.played = d.padel === 'da' ? 'Da' : 'Nu, niciodată'; k.padelT = d.padel === 'da' ? (d.padelT || '') : '';
     k.tenis = d.tenis === 'da' ? 'Da' : 'Nu'; k.tenisT = d.tenis === 'da' ? (d.tenisT || '') : '';
     k.kidAt = pf.at; changed = true;
+  });
+  // părintele a trimis programul ales = confirmat (o singură dată per trimitere; dacă îl muți tu înapoi, rămâne unde l-ai pus)
+  if (!crmOffline) crm.kids.forEach(k => {
+    const pf = k.pt && kidPrefs[k.pt];
+    if (!pf || !pf.at || k.confAt === pf.at) return;
+    if (['nou', 'contactat', 'deoparte'].includes(k.stage) && !k.groupId) k.stage = 'confirmat';
+    k.confAt = pf.at; changed = true;
   });
   // înscrierile de pe site
   try {
