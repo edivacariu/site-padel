@@ -1105,7 +1105,7 @@ function kidCard(k) {
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
       <button onclick="openKid('${k.id}')">✎ Fișa</button>${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
     <div class="row mvs">
-      ${['nou', 'contactat', 'confirmat'].includes(k.stage) ? `<button class="asd" title="Pune-l la „Deoparte”, ca să revii la el altă dată" onclick="setKidStage('${k.id}','deoparte')">Deoparte</button>` : ''}<span class="sp"></span>
+      <span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
       ${i > 0 && !aside ? `<button class="mv" title="Înapoi la ${FLOW[i - 1].t}" onclick="moveKid('${k.id}',-1)">‹</button>` : ''}
       ${i >= 0 && i < FLOW.length - 1 ? `<button class="mv" title="Mută la ${FLOW[i + 1].t}" onclick="moveKid('${k.id}',1)">›</button>` : ''}
