@@ -80,6 +80,7 @@
   .cell { height:40px; border-radius:10px; border:1.5px solid var(--line2); background:var(--card); cursor:pointer; color:transparent; font:800 16px Poppins,sans-serif; padding:0; }
   .cell.on { background:var(--lime); border-color:var(--lime); color:var(--ink); }
   .count { margin:12px 0 0; font-size:13.5px; color:var(--muted); line-height:1.5; }
+  .count.tap { margin:0 0 12px; }
   .count b { color:#fff; } .count.warn b { color:#fbbf24; }
   textarea { width:100%; min-height:84px; background:var(--card); border:1.5px solid var(--line2); border-radius:14px; color:#fff; font:inherit; font-size:15px; padding:12px 14px; resize:vertical; }
   textarea:focus { outline:none; border-color:var(--lime); }
@@ -158,6 +159,7 @@
     <div class="st"><i>3</i>Când poate veni copilul?</div>
     <p class="hint">Ora din tabel e ora de început. O ședință durează o oră.</p>
     <div class="callout"><span class="e">💡</span><span>Bifați <b>toate orele în care copilul poate veni</b>, nu doar câte ședințe vă trebuie. Cu cât bifați mai multe, cu atât are <b>mai multe șanse să intre într-o grupă potrivită</b>, cu copii de aceeași vârstă.</span></div>
+    <p class="count tap">Atingeți pătrățelele ca să le bifați. Atingeți numele zilei ca să bifați toată ziua.</p>
     <div class="grid" id="grid"></div>
     <p class="count" id="count"></p>
   </div>
@@ -284,7 +286,7 @@ function render() {
   renderFmts(); renderFreqs(); renderGrid();
   const nd = nDays(), f = FMTS.find(x => x.v === fmt), c = $('count');
   c.className = 'count' + (slots.size && freq && nd < freq ? ' warn' : '');
-  c.innerHTML = slots.size ? `Ați bifat <b>${slots.size} ${slots.size === 1 ? 'oră' : 'ore'}</b> în <b>${nd} ${nd === 1 ? 'zi' : 'zile'}</b>${freq && nd < freq ? ` — pentru ${freq} ședințe pe săptămână bifați cel puțin <b>${freq} zile diferite</b>` : ''}.` : 'Atingeți pătrățelele ca să le bifați. Atingeți numele zilei ca să bifați toată ziua.';
+  c.innerHTML = slots.size ? `Ați bifat <b>${slots.size} ${slots.size === 1 ? 'oră' : 'ore'}</b> în <b>${nd} ${nd === 1 ? 'zi' : 'zile'}</b>${freq && nd < freq ? ` — pentru ${freq} ședințe pe săptămână bifați cel puțin <b>${freq} zile diferite</b>` : ''}.` : '';
   document.querySelectorAll('#bars span').forEach((b, i) => b.classList.toggle('on', i < cur));
   if (cur <= 3) $('pgn').innerHTML = `<b>${cur}</b> / 3`;
   $('bk').classList.toggle('hide', cur === 1);
