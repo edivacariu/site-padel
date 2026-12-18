@@ -381,9 +381,50 @@ function done() {
 const KAPI = 'https://netopia-pay.edivacariu.workers.dev/kid-page';
 const fmtD = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
 let payTries = 0, FINAL = '';
+const tDate = (d, h) => { const x = new Date(d + 'T12:00:00'); const s = x.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1) + (h ? ', ora ' + h : ''); };
+let trialPick = false;
+async function trialPost(body) {
+  const r = await fetch(KAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ t: tok }, body)) });
+  const p = await r.json().catch(() => ({})); if (!r.ok || !p.ok) throw new Error(p.error || 'Nu s-a putut salva. Încercați din nou.');
+}
+function trialView(j) {
+  const t = j.trial, box = $('payBox'), nm = j.child ? j.child[0].toUpperCase() + j.child.slice(1) : '';
+  let html = '';
+  if (t.cont === 'da') {
+    $('doneTxt').textContent = 'Mulțumim! Formăm grupele finale și revenim pe WhatsApp cu programul ' + (nm ? genitiv(nm) : 'copilului') + '.';
+  } else if (t.cont === 'nu') {
+    $('doneTxt').textContent = 'Mulțumim pentru răspuns! Dacă vă răzgândiți, scrieți-ne oricând pe WhatsApp.';
+  } else if (t.came === 1) {
+    $('doneTxt').textContent = 'Mulțumim că ați venit la ședința de probă!';
+    html = `<div class="pay"><div class="t">După ședința de probă</div><div class="amt" style="font-size:24px">V-a plăcut? 🎾</div><div class="ln">Dacă ${nm ? esc(nm) + ' vrea' : 'copilul vrea'} să continue, îl includem în grupele finale, după orele pe care le-ați bifat.</div>
+      <button class="paybtn" type="button" onclick="trialCont('da', this)">Da, vrem să continuăm</button><button class="cashbtn" type="button" onclick="trialCont('nu', this)">Nu acum</button></div>`;
+  } else if (t.mine && t.came !== 0 && !trialPick) {
+    $('doneTxt').textContent = 'Vă așteptăm la ședința de probă gratuită!';
+    html = `<div class="paid"><div class="big">✅ ${esc(tDate(t.mine.date, t.mine.h))}</div><div class="ln" style="text-align:center">Ședința de probă gratuită${nm ? ' pentru ' + esc(nm) : ''}<br>📍 Str. Crinilor nr. 11, Botoșani<br>Copilul aduce doar echipament sportiv și adidași de schimb.</div>${t.list.length > 1 ? '<button class="cashbtn" type="button" onclick="trialPick=true;loadPay()">Schimbă ziua</button>' : ''}</div>`;
+  } else if (t.list.length) {
+    $('doneTxt').textContent = t.came === 0 ? 'Ați ratat ședința de probă. Alegeți altă zi mai jos.' : 'Alegeți ședința de probă gratuită.';
+    html = `<div class="pay"><div class="t">Ședința de probă gratuită</div><div class="ln">Alegeți ziua și ora care vă convin. Locurile sunt limitate.</div>`
+      + t.list.map(x => `<button class="cashbtn" type="button" style="text-align:left;padding:12px 14px;${t.mine && t.mine.id === x.id ? 'border-color:var(--lime)' : ''}" onclick="trialChoose('${esc(x.id)}', this)"><b>${esc(tDate(x.date, x.h))}</b><br><span style="color:var(--muted);font-size:13px">${x.aMin ? 'copii ' + x.aMin + '–' + x.aMax + ' ani · ' : ''}${x.cap - x.count === 1 ? 'a mai rămas 1 loc' : 'mai sunt ' + (x.cap - x.count) + ' locuri'}</span></button>`).join('')
+      + (trialPick ? '<button class="cashbtn" type="button" style="border:none;color:var(--muted)" onclick="trialPick=false;loadPay()">Renunț la schimbare</button>' : '') + '</div>';
+  } else {
+    $('doneTxt').textContent = t.came === 0 ? 'Ați ratat ședința de probă. Vă anunțăm pe WhatsApp când avem o nouă zi de probă.' : 'Alegerea dumneavoastră e salvată. Vă anunțăm pe WhatsApp când stabilim ședințele de probă gratuite.';
+  }
+  box.innerHTML = html;
+}
+async function trialChoose(id, b) {
+  b.disabled = true;
+  try { await trialPost({ act: 'trial', id }); trialPick = false; } catch (e) { alert(e.message); }
+  loadPay();
+}
+async function trialCont(v, b) {
+  b.disabled = true;
+  try { await trialPost({ act: 'cont', v }); } catch (e) { alert(e.message); }
+  loadPay();
+}
 async function loadPay() {
   let j; try { j = await fetch(KAPI + '?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()); } catch (e) { return; }
   if (!j || !j.ok) return;
+  if (j.trial && !j.group && !j.paid) { trialView(j); return; }
   const box = $('payBox'), back = new URLSearchParams(location.search).get('plata') === '1';
   const sStr = FINAL || (j.group && j.group.sched) || '', sp = sStr ? String(sStr).split(' · ') : [];
   const grp = j.group ? `<div class="ln" style="margin-top:8px">🗓️ <b>Programul ${esc(j.child ? genitiv(j.child[0].toUpperCase() + j.child.slice(1)) : 'copilului')}</b>${sp.filter(x => !/^prima/.test(x)).map(x => '<br>' + esc(x)).join('')}${sp.filter(x => /^prima/.test(x)).map(x => '<br>📍 <b>' + esc(x[0].toUpperCase() + x.slice(1)) + '</b>').join('')}</div>` : '';

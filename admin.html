@@ -224,20 +224,20 @@
   .crm-tabs button.on{background:var(--forest);color:#fff}
   .crm-acts{display:flex;gap:8px;flex-wrap:wrap}
   .btn.add{background:var(--green);color:#04210f}
-  .crm-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .crm-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
   .kpi{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
   .kpi b{display:block;font-size:22px;line-height:1.1}
   .kpi span{font-size:12px;color:var(--muted);font-weight:500}
-  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}
+  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}.kpi.s-proba b{color:#0e7490}.kpi.s-continua b{color:#047857}
   .crm-search{margin-top:12px}
-  .board{display:grid;grid-template-columns:repeat(5,minmax(190px,1fr));gap:12px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+  .board{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:12px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
   .lane{background:#e4ebe6;border-radius:16px;padding:10px;min-height:140px;scroll-snap-align:start}
   .lane h4{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin:2px 4px 8px;text-transform:uppercase;letter-spacing:.04em;color:#33433a}
   .lane h4 i{font-style:normal;background:#fff;border-radius:999px;padding:1px 9px;font-size:12px}
   .lane .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
   .lane.drop{outline:2px dashed var(--green);outline-offset:-4px}
   .kc{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(12,36,24,.05);cursor:grab;border-left:4px solid transparent}
-  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-deoparte{border-left-color:#8b5cf6}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}
+  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-deoparte{border-left-color:#8b5cf6}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}.kc.st-proba{border-left-color:#06b6d4}.kc.st-continua{border-left-color:#10b981}
   .kc .nm{font-weight:700;font-size:14.5px;line-height:1.25}
   .kc .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
   .kc .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
@@ -338,9 +338,9 @@
   .btn.del{background:var(--red-bg);color:#c02d33;margin-right:auto}
   .crm-warn{margin-top:14px;background:var(--amber-bg);border:1px solid #fbd38d;border-radius:14px;padding:10px 14px;font-size:13.5px}
   @media (max-width:700px){
-    .crm-kpis{grid-template-columns:repeat(5,minmax(76px,1fr));overflow-x:auto}
+    .crm-kpis{grid-template-columns:repeat(7,minmax(76px,1fr));overflow-x:auto}
     .kpi b{font-size:19px}
-    .board{grid-template-columns:repeat(5,86%)}
+    .board{grid-template-columns:repeat(7,86%)}
     .crm-tabs{width:100%;overflow-x:auto}.crm-tabs button{flex:1;padding:0 8px;font-size:13px}
     .crm-acts{width:100%}.crm-acts .btn{flex:1;justify-content:center}
     .fm{grid-template-columns:1fr}
@@ -424,6 +424,7 @@
           <button class="on" data-v="board" onclick="crmView('board')">Panou</button>
           <button data-v="groups" onclick="crmView('groups')">Grupe</button>
           <button data-v="pay" onclick="crmView('pay')">Plăți</button>
+          <button data-v="trials" onclick="crmView('trials')">Probe</button>
           <button data-v="att" onclick="crmView('att')">Prezență</button>
         </div>
         <div class="crm-acts">
@@ -452,6 +453,20 @@
         </div>
         <div class="crm-kpis" id="payKpis" style="grid-template-columns:repeat(3,1fr)"></div>
         <div class="ptab" id="payList"></div>
+      </div>
+
+      <div id="cv-trials" class="hide">
+        <div class="mbar" style="background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 0 var(--line)">
+          <b style="font-size:14px">+ Ședință de probă</b>
+          <input type="date" id="trD" aria-label="Data">
+          <input type="time" id="trH" value="10:00" aria-label="Ora" style="height:42px;border-radius:12px;border:1.5px solid var(--line);padding:0 10px;font:inherit">
+          <span style="font-size:13px">vârstă</span><input type="number" id="trA1" min="3" max="18" placeholder="de la" style="width:70px;height:42px;border-radius:12px;border:1.5px solid var(--line);padding:0 8px;font:inherit">
+          <input type="number" id="trA2" min="3" max="18" placeholder="până la" style="width:80px;height:42px;border-radius:12px;border:1.5px solid var(--line);padding:0 8px;font:inherit">
+          <span style="font-size:13px">locuri</span><input type="number" id="trC" min="1" max="20" value="6" style="width:64px;height:42px;border-radius:12px;border:1.5px solid var(--line);padding:0 8px;font:inherit">
+          <button class="btn" onclick="addTrial()">Adaugă</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--muted);margin:8px 2px">Părinții văd doar probele potrivite pentru vârsta copilului și cu locuri libere. Ținta: minim 4 copii pe probă.</p>
+        <div id="trList"></div>
       </div>
 
       <div id="cv-att" class="hide">
@@ -884,7 +899,9 @@ const CRM_KEY = 'crm_copii';
 const STAGES = [
   { k: 'nou', t: 'Nou', c: '#e5484d', h: 'De sunat' },
   { k: 'contactat', t: 'Contactat', c: '#f59e0b', h: 'Am vorbit' },
-  { k: 'confirmat', t: 'Confirmat', c: '#3b82f6', h: 'Așteaptă grupa' },
+  { k: 'confirmat', t: 'Confirmat', c: '#3b82f6', h: 'A trimis programul' },
+  { k: 'proba', t: 'Probă', c: '#06b6d4', h: 'Și-a ales ședința de probă' },
+  { k: 'continua', t: 'Continuă', c: '#10b981', h: 'Vrea abonament – de pus în grupă' },
   { k: 'grupa', t: 'În grupă', c: '#22c55e', h: 'Se antrenează' },
   { k: 'deoparte', t: 'Deoparte', c: '#8b5cf6', h: 'De revenit pe viitor' },
   { k: 'renuntat', t: 'Renunțat', c: '#9aa6a0', h: 'Nu mai vrea' }
@@ -1016,6 +1033,61 @@ function sendFinal(id) {
   mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x.finalSent = nowLocal(); } }, 'Mesaj deschis în WhatsApp');
   pushFinal(t, k.schedTxt);
 }
+/* --- probe --- */
+const trialsOf = () => (crm.trials ||= []);
+const trialKids = t => crm.kids.filter(k => k.trialId === t.id && k.stage !== 'renuntat');
+const trialShort = t => { const d = new Date(t.date + 'T12:00:00'); return d.toLocaleDateString('ro-RO', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' ' + t.h; };
+function addTrial() {
+  const date = $('trD').value, h = $('trH').value, a1 = +$('trA1').value || 0, a2 = +$('trA2').value || 0, cap = +$('trC').value || 6;
+  if (!date || !h) { toast('Alege data și ora'); return; }
+  if ((a1 || a2) && (!a1 || !a2 || a1 > a2)) { toast('Vârsta: completează „de la” și „până la”'); return; }
+  mutate(c => { (c.trials ||= []).push({ id: uid(), date, h, aMin: a1 || null, aMax: a2 || null, cap }); }, 'Probă adăugată');
+}
+function trialCame(kid, v) { mutate(c => { const x = c.kids.find(y => y.id === kid); if (x) { if (x.trialCame === v) delete x.trialCame; else x.trialCame = v; } }); }
+function trialToggle(id) { mutate(c => { const t = (c.trials || []).find(x => x.id === id); if (t) t.closed = !t.closed; }, 'Salvat'); }
+function trialDel(id) {
+  const t = trialsOf().find(x => x.id === id); if (!t) return;
+  if (trialKids(t).length && !confirm('La proba asta sunt înscriși copii. O ștergi oricum? Părinții vor trebui să aleagă altă zi.')) return;
+  mutate(c => { c.trials = (c.trials || []).filter(x => x.id !== id); c.kids.forEach(k => { if (k.trialId === id && k.trialCame == null) delete k.trialId; }); }, 'Probă ștearsă');
+}
+function renderTrials() {
+  const today = nowLocal().slice(0, 10);
+  const ts = trialsOf().slice().sort((a, b) => (a.date < today) - (b.date < today) || (a.date + a.h).localeCompare(b.date + b.h));
+  const waiting = crm.kids.filter(k => !k.trialId && ['confirmat'].includes(k.stage));
+  $('trList').innerHTML = (waiting.length ? `<div class="ptab" style="padding:12px 16px;font-size:13.5px"><b>⏳ ${waiting.length} copii au trimis programul, dar n-au ales încă proba:</b> ${waiting.map(k => esc(kidTitle(k)) + (k.age ? ' (' + esc(k.age) + ')' : '')).join(', ')}</div>` : '')
+    + (ts.length ? ts.map(t => {
+      const ks = trialKids(t), past = t.date < today, n = ks.filter(k => k.trialCame !== 0).length;
+      const warn = !past && n < 4 ? `<span class="tg pay-no">⚠️ ${n}/4 minim</span>` : !past ? '<span class="tg pay-ok">✓ minim 4</span>' : '';
+      return `<div class="ptab" style="${past ? 'opacity:.75' : ''}"><div class="prow" style="background:#f8fafc"><div class="who"><b>🎾 ${esc(trialShort(t))}</b>${t.aMin ? ' · ' + t.aMin + '–' + t.aMax + ' ani' : ''} · <b>${n}/${t.cap || 6}</b> copii ${warn}${t.closed ? ' <span class="tg">închisă</span>' : ''}<small>${past ? 'a trecut – bifează cine a venit' : t.closed ? 'părinții nu o mai pot alege' : 'părinții o pot alege'}</small></div>
+        <div style="display:flex;gap:6px"><button class="btn light" onclick="trialToggle('${t.id}')">${t.closed ? 'Deschide' : 'Închide'}</button><button class="btn light" onclick="trialDel('${t.id}')">Șterge</button></div></div>
+        ${ks.map(k => `<div class="prow"><div class="who"><b>${esc(kidTitle(k))}</b><small>${esc(k.age || '')}${k.cont ? ' · ' + (k.cont === 'da' ? '👍 continuă' : '👎 nu acum') : ''}</small></div>
+          <div class="seg"><button class="${k.trialCame === 1 ? 'ok' : ''}" onclick="trialCame('${k.id}',1)">✓ A venit</button><button class="${k.trialCame === 0 ? 'part' : ''}" onclick="trialCame('${k.id}',0)">✗ N-a venit</button></div></div>`).join('') || '<div class="prow"><small style="color:var(--muted)">Niciun copil înscris încă.</small></div>'}</div>`;
+    }).join('') : '<div class="crm-empty" style="margin-top:12px">Nicio ședință de probă. Adaug-o mai sus.</div>');
+}
+function trialTags(k) {
+  const t = k.trialId && trialsOf().find(x => x.id === k.trialId);
+  let s = t ? `<span class="tg pref">🎾 probă ${esc(trialShort(t))}</span>` : '';
+  if (k.trialCame === 1) s += '<span class="tg pay-ok">✅ a venit la probă</span>';
+  if (k.trialCame === 0) s += '<span class="tg pay-no">✗ n-a venit la probă</span>';
+  if (k.cont) s += `<span class="tg ${k.cont === 'da' ? 'pay-ok' : 'pay-no'}">${k.cont === 'da' ? '👍 continuă' : '👎 nu acum'}</span>`;
+  return s;
+}
+const kidNm = k => { const n = String(k.child || '').trim().split(/\s+/)[0]; return n ? n[0].toUpperCase() + n.slice(1) : ''; };
+function trialMsg(k, t) {
+  const nm = kidNm(k);
+  return `Bună ziua! 🎾 Am stabilit ședințele de probă gratuite de padel pentru copii.\n\nPe linkul de mai jos alegeți ziua și ora care vă convin${nm ? ' pentru ' + nm : ''} (durează 10 secunde):\n${progLink(t)}\n\nLocurile sunt limitate la fiecare ședință. Vă așteptăm cu drag!\nEdi, Enjoy Padel`;
+}
+function afterMsg(k, t) {
+  const nm = kidNm(k);
+  return `Bună ziua! Mulțumim că ați venit la ședința de probă! 🎾\n\nVă rog să ne spuneți pe linkul de mai jos dacă ${nm ? nm + ' vrea' : 'copilul vrea'} să continue, ca să facem grupele finale (durează 10 secunde):\n${progLink(t)}\n\nMulțumesc!\nEdi, Enjoy Padel`;
+}
+function sendWa(id, kind) {
+  const k = crm.kids.find(x => x.id === id); if (!k) return;
+  if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
+  const t = k.pt || newPt();
+  window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(kind === 'trial' ? trialMsg(k, t) : afterMsg(k, t)), '_blank');
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x[kind === 'trial' ? 'trialInv' : 'afterSent'] = nowLocal(); } }, 'Mesaj deschis în WhatsApp');
+}
 function sendProgram(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
   if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
@@ -1077,7 +1149,7 @@ function payBoxHtml(k) {
     <div class="pa"><button onclick="cashKid('${k.id}')" style="background:#16a34a;color:#fff;border-color:#16a34a">💵 Încasat cash</button></div>`;
 }
 
-function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, seeded: false }; }
+function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, trials: [], seeded: false }; }
 
 async function loadKids() {
   const seq = mutSeq;
@@ -1201,7 +1273,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 function crmView(v) {
   crmTab = v; refreshCrm();
   document.querySelectorAll('.crm-tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  ['board', 'groups', 'pay', 'att'].forEach(x => $('cv-' + x).classList.toggle('hide', x !== v));
+  ['board', 'groups', 'pay', 'att', 'trials'].forEach(x => $('cv-' + x).classList.toggle('hide', x !== v));
   renderCrm();
 }
 function renderCrm() {
@@ -1212,6 +1284,7 @@ function renderCrm() {
   if (crmTab === 'groups') renderGroups();
   if (crmTab === 'pay') renderPay();
   if (crmTab === 'att') renderAttSel();
+  if (crmTab === 'trials') renderTrials();
 }
 
 /* --- panou --- */
@@ -1228,12 +1301,12 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${payTag(k) || (k.finalSent ? `<span class="tg sent">📨 program final trimis</span>` : '')}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
+    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${trialTags(k)}${payTag(k) || (k.finalSent ? `<span class="tg sent">📨 program final trimis</span>` : '')}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-      <button onclick="openKid('${k.id}')">✎ Fișa</button>${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
+      <button onclick="openKid('${k.id}')">✎ Fișa</button>${!k.groupId && prefOf(k) && !k.trialId && ['confirmat', 'proba'].includes(k.stage) ? `<button class="prog" title="Trimite pe WhatsApp linkul unde își alege ședința de probă" onclick="sendWa('${k.id}','trial')">📩 ${k.trialInv ? 'Retrimite invitația' : 'Invitație probă'}</button>` : ''}${k.trialCame === 1 && !k.cont && !k.groupId ? `<button class="prog" title="Întreabă pe WhatsApp dacă vrea să continue" onclick="sendWa('${k.id}','after')">📩 ${k.afterSent ? 'Retrimite' : 'După probă'}</button>` : ''}${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
     <div class="row mvs">
       <span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
@@ -1400,7 +1473,7 @@ function groupFromSlot() {
 function renderGroups() {
   renderAvail();
   // cei de la „Nou” nu intră aici: cu ei încă nu s-a vorbit
-  const free = crm.kids.filter(k => !k.groupId && ['contactat', 'confirmat'].includes(k.stage));
+  const free = crm.kids.filter(k => !k.groupId && ['contactat', 'confirmat', 'proba', 'continua'].includes(k.stage));
   const BANDS = ['4–6 ani', '7–9 ani', '10–12 ani', '13+ ani', 'vârstă necunoscută'], SCH = ['Dimineața', 'După-amiaza', 'program necunoscut'];
   const buckets = {};
   free.forEach(k => { const b = ageBand(k.age) || 'vârstă necunoscută'; const sc = schoolOf(k) || 'program necunoscut'; (buckets[b + '|' + sc] ||= []).push(k); });
