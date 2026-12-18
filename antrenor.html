@@ -117,11 +117,11 @@ function render() {
 
   const shown = kids.filter(k => filt === 'Toți' || band(k.age) === filt).sort((a, b) => (ageNum(a.age) ?? 99) - (ageNum(b.age) ?? 99));
   $('list').innerHTML = shown.map(k => {
-    const name = k.child ? esc(k.child) : 'Copil' + (k.parent ? ' · părinte ' + esc(k.parent.split(' ')[0]) : '');
+    const name = k.child ? esc(k.child) : (k.parent ? 'Copilul: ' + esc(k.parent) : 'Copil');
     const pr = k.prefs;
     const exp = [k.played ? 'Padel: ' + esc(/^da/i.test(k.played) && k.padelT ? k.padelT : k.played) : '', k.tenis === 'Da' ? 'Tenis: ' + esc(k.tenisT || 'da') : ''].filter(Boolean);
     return `<div class="kid">
-      <div class="top"><div><div class="nm">${name}</div><div class="sub">${k.parent ? 'Părinte: ' + esc(k.parent) : ''}${k.created ? ' · înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div></div><span class="stage ${esc(k.stage)}">${esc(STAGE[k.stage] || k.stage)}</span></div>
+      <div class="top"><div><div class="nm">${name}</div><div class="sub">${k.child && k.parent ? 'Părinte: ' + esc(k.parent) + ' · ' : (k.child ? '' : 'numele părintelui · ')}${k.created ? 'înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div></div><span class="stage ${esc(k.stage)}">${esc(STAGE[k.stage] || k.stage)}</span></div>
       <div class="tags">${k.age ? `<span class="tg">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">${esc(k.height)}</span>` : ''}${k.school ? `<span class="tg">Școala: ${esc(k.school)}</span>` : ''}${exp.map(e => `<span class="tg">${e}</span>`).join('')}${k.group ? `<span class="tg">Grupa: ${esc(k.group.name)}${k.group.sched ? ' · ' + esc(k.group.sched) : ''}</span>` : ''}</div>
       ${pr ? `<div class="pref"><b>${esc(FMT[pr.fmt] || '')}, de ${esc(pr.freq)} ori pe săptămână</b><br>Poate: ${(pr.slots || []).map(slotTxt).map(esc).join(', ')}${pr.note ? '<br>Notă părinte: ' + esc(pr.note) : ''}</div>` : ''}
       ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
