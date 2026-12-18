@@ -971,11 +971,13 @@ async function loadPrefs() {
 }
 const payOf = k => k && k.pt ? kidPay[k.pt] || null : null;
 const addD = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
-const paidUntilOf = p => p && p.start && p.weeks ? addD(p.start, p.weeks * 7 - 1) : null;
+function firstAtt(k) { let f = null; Object.keys((crm && crm.att) || {}).forEach(key => { const d = key.split('|')[1]; if (d && crm.att[key][k.id] != null && (!f || d < f)) f = d; }); return f; }
+const startOf = (k, p) => (p && p.start) || firstAtt(k);
+const paidUntilOfK = (k, p) => { const st = startOf(k, p); return st && p && p.weeks ? addD(st, p.weeks * 7 - 1) : null; };
 const dRO = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) : '';
 function payTag(k) {
   const p = payOf(k); if (!p) return '';
-  if (p.pays && p.pays.length) { const u = paidUntilOf(p); return `<span class="tg pay-ok">💳 plătit${u ? ' până la ' + dRO(u) : ''}</span>`; }
+  if (p.pays && p.pays.length) { const u = paidUntilOfK(k, p); return `<span class="tg pay-ok">💳 plătit${u ? ' până la ' + dRO(u) : ''}</span>`; }
   return p.cashPromised ? '<span class="tg pay-no">💵 cash la prima ședință</span>' : '';
 }
 async function kidAdmin(id, body, okMsg) {
@@ -995,13 +997,15 @@ function cashKid(id) {
 }
 function payBoxHtml(k) {
   const p = payOf(k) || {}, pl = p.plan || prefOf(k); if (!pl) return '';
-  const amt = PRICE[pl.fmt][pl.freq - 1], u = paidUntilOf(p), paid = p.pays && p.pays.length;
+  const amt = PRICE[pl.fmt][pl.freq - 1], u = paidUntilOfK(k, p), paid = p.pays && p.pays.length, fa = firstAtt(k);
   const st = paid ? `✅ <b>Plătit${u ? ' până la ' + dRO(u) + '.' + u.slice(0, 4) : ''}</b>${u ? '' : ' (cele 4 săpt. încep la prima ședință)'}` : p.cashPromised ? '💵 <b>A ales: plătește cash la prima ședință</b>' : 'Neplătit încă';
   const conf = k.stage === 'confirmat' || !!k.groupId;
   const invs = (p.pays || []).map(x => `<br><small>${x.method === 'cash' ? '💵 cash' : '💳 card'} · ${x.amount} lei · ${dRO(x.at.slice(0, 10))}${x.inv ? ' · factura ' + esc(x.inv.series + x.inv.number) : ' · <b style="color:#b91c1c">fără factură</b>'}</small>`).join('');
   return `<b>💳 Abonament:</b> ${FMT_T[pl.fmt]}, ${pl.freq}×/săpt · <b>${amt} lei</b> / 4 săpt.<br>${st}${p.email ? '<br><small>Factura merge pe ' + esc(p.email) + '</small>' : ''}${invs}
     ${conf ? '' : '<br><small>Plata apare pe pagina părintelui după ce îl treci la „Confirmat” sau într-o grupă.</small>'}
-    <div class="pa"><label style="display:flex;align-items:center;gap:6px;font-size:12.5px">Prima ședință <input type="date" id="fStart" value="${p.start || ''}" style="height:32px;border-radius:8px;border:1px solid #bae6fd;padding:0 6px"></label><button onclick="kidAdmin('${k.id}', { act: 'start', start: $('fStart').value }, 'Data salvată')">Salvează data</button><button onclick="cashKid('${k.id}')" style="background:#16a34a;color:#fff;border-color:#16a34a">💵 Încasat cash</button></div>`;
+    <br><small>📅 Prima ședință: ${p.start ? '<b>' + dRO(p.start) + '.' + p.start.slice(0, 4) + '</b> (pusă de mână)' : fa ? '<b>' + dRO(fa) + '.' + fa.slice(0, 4) + '</b> (automat, din Prezență)' : 'se ia automat când îl bifezi prima dată la Prezență'}</small>
+    <details style="margin-top:6px"><summary style="font-size:12.5px;cursor:pointer;color:#075985">Schimbă data de mână (rar)</summary><div class="pa"><input type="date" id="fStart" value="${p.start || ''}" style="height:32px;border-radius:8px;border:1px solid #bae6fd;padding:0 6px"><button onclick="kidAdmin('${k.id}', { act: 'start', start: $('fStart').value }, 'Data salvată')">Salvează</button>${p.start ? `<button onclick="kidAdmin('${k.id}', { act: 'start', start: '' }, 'Revenit la automat')">Înapoi la automat</button>` : ''}</div></details>
+    <div class="pa"><button onclick="cashKid('${k.id}')" style="background:#16a34a;color:#fff;border-color:#16a34a">💵 Încasat cash</button></div>`;
 }
 
 function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, seeded: false }; }
