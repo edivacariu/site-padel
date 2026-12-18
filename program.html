@@ -380,7 +380,7 @@ function done() {
 }
 const KAPI = 'https://netopia-pay.edivacariu.workers.dev/kid-page';
 const fmtD = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
-let payTries = 0, FINAL = '';
+let payTries = 0, FINAL = '', KIDNAME = '';
 const tDate = (d, h) => { const x = new Date(d + 'T12:00:00'); const s = x.toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' }); return s[0].toUpperCase() + s.slice(1) + (h ? ', ora ' + h : ''); };
 let trialPick = false;
 async function trialPost(body) {
@@ -424,6 +424,7 @@ async function trialCont(v, b) {
 async function loadPay() {
   let j; try { j = await fetch(KAPI + '?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()); } catch (e) { return; }
   if (!j || !j.ok) return;
+  if (!j.child) j.child = (KIDNAME || kid.name || '').split(/\s+/)[0];
   if (j.trial && !j.group && !j.paid) { trialView(j); return; }
   const box = $('payBox'), back = new URLSearchParams(location.search).get('plata') === '1';
   const sStr = FINAL || (j.group && j.group.sched) || '', sp = sStr ? String(sStr).split(' · ') : [];
@@ -483,8 +484,9 @@ addEventListener('touchend', e => {
     const r = await fetch(API + '?t=' + encodeURIComponent(tok));
     if (!r.ok) { show('sbad'); $('bar').classList.add('hide'); return; }
     const j = await r.json();
-    if (j.child) {
-      const n = j.child.split(/\s+/)[0], nm = n[0].toUpperCase() + n.slice(1), g = genitiv(n);
+    const cn = String(j.child || (j.prefs && j.prefs.kid && j.prefs.kid.name) || '').trim(); KIDNAME = cn;
+    if (cn) {
+      const n = cn.split(/\s+/)[0], nm = n[0].toUpperCase() + n.slice(1), g = genitiv(n);
       $('title').innerHTML = 'Alegeți programul ' + (g.startsWith('lui ') ? 'lui <em>' + esc(g.slice(4)) + '</em>' : '<em>' + esc(g) + '</em>');
       $('hello').textContent = '🎾 Pregătit pentru ' + nm; $('hello').classList.remove('hide');
       kid.name = nm;
