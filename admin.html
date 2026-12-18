@@ -931,14 +931,17 @@ async function loadKids() {
   } catch (e) {}
   // clienții potențiali din formularul Facebook (trimiși automat din Google Sheets)
   try {
-    const r = await fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=fb_leads');
-    if (r.ok) {
-      const j = await r.json(); const leads = j.v ? JSON.parse(j.v) : [];
+    // fb_live = trimise instant de Meta (webhook); fb_leads = din Google Sheets (rezervă)
+    const rs = await Promise.all(['fb_live', 'fb_leads'].map(k => fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=' + k).catch(() => null)));
+    const ok = rs.filter(r => r && r.ok);
+    if (ok.length) {
+      const leads = [];
+      for (const r of ok) { try { const j = await r.json(); if (j.v) leads.push(...JSON.parse(j.v)); } catch (e) {} }
       crm.seenFb = crm.seenFb || crm.kids.map(k => k.fbId).filter(Boolean);
       const haveId = new Set(crm.seenFb.concat(crm.kids.map(k => k.fbId).filter(Boolean)));
       leads.forEach(L => {
         if (!L.id || haveId.has(L.id)) return;
-        crm.seenFb.push(L.id); changed = true;
+        crm.seenFb.push(L.id); haveId.add(L.id); changed = true;
         const d = parseLead(Object.entries(L.f || {}).map(([q, a]) => q + ': ' + a).join('\n'));
         const ph = normPhone(d.phone || L.phone);
         const same = ph && crm.kids.find(k => normPhone(k.phone) === ph);
