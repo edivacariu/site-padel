@@ -495,6 +495,7 @@
       <div><label for="fGroup">Grupă</label><select id="fGroup"></select></div>
       <div><label for="fSrc">De unde a venit</label><select id="fSrc"><option>Facebook</option><option>Site</option><option>WhatsApp</option><option>Recomandare</option><option>Altceva</option></select></div>
       <div class="prefbox hide" id="fPrefs"></div>
+      <div class="prefbox hide" id="fSched" style="background:#fefce8;border-color:#fde68a"></div>
       <div class="prefbox hide" id="fPay" style="background:#f0fdf4;border-color:#bbf7d0"></div>
       <div class="full"><label for="fNotes">Notițe</label><textarea id="fNotes" placeholder="ex. vrea și cursuri pentru adulți, frate în aceeași grupă…"></textarea></div>
     </div>
@@ -947,6 +948,74 @@ function progMsg(k, t) {
   const who = genitiv(k.child) || 'copilului dumneavoastră';
   return `Bună ziua! Revin, cum am promis, cu prețurile și programul pentru antrenamentele de padel ale ${who}. 🎾\n\nPe linkul de mai jos vedeți prețurile, alegeți tipul de grupă și bifați zilele și orele în care poate veni copilul, ca să putem forma grupele:\n${progLink(t)}\n\nDurează un minut. Mulțumesc!\nEdi, Enjoy Padel`;
 }
+const WD = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
+const noDia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let schedRows = [], fFirstVal = '';
+function parseGroupSched(g) {
+  if (!g || !g.sched) return [];
+  const t = noDia(g.sched), m = g.sched.match(/(\d{1,2})[:.](\d{2})/) || g.sched.match(/\b(\d{1,2})\b/);
+  const h = m ? String(m[1]).padStart(2, '0') + ':' + (m[2] || '00') : '17:00';
+  return WD.filter(d => t.includes(noDia(d))).map(d => ({ d, h }));
+}
+function prefillSched(k, gid) {
+  let r = parseGroupSched(crm.groups.find(x => x.id === gid)); const pf = prefOf(k);
+  if (pf && pf.freq && r.length > pf.freq) r = r.slice(0, pf.freq);
+  return r;
+}
+const sortSess = a => a.slice().sort((x, y) => WD.indexOf(x.d) - WD.indexOf(y.d) || x.h.localeCompare(y.h));
+function firstDateOf(sess, first) {
+  if (first) return first;
+  let best = null; const base = new Date(); base.setHours(12, 0, 0, 0);
+  sess.forEach(x => { const want = (WD.indexOf(x.d) + 1) % 7; for (let i = 1; i <= 7; i++) { const d = new Date(base); d.setDate(d.getDate() + i); if (d.getDay() === want) { const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (!best || iso < best) best = iso; break; } } });
+  return best;
+}
+const longDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' });
+function firstHour(sess, iso) { const wd = WD[(new Date(iso + 'T12:00:00').getDay() + 6) % 7]; const x = sess.find(y => y.d === wd); return x ? x.h : ''; }
+function schedText(sess, first) {
+  if (!sess || !sess.length) return '';
+  const f = firstDateOf(sess, first), fh = f ? firstHour(sess, f) : '';
+  return sortSess(sess).map(x => x.d + ' ' + x.h).join(' · ') + (f ? ' · prima ședință: ' + longDate(f) + (fh ? ', ora ' + fh : '') : '');
+}
+function renderSched() {
+  const box = $('fSched'); if (!box) return;
+  if (!$('fGroup').value) { box.classList.add('hide'); return; }
+  box.classList.remove('hide');
+  const inp = 'height:32px;border-radius:8px;border:1px solid #fde68a;padding:0 6px;font:inherit;font-size:13px';
+  box.innerHTML = `<b>🗓️ Programul copilului în grupă</b><br><small>Fiecare copil are programul lui (ex. unii vin 1× pe săptămână, alții 2×).</small>`
+    + (schedRows.length ? '' : '<br><small style="color:#b45309">Adaugă ziua și ora la care vine copilul.</small>')
+    + schedRows.map((r, i) => `<div class="pa" style="align-items:center"><select style="${inp}" onchange="schedRows[${i}].d=this.value">${WD.map(d => `<option${d === r.d ? ' selected' : ''}>${d}</option>`).join('')}</select><input type="time" style="${inp}" value="${r.h}" onchange="schedRows[${i}].h=this.value"><button onclick="schedRows.splice(${i},1);renderSched()">✕</button></div>`).join('')
+    + `<div class="pa"><button onclick="schedRows.push({d:'Luni',h:(schedRows[0]||{}).h||'17:00'});renderSched()">+ Adaugă ședință</button></div>`
+    + `<div class="pa" style="align-items:center"><span style="font-size:12.5px">Prima ședință</span><input type="date" style="${inp}" value="${fFirstVal}" onchange="fFirstVal=this.value"></div><small>Dacă o lași goală, se ia automat următoarea zi din program.</small>`
+    + (editKidId ? `<div class="pa"><button style="background:#16a34a;color:#fff;border-color:#16a34a" onclick="saveKid(true)">📩 Salvează și trimite programul final pe WhatsApp</button></div>` : '');
+}
+function finalMsg(k, t) {
+  const n = String(k.child || '').trim().split(/\s+/)[0], nm = n ? n[0].toUpperCase() + n.slice(1) : '', who = nm ? genitiv(nm) : 'copilului';
+  const sess = sortSess(k.sess || []), f = firstDateOf(sess, k.first), fh = f ? firstHour(sess, f) : '';
+  return `Bună ziua! 🎾 Am format grupele, iar ${nm || 'copilul dumneavoastră'} are locul rezervat la Academia de padel Enjoy Padel.\n\n🗓️ Programul ${who}:\n${sess.map(x => '• ' + x.d + ', ora ' + x.h).join('\n')}${f ? `\n\n📍 Prima ședință: ${longDate(f)}${fh ? ', ora ' + fh : ''}` : ''}\n📍 Str. Crinilor nr. 11, Botoșani\n\nVă rog să intrați pe linkul de mai jos ca să confirmați locul (durează 10 secunde). Acolo găsiți programul și toate detaliile:\n${progLink(t)}\n\nVă așteptăm cu drag!\nEdi, Enjoy Padel`;
+}
+async function pushFinal(t, txt) {
+  if (!t || !txt || !kidPrefs[t]) return;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const j = await (await fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=kids_prefs')).json();
+      const all = j.v ? JSON.parse(j.v) : {}; if (!all[t]) return;
+      if (all[t].final === txt) return;
+      all[t].final = txt;
+      const r = await fetch(WORKER_URL + '/kv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS, k: 'kids_prefs', v: JSON.stringify(all), ver: j.ver || 0 }) });
+      if (r.ok) { kidPrefs[t] = all[t]; return; }
+    } catch (e) {}
+  }
+  toast('Atenție: programul nu s-a putut salva pe pagina părintelui');
+}
+function sendFinal(id) {
+  const k = crm.kids.find(x => x.id === id); if (!k) return;
+  if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
+  if (!k.sess || !k.sess.length) { openKid(id); toast('Completează întâi programul copilului (ziua și ora)'); return; }
+  const t = k.pt || newPt();
+  window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(finalMsg(k, t)), '_blank');
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x.finalSent = nowLocal(); } }, 'Mesaj deschis în WhatsApp');
+  pushFinal(t, k.schedTxt);
+}
 function sendProgram(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
   if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
@@ -1159,12 +1228,12 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${payTag(k)}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
+    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${payTag(k) || (k.finalSent ? `<span class="tg sent">📨 program final trimis</span>` : '')}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-      <button onclick="openKid('${k.id}')">✎ Fișa</button>${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
+      <button onclick="openKid('${k.id}')">✎ Fișa</button>${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
     <div class="row mvs">
       <span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
@@ -1222,13 +1291,16 @@ function openKid(id, wantStage, pre) {
   pb.classList.toggle('hide', !id || !['contactat', 'confirmat', 'grupa'].includes(k.stage) && !pf);
   pb.innerHTML = !id ? '' : pf ? `${pf.kid && pf.kid.name ? `<b>🧒 Copilul:</b> ${esc(pf.kid.name)}, ${esc(pf.kid.age)} ani, ${esc(pf.kid.h)} cm<br><b>🎾 Padel:</b> ${pf.kid.padel === 'da' ? esc(pf.kid.padelT || 'da') : 'nu'} · <b>Tenis:</b> ${pf.kid.tenis === 'da' ? esc(pf.kid.tenisT || 'da') : 'nu'}<br>` : ''}<b>📅 Ales de părinte:</b> ${FMT_T[pf.fmt]}, ${pf.freq}× pe săptămână (${PRICE[pf.fmt][pf.freq - 1]} lei / 4 săpt.)<br><b>Poate:</b> ${esc(slotsByDay(pf.slots))}${pf.note ? `<br><b>Notă:</b> ${esc(pf.note)}` : ''}<br><small>trimis ${fmtWhen(pf.at)}</small><div class="pa"><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`
     : `${k.ptSent ? `📩 Linkul cu programul a fost trimis ${fmtWhen(k.ptSent)}, încă n-a răspuns.` : 'Părintele n-a primit încă linkul cu prețurile și programul.'}<div class="pa"><button onclick="sendProgram('${k.id}')">📩 ${k.ptSent ? 'Retrimite' : 'Trimite'} pe WhatsApp</button><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`;
+  schedRows = (k.sess && k.sess.length) ? k.sess.map(x => Object.assign({}, x)) : prefillSched(k, k.groupId); fFirstVal = k.first || '';
+  $('fGroup').onchange = () => { if (!schedRows.length) schedRows = prefillSched(k, $('fGroup').value); renderSched(); };
+  renderSched();
   const pyb = $('fPay'), ph = id && k.pt ? payBoxHtml(k) : '';
   pyb.innerHTML = ph; pyb.classList.toggle('hide', !ph);
   openM('mKid');
   if (wantStage === 'grupa') { $('fGroup').focus(); if (!crm.groups.length) toast('Creează întâi o grupă în tab-ul „Grupe”'); }
   else $(id ? 'fNotes' : 'fParent').focus();
 }
-function saveKid() {
+function saveKid(send) {
   const d = { parent: $('fParent').value.trim(), phone: normPhone($('fPhone').value), child: $('fChild').value.trim(), age: $('fAge').value.trim(), played: $('fPlayed').value, height: $('fHeight').value.trim(), padelT: $('fPadelT').value.trim(), tenis: $('fTenis').value, tenisT: $('fTenisT').value.trim(), school: $('fSchool').value, stage: $('fStage').value, groupId: $('fGroup').value, src: $('fSrc').value, notes: $('fNotes').value.trim() };
   if (!d.parent && !d.child) { $('fParent').focus(); toast('Scrie măcar numele părintelui'); return; }
   if (d.groupId && (d.stage === 'nou' || d.stage === 'contactat' || d.stage === 'confirmat')) d.stage = 'grupa';
@@ -1239,11 +1311,16 @@ function saveKid() {
   const old = id ? crm.kids.find(y => y.id === id) : null;
   const said = schoolFromNotes(d.notes);
   if (said && (!d.school || (old && d.notes !== (old.notes || '') && d.school === schoolOf(old)))) d.school = said;
+  if (d.groupId) { d.sess = schedRows.filter(r => r.d && r.h).map(r => ({ d: r.d, h: r.h })); d.first = fFirstVal || ''; d.schedTxt = schedText(d.sess, d.first); }
+  else { d.sess = []; d.first = ''; d.schedTxt = ''; }
+  if (send === true && !d.sess.length) { toast('Adaugă întâi ziua și ora la care vine copilul'); return; }
   closeM('mKid');
   mutate(c => {
     if (id) { const x = c.kids.find(y => y.id === id); if (x) Object.assign(x, d); }
     else c.kids.push(Object.assign({ id: uid(), created: nowLocal() }, d));
-  }, id ? 'Salvat' : 'Copil adăugat');
+  }, send === true ? '' : id ? 'Salvat' : 'Copil adăugat');
+  if (send === true && id) sendFinal(id);
+  else if (id && d.schedTxt && old && old.pt && old.finalSent) pushFinal(old.pt, d.schedTxt);
 }
 function delKid() {
   const id = editKidId; const k = crm.kids.find(x => x.id === id); if (!k) return;

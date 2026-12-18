@@ -380,12 +380,13 @@ function done() {
 }
 const KAPI = 'https://netopia-pay.edivacariu.workers.dev/kid-page';
 const fmtD = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
-let payTries = 0;
+let payTries = 0, FINAL = '';
 async function loadPay() {
   let j; try { j = await fetch(KAPI + '?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()); } catch (e) { return; }
   if (!j || !j.ok) return;
   const box = $('payBox'), back = new URLSearchParams(location.search).get('plata') === '1';
-  const grp = j.group ? `<div class="ln">Grupa: <b>${esc(j.group.name)}</b>${j.group.sched ? ' · ' + esc(j.group.sched) : ''}</div>` : '';
+  const sStr = FINAL || (j.group && j.group.sched) || '', sp = sStr ? String(sStr).split(' · ') : [];
+  const grp = j.group ? `<div class="ln" style="margin-top:8px">🗓️ <b>Programul ${esc(j.child ? genitiv(j.child[0].toUpperCase() + j.child.slice(1)) : 'copilului')}</b>${sp.filter(x => !/^prima/.test(x)).map(x => '<br>' + esc(x)).join('')}${sp.filter(x => /^prima/.test(x)).map(x => '<br>📍 <b>' + esc(x[0].toUpperCase() + x.slice(1)) + '</b>').join('')}</div>` : '';
   const invs = (j.invoices || []).map(x => `<a class="inv" href="${KAPI.replace('kid-page', 'kid-invoice')}?t=${encodeURIComponent(tok)}&i=${x.i}" target="_blank" rel="noopener">📄 Factura ${esc(x.n)} · ${esc(x.amount)} lei · ${fmtD(x.at)}</a>`).join('');
   let html = '';
   if (j.paid) {
@@ -394,7 +395,7 @@ async function loadPay() {
   } else if (j.confirmed && back && payTries < 10) {
     payTries++; html = '<div class="paid"><div class="big">Se confirmă plata…</div><div class="ln" style="text-align:center">Durează câteva secunde.</div></div>'; setTimeout(loadPay, 3000);
   } else if (j.confirmed) {
-    $('doneTxt').textContent = 'Copilul are loc în grupă. Mai jos găsiți abonamentul.';
+    $('doneTxt').textContent = 'Locul este rezervat! Mai jos aveți programul. Confirmați locul alegând cum doriți să achitați abonamentul.';
   }
   if (j.showPay) {
     html += `<div class="pay"><div class="t">${j.paid ? 'Reînnoire abonament' : 'Abonament 4 săptămâni'}</div><div class="amt">${esc(j.amount)} lei <small>/ 4 săptămâni</small></div><div class="ln">${esc(j.label.replace('saptamana', 'săptămână'))}</div>${j.paid ? '' : grp}<div class="ln">Cele 4 săptămâni se numără de la prima ședință a copilului.</div>
@@ -449,6 +450,7 @@ addEventListener('touchend', e => {
     }
     if (j.prefs && j.prefs.kid) Object.keys(kid).forEach(x => { if (j.prefs.kid[x] != null) kid[x] = String(j.prefs.kid[x]); });
     fillKid();
+    if (j.prefs && j.prefs.final) FINAL = String(j.prefs.final);
     if (j.prefs) { fmt = j.prefs.fmt; freq = j.prefs.freq; slots = new Set(j.prefs.slots || []); $('note').value = j.prefs.note || ''; $('doneTxt').textContent = 'Alegerea dumneavoastră e salvată. Dacă vreți să schimbați ceva, apăsați mai jos.'; done(); return; }
     render();
   } catch (e) { $('sub').textContent = 'Nu se poate încărca acum. Verificați internetul și reîncărcați pagina.'; }
