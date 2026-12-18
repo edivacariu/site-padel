@@ -108,6 +108,19 @@
   .msg .ok { width:76px; height:76px; border-radius:50%; background:var(--lime); color:var(--ink); display:grid; place-items:center; font-size:40px; margin:10px auto 18px; font-weight:800; }
   .msg h2 { font-size:26px; margin:0 0 10px; }
   .msg p { color:var(--muted); line-height:1.6; font-size:15.5px; }
+  .pay { text-align:left; margin:22px 0 6px; background:var(--card); border:1.5px solid var(--lime); border-radius:20px; padding:18px; }
+  .pay .t { font-family:Poppins; font-weight:700; color:var(--lime); font-size:13px; letter-spacing:.12em; text-transform:uppercase; }
+  .pay .amt { font:800 34px Poppins,sans-serif; margin:6px 0 2px; } .pay .amt small { font:500 15px Inter,sans-serif; color:var(--muted); }
+  .pay .ln { color:rgba(255,255,255,.82); font-size:14.5px; line-height:1.5; margin-top:4px; }
+  .pay label { display:block; font-size:13.5px; color:var(--muted); margin:14px 0 6px; }
+  .pay .paybtn { width:100%; height:56px; border:none; border-radius:16px; background:var(--lime); color:var(--ink); font:800 17px Poppins,sans-serif; margin-top:14px; cursor:pointer; }
+  .pay .paybtn:disabled { opacity:.5; }
+  .pay .cards { text-align:center; color:var(--muted); font-size:12.5px; margin-top:8px; }
+  .pay .cashbtn { width:100%; min-height:48px; border:1.5px solid rgba(255,255,255,.25); border-radius:14px; background:none; color:#fff; font:600 15px Inter,sans-serif; margin-top:10px; cursor:pointer; }
+  .pay .note { margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(213,250,14,.1); font-size:14px; line-height:1.5; }
+  .paid { text-align:center; margin:22px 0 6px; background:rgba(213,250,14,.1); border:1.5px solid var(--lime); border-radius:20px; padding:18px; }
+  .paid .big { font:800 22px Poppins,sans-serif; color:var(--lime); }
+  .inv { display:block; margin-top:8px; color:var(--lime); font-size:14px; }
   .btn2 { display:inline-block; margin-top:14px; color:var(--lime); text-decoration:none; border:1.5px solid var(--lime); border-radius:14px; padding:12px 20px; background:none; font:700 15px Inter,sans-serif; cursor:pointer; }
   .fld { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:12px; }
   .fld > label, .fld .q { display:block; font-family:Poppins; font-weight:700; font-size:15.5px; margin-bottom:8px; }
@@ -215,7 +228,8 @@
     <div class="ok">✓</div>
     <h2>Mulțumim, am primit!</h2>
     <p id="doneTxt">Formăm grupele după orele pe care le-ați bifat și revenim pe WhatsApp cu grupa și ora exactă.</p>
-    <button class="btn2" onclick="go(2)">Modific alegerea</button>
+    <div id="payBox"></div>
+    <button class="btn2" id="modBtn" onclick="go(2)">Modific alegerea</button>
   </div>
 </section>
 
@@ -362,6 +376,52 @@ async function send() {
 function done() {
   cur = 5; show('sdone'); $('bar').classList.add('hide');
   document.querySelectorAll('#bars span').forEach(b => b.classList.add('on')); $('pgn').innerHTML = '<b>✓</b>';
+  if (!DEMO) loadPay();
+}
+const KAPI = 'https://netopia-pay.edivacariu.workers.dev/kid-page';
+const fmtD = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '';
+let payTries = 0;
+async function loadPay() {
+  let j; try { j = await fetch(KAPI + '?t=' + encodeURIComponent(tok), { cache: 'no-store' }).then(r => r.json()); } catch (e) { return; }
+  if (!j || !j.ok) return;
+  const box = $('payBox'), back = new URLSearchParams(location.search).get('plata') === '1';
+  const grp = j.group ? `<div class="ln">Grupa: <b>${esc(j.group.name)}</b>${j.group.sched ? ' · ' + esc(j.group.sched) : ''}</div>` : '';
+  const invs = (j.invoices || []).map(x => `<a class="inv" href="${KAPI.replace('kid-page', 'kid-invoice')}?t=${encodeURIComponent(tok)}&i=${x.i}" target="_blank" rel="noopener">📄 Factura ${esc(x.n)} · ${esc(x.amount)} lei · ${fmtD(x.at)}</a>`).join('');
+  let html = '';
+  if (j.paid) {
+    $('doneTxt').textContent = 'Abonamentul este activ. Ne vedem la antrenamente!';
+    html += `<div class="paid"><div class="big">✅ ${j.paidUntil ? 'Plătit până la ' + fmtD(j.paidUntil) : 'Plătit'}</div>${j.paidUntil ? '' : '<div class="ln" style="text-align:center">Cele 4 săptămâni încep de la prima ședință.</div>'}${grp}${invs}</div>`;
+  } else if (j.confirmed && back && payTries < 10) {
+    payTries++; html = '<div class="paid"><div class="big">Se confirmă plata…</div><div class="ln" style="text-align:center">Durează câteva secunde.</div></div>'; setTimeout(loadPay, 3000);
+  } else if (j.confirmed) {
+    $('doneTxt').textContent = 'Copilul are loc în grupă. Mai jos găsiți abonamentul.';
+  }
+  if (j.showPay) {
+    html += `<div class="pay"><div class="t">${j.paid ? 'Reînnoire abonament' : 'Abonament 4 săptămâni'}</div><div class="amt">${esc(j.amount)} lei <small>/ 4 săptămâni</small></div><div class="ln">${esc(j.label.replace('saptamana', 'săptămână'))}</div>${j.paid ? '' : grp}<div class="ln">Cele 4 săptămâni se numără de la prima ședință a copilului.</div>
+      <label for="pEmail">Email pentru factură (o primiți automat)</label><input class="inp" id="pEmail" type="email" inputmode="email" autocomplete="email" placeholder="nume@exemplu.ro" value="${esc(j.email || '')}">
+      <button class="paybtn" id="payCard" type="button">Plătește cu cardul</button><div class="cards">Apple Pay · Google Pay · card, prin NETOPIA Payments</div>
+      ${j.cashPromised ? '<div class="note">Ați ales să plătiți <b>cash la prima ședință</b>. Factura o primiți pe email după plată.</div>' : '<button class="cashbtn" id="payCash" type="button">Plătesc cash la prima ședință</button>'}</div>`;
+  }
+  box.innerHTML = html;
+  const em = () => { const v = ($('pEmail') || {}).value || ''; return v.trim(); };
+  const okEm = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  if ($('payCard')) $('payCard').onclick = async () => {
+    const e = em(); if (!okEm(e)) { alert('Adresa de email nu pare corectă.'); return; }
+    $('payCard').disabled = true; $('payCard').textContent = 'Se deschide plata…';
+    try {
+      const r = await fetch(KAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, act: 'pay', email: e }) }); const p = await r.json();
+      if (!r.ok || !p.ok) throw new Error(p.error || 'Eroare');
+      const f = document.createElement('form'); f.method = 'POST'; f.action = p.payUrl; f.style.display = 'none';
+      [['env_key', p.envKey], ['data', p.data], ['cipher', 'rc4']].forEach(([n, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); });
+      document.body.appendChild(f); f.submit();
+    } catch (er) { alert('Nu s-a putut deschide plata. ' + er.message); $('payCard').disabled = false; $('payCard').textContent = 'Plătește cu cardul'; }
+  };
+  if ($('payCash')) $('payCash').onclick = async () => {
+    const e = em(); if (!okEm(e)) { alert('Adresa de email nu pare corectă.'); return; }
+    $('payCash').disabled = true;
+    try { const r = await fetch(KAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, act: 'cash', email: e }) }); if (!r.ok) throw 0; loadPay(); } catch (er) { alert('Nu s-a putut salva. Încercați din nou.'); $('payCash').disabled = false; }
+  };
+  if (j.confirmed) $('modBtn').classList.add('hide');
 }
 // glisare stânga/dreapta între pași
 let tx = 0, ty = 0, tt = 0;

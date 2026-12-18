@@ -495,6 +495,7 @@
       <div><label for="fGroup">Grupă</label><select id="fGroup"></select></div>
       <div><label for="fSrc">De unde a venit</label><select id="fSrc"><option>Facebook</option><option>Site</option><option>WhatsApp</option><option>Recomandare</option><option>Altceva</option></select></div>
       <div class="prefbox hide" id="fPrefs"></div>
+      <div class="prefbox hide" id="fPay" style="background:#f0fdf4;border-color:#bbf7d0"></div>
       <div class="full"><label for="fNotes">Notițe</label><textarea id="fNotes" placeholder="ex. vrea și cursuri pentru adulți, frate în aceeași grupă…"></textarea></div>
     </div>
     <div class="acts">
@@ -919,7 +920,7 @@ function schoolFromNotes(t) {
 const schoolOf = k => k.school || schoolFromNotes(k.notes);
 
 /* --- programul ales de părinte (pagina enjoypadel.ro/program) --- */
-let kidPrefs = {};
+let kidPrefs = {}, kidPay = {};
 const PDAYS = [['L', 'Luni', 'Lu'], ['Ma', 'Marți', 'Ma'], ['Mi', 'Miercuri', 'Mi'], ['J', 'Joi', 'Jo'], ['V', 'Vineri', 'Vi']];
 const PHOURS = [10, 11, 12, 13, 14, 15, 16, 17];
 const FMT_T = { 4: 'Grupă de 4', 3: 'Grupă de 3', 2: 'Grupă de 2', 1: 'Individual' };
@@ -964,7 +965,43 @@ async function loadPrefs() {
   try {
     const r = await fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=kids_prefs');
     if (r.ok) { const j = await r.json(); kidPrefs = j.v ? JSON.parse(j.v) : {}; }
+    const r2 = await fetch(WORKER_URL + '/kv?pass=' + encodeURIComponent(PASS) + '&k=kids_pay');
+    if (r2.ok) { const j2 = await r2.json(); kidPay = j2.v ? JSON.parse(j2.v) : {}; }
   } catch (e) {}
+}
+const payOf = k => k && k.pt ? kidPay[k.pt] || null : null;
+const addD = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const paidUntilOf = p => p && p.start && p.weeks ? addD(p.start, p.weeks * 7 - 1) : null;
+const dRO = d => d ? d.slice(8, 10) + '.' + d.slice(5, 7) : '';
+function payTag(k) {
+  const p = payOf(k); if (!p) return '';
+  if (p.pays && p.pays.length) { const u = paidUntilOf(p); return `<span class="tg pay-ok">💳 plătit${u ? ' până la ' + dRO(u) : ''}</span>`; }
+  return p.cashPromised ? '<span class="tg pay-no">💵 cash la prima ședință</span>' : '';
+}
+async function kidAdmin(id, body, okMsg) {
+  const k = crm.kids.find(x => x.id === id); if (!k || !k.pt) return;
+  try {
+    const r = await fetch(WORKER_URL + '/kid-admin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ pass: PASS, t: k.pt }, body)) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) { toast(j.error || 'Nu s-a putut salva'); return; }
+    await loadPrefs(); renderBoard(); openKid(id); toast(okMsg + (j.inv ? ' · factura ' + j.inv.series + j.inv.number : body.act === 'cash' ? ' · ATENȚIE: factura nu s-a emis' : ''));
+  } catch (e) { toast('Nu s-a putut salva'); }
+}
+function cashKid(id) {
+  const k = crm.kids.find(x => x.id === id), p = payOf(k) || {}, pl = p.plan || prefOf(k); if (!pl) { toast('Părintele n-a ales încă pachetul'); return; }
+  const amt = PRICE[pl.fmt][pl.freq - 1];
+  if (!confirm(`Confirmi că ai încasat ${amt} lei cash pentru ${kidTitle(k)}?\n\nSe emite automat factura${p.email ? ' și se trimite pe ' + p.email : ''}, iar pe pagina părintelui apare „Plătit”.`)) return;
+  kidAdmin(id, { act: 'cash' }, 'Încasat cash');
+}
+function payBoxHtml(k) {
+  const p = payOf(k) || {}, pl = p.plan || prefOf(k); if (!pl) return '';
+  const amt = PRICE[pl.fmt][pl.freq - 1], u = paidUntilOf(p), paid = p.pays && p.pays.length;
+  const st = paid ? `✅ <b>Plătit${u ? ' până la ' + dRO(u) + '.' + u.slice(0, 4) : ''}</b>${u ? '' : ' (cele 4 săpt. încep la prima ședință)'}` : p.cashPromised ? '💵 <b>A ales: plătește cash la prima ședință</b>' : 'Neplătit încă';
+  const conf = k.stage === 'confirmat' || !!k.groupId;
+  const invs = (p.pays || []).map(x => `<br><small>${x.method === 'cash' ? '💵 cash' : '💳 card'} · ${x.amount} lei · ${dRO(x.at.slice(0, 10))}${x.inv ? ' · factura ' + esc(x.inv.series + x.inv.number) : ' · <b style="color:#b91c1c">fără factură</b>'}</small>`).join('');
+  return `<b>💳 Abonament:</b> ${FMT_T[pl.fmt]}, ${pl.freq}×/săpt · <b>${amt} lei</b> / 4 săpt.<br>${st}${p.email ? '<br><small>Factura merge pe ' + esc(p.email) + '</small>' : ''}${invs}
+    ${conf ? '' : '<br><small>Plata apare pe pagina părintelui după ce îl treci la „Confirmat” sau într-o grupă.</small>'}
+    <div class="pa"><label style="display:flex;align-items:center;gap:6px;font-size:12.5px">Prima ședință <input type="date" id="fStart" value="${p.start || ''}" style="height:32px;border-radius:8px;border:1px solid #bae6fd;padding:0 6px"></label><button onclick="kidAdmin('${k.id}', { act: 'start', start: $('fStart').value }, 'Data salvată')">Salvează data</button><button onclick="cashKid('${k.id}')" style="background:#16a34a;color:#fff;border-color:#16a34a">💵 Încasat cash</button></div>`;
 }
 
 function emptyCrm() { return { kids: [], groups: [], pay: {}, att: {}, seeded: false }; }
@@ -1111,7 +1148,7 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
+    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${payTag(k)}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
@@ -1174,6 +1211,8 @@ function openKid(id, wantStage, pre) {
   pb.classList.toggle('hide', !id || !['contactat', 'confirmat', 'grupa'].includes(k.stage) && !pf);
   pb.innerHTML = !id ? '' : pf ? `${pf.kid && pf.kid.name ? `<b>🧒 Copilul:</b> ${esc(pf.kid.name)}, ${esc(pf.kid.age)} ani, ${esc(pf.kid.h)} cm<br><b>🎾 Padel:</b> ${pf.kid.padel === 'da' ? esc(pf.kid.padelT || 'da') : 'nu'} · <b>Tenis:</b> ${pf.kid.tenis === 'da' ? esc(pf.kid.tenisT || 'da') : 'nu'}<br>` : ''}<b>📅 Ales de părinte:</b> ${FMT_T[pf.fmt]}, ${pf.freq}× pe săptămână (${PRICE[pf.fmt][pf.freq - 1]} lei / 4 săpt.)<br><b>Poate:</b> ${esc(slotsByDay(pf.slots))}${pf.note ? `<br><b>Notă:</b> ${esc(pf.note)}` : ''}<br><small>trimis ${fmtWhen(pf.at)}</small><div class="pa"><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`
     : `${k.ptSent ? `📩 Linkul cu programul a fost trimis ${fmtWhen(k.ptSent)}, încă n-a răspuns.` : 'Părintele n-a primit încă linkul cu prețurile și programul.'}<div class="pa"><button onclick="sendProgram('${k.id}')">📩 ${k.ptSent ? 'Retrimite' : 'Trimite'} pe WhatsApp</button><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`;
+  const pyb = $('fPay'), ph = id && k.pt ? payBoxHtml(k) : '';
+  pyb.innerHTML = ph; pyb.classList.toggle('hide', !ph);
   openM('mKid');
   if (wantStage === 'grupa') { $('fGroup').focus(); if (!crm.groups.length) toast('Creează întâi o grupă în tab-ul „Grupe”'); }
   else $(id ? 'fNotes' : 'fParent').focus();
