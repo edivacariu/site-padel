@@ -485,7 +485,11 @@
       <div><label for="fPhone">Telefon</label><input id="fPhone" inputmode="tel"></div>
       <div><label for="fChild">Prenume copil</label><input id="fChild" placeholder="opțional"></div>
       <div><label for="fAge">Vârsta copilului</label><input id="fAge" placeholder="ex. 7 ani"></div>
-      <div><label for="fPlayed">A mai jucat padel?</label><select id="fPlayed"><option value="">—</option><option>Nu, niciodată</option><option>De câteva ori</option><option>Da, joacă</option></select></div>
+      <div><label for="fHeight">Înălțimea copilului</label><input id="fHeight" placeholder="ex. 140 cm"></div>
+      <div><label for="fPlayed">A mai jucat padel?</label><select id="fPlayed"><option value="">—</option><option>Nu, niciodată</option><option>De câteva ori</option><option>Da</option><option>Da, joacă</option></select></div>
+      <div><label for="fPadelT">Cât timp a jucat padel</label><input id="fPadelT" placeholder="ex. 3 luni"></div>
+      <div><label for="fTenis">A mai jucat tenis?</label><select id="fTenis"><option value="">—</option><option>Nu</option><option>Da</option></select></div>
+      <div><label for="fTenisT">Cât timp a jucat tenis</label><input id="fTenisT" placeholder="ex. 1 an"></div>
       <div><label for="fSchool">La școală învață</label><select id="fSchool"><option value="">—</option><option>Dimineața</option><option>După-amiaza</option></select></div>
       <div><label for="fStage">Etapă</label><select id="fStage"></select></div>
       <div><label for="fGroup">Grupă</label><select id="fGroup"></select></div>
@@ -984,6 +988,15 @@ async function loadKids() {
   // o singură dată (17 dec 2026): cei rămași la „Nou” până atunci trec la „Deoparte”
   if (!crm.asideInit && !crmOffline) { crm.kids.forEach(k => { if (k.stage === 'nou' && String(k.arrived || k.created || '') < '2026-12-17T16:06') k.stage = 'deoparte'; }); crm.asideInit = true; changed = true; }
   await loadPrefs();
+  // datele completate de părinte în pagina de program trec automat în fișa copilului
+  if (!crmOffline) crm.kids.forEach(k => {
+    const pf = k.pt && kidPrefs[k.pt], d = pf && pf.kid;
+    if (!d || !d.name || k.kidAt === pf.at) return;
+    k.child = d.name; if (d.age) k.age = d.age + ' ani'; if (d.h) k.height = d.h + ' cm';
+    k.played = d.padel === 'da' ? 'Da' : 'Nu, niciodată'; k.padelT = d.padel === 'da' ? (d.padelT || '') : '';
+    k.tenis = d.tenis === 'da' ? 'Da' : 'Nu'; k.tenisT = d.tenis === 'da' ? (d.tenisT || '') : '';
+    k.kidAt = pf.at; changed = true;
+  });
   // înscrierile de pe site
   try {
     const r = await fetch(WORKER_URL + '/kids-signups?pass=' + encodeURIComponent(PASS));
@@ -1098,7 +1111,7 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.played ? `<span class="tg">🎾 ${esc(k.played)}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${prefOf(k) && prefOf(k).kid && prefOf(k).kid.h ? `<span class="tg">📏 ${esc(prefOf(k).kid.h)} cm</span>` : ''}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
+    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}</div>
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
@@ -1154,7 +1167,7 @@ function openKid(id, wantStage, pre) {
   $('fStage').innerHTML = STAGES.filter(s => s.k !== 'grupa' || k.stage === 'grupa' || wantStage === 'grupa').map(s => `<option value="${s.k}">${s.t}</option>`).join('');
   fillGroupSelect($('fGroup'), k.groupId);
   $('fParent').value = k.parent || ''; $('fPhone').value = k.phone || ''; $('fChild').value = k.child || ''; $('fAge').value = k.age || '';
-  $('fPlayed').value = k.played || ''; $('fSchool').value = schoolOf(k); $('fStage').value = wantStage || k.stage || 'nou';
+  $('fPlayed').value = k.played || ''; $('fHeight').value = k.height || ''; $('fPadelT').value = k.padelT || ''; $('fTenis').value = k.tenis || ''; $('fTenisT').value = k.tenisT || ''; $('fSchool').value = schoolOf(k); $('fStage').value = wantStage || k.stage || 'nou';
   $('fSrc').value = k.src || 'Facebook'; $('fNotes').value = k.notes || '';
   $('fDel').classList.toggle('hide', !id);
   const pf = id ? prefOf(k) : null, pb = $('fPrefs');
@@ -1166,7 +1179,7 @@ function openKid(id, wantStage, pre) {
   else $(id ? 'fNotes' : 'fParent').focus();
 }
 function saveKid() {
-  const d = { parent: $('fParent').value.trim(), phone: normPhone($('fPhone').value), child: $('fChild').value.trim(), age: $('fAge').value.trim(), played: $('fPlayed').value, school: $('fSchool').value, stage: $('fStage').value, groupId: $('fGroup').value, src: $('fSrc').value, notes: $('fNotes').value.trim() };
+  const d = { parent: $('fParent').value.trim(), phone: normPhone($('fPhone').value), child: $('fChild').value.trim(), age: $('fAge').value.trim(), played: $('fPlayed').value, height: $('fHeight').value.trim(), padelT: $('fPadelT').value.trim(), tenis: $('fTenis').value, tenisT: $('fTenisT').value.trim(), school: $('fSchool').value, stage: $('fStage').value, groupId: $('fGroup').value, src: $('fSrc').value, notes: $('fNotes').value.trim() };
   if (!d.parent && !d.child) { $('fParent').focus(); toast('Scrie măcar numele părintelui'); return; }
   if (d.groupId && (d.stage === 'nou' || d.stage === 'contactat' || d.stage === 'confirmat')) d.stage = 'grupa';
   if (d.stage === 'grupa' && !d.groupId) { $('fGroup').focus(); toast('Alege grupa sau schimbă etapa'); return; }
@@ -1243,7 +1256,7 @@ function renderAvail() {
   const fl = [[0, 'Toți'], [4, 'Grupă de 4'], [3, 'Grupă de 3'], [2, 'Grupă de 2'], [1, 'Individual']].map(([v, t]) => `<button class="${availFmt === v ? 'on' : ''}" onclick="availFmt=${v};availCell='';renderAvail()">${t} (${v ? all.filter(k => prefOf(k).fmt === v).length : all.length})</button>`).join('');
   $('avail').innerHTML = `<div class="avail"><h4>📅 Când pot veni copiii (${all.length} au ales programul)</h4><div class="sub2">Numărul din pătrățel = câți copii fără grupă pot la ora aceea. Apasă pe un pătrățel ca să vezi cine sunt și să faci grupa.</div>
     <div class="flt">${fl}</div><div class="agrid">${g}</div>
-    ${availCell ? `<div class="adet"><b>${slotTxt(availCell)}</b> · ${sel.length} copii${sel.length ? sel.map(k => { const p = prefOf(k); return `<label><input type="checkbox" class="apick" value="${k.id}" ${sel.length <= 4 ? 'checked' : ''}> <span><u role="button" onclick="event.preventDefault();openKid('${k.id}')">${esc(kidTitle(k))}</u> <small>${esc(k.age || '')} · ${FMT_T[p.fmt]} · ${p.freq}×/săpt${p.freq > 1 ? ' · mai poate: ' + esc(slotsByDay(p.slots.filter(s => s !== availCell && s.replace(/\d+$/, '') !== availCell.replace(/\d+$/, '')))) : ''}</small></span></label>`; }).join('') + `<div class="mbar" style="margin-top:8px"><button class="btn" onclick="groupFromSlot()">Fă grupă ${slotTxt(availCell)} din cei bifați</button></div>` : ''}</div>` : ''}</div>`;
+    ${availCell ? `<div class="adet"><b>${slotTxt(availCell)}</b> · ${sel.length} copii${sel.length ? sel.map(k => { const p = prefOf(k); return `<label><input type="checkbox" class="apick" value="${k.id}" ${sel.length <= 4 ? 'checked' : ''}> <span><u role="button" onclick="event.preventDefault();openKid('${k.id}')">${esc(kidTitle(k))}</u> <small>${esc(k.age || '')}${k.height ? ' · ' + esc(k.height) : ''}${/^da/i.test(k.played || '') ? ' · padel ' + esc(k.padelT || 'da') : ''}${k.tenis === 'Da' ? ' · tenis ' + esc(k.tenisT || 'da') : ''} · ${FMT_T[p.fmt]} · ${p.freq}×/săpt${p.freq > 1 ? ' · mai poate: ' + esc(slotsByDay(p.slots.filter(s => s !== availCell && s.replace(/\d+$/, '') !== availCell.replace(/\d+$/, '')))) : ''}</small></span></label>`; }).join('') + `<div class="mbar" style="margin-top:8px"><button class="btn" onclick="groupFromSlot()">Fă grupă ${slotTxt(availCell)} din cei bifați</button></div>` : ''}</div>` : ''}</div>`;
 }
 function groupFromSlot() {
   const ids = [...document.querySelectorAll('.apick:checked')].map(x => x.value); if (!ids.length) { toast('Bifează copiii'); return; }
