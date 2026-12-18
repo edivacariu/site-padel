@@ -396,7 +396,7 @@ function trialView(j) {
     $('doneTxt').textContent = 'Mulțumim pentru răspuns! Dacă vă răzgândiți, scrieți-ne oricând pe WhatsApp.';
   } else if (t.came === 1) {
     $('doneTxt').textContent = 'Mulțumim că ați venit la ședința de probă!';
-    html = `<div class="pay"><div class="t">După ședința de probă</div><div class="amt" style="font-size:24px">V-a plăcut? 🎾</div><div class="ln">Dacă ${nm ? esc(nm) + ' vrea' : 'copilul vrea'} să continue, îl includem în grupele finale, după orele pe care le-ați bifat.</div>
+    html = `<div class="pay"><div class="t">După ședința de probă</div><div class="amt" style="font-size:24px">V-a plăcut? 🎾</div><div class="ln">Dacă ${nm ? esc(nm) + ' vrea' : 'copilul vrea'} să continue, apăsați mai jos și facem grupele finale după orele pe care le-ați bifat.</div>
       <button class="paybtn" type="button" onclick="trialCont('da', this)">Da, vrem să continuăm</button><button class="cashbtn" type="button" onclick="trialCont('nu', this)">Nu acum</button></div>`;
   } else if (t.mine && t.came !== 0 && !trialPick) {
     $('doneTxt').textContent = 'Vă așteptăm la ședința de probă gratuită!';
