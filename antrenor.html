@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Înscrieri copii · Enjoy Padel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#080806; --card:#13150e; --line:rgba(255,255,255,.1); --lime:#d5fa0e; --muted:rgba(255,255,255,.62); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:#fff; font:15px/1.45 Inter,system-ui,sans-serif; }
+  .wrap { max-width:1100px; margin:0 auto; padding:22px 16px 60px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .brand { font:600 13px Inter; letter-spacing:.32em; } .brand b { color:var(--lime); font-weight:600; }
+  .upd { color:var(--muted); font-size:13px; }
+  h1 { font:800 30px/1.1 Poppins,sans-serif; margin:18px 0 6px; } h1 em { color:var(--lime); font-style:normal; }
+  .lead { color:var(--muted); margin:0 0 18px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
+  .st { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .st .n { font:800 30px Poppins,sans-serif; color:var(--lime); line-height:1; }
+  .st .l { color:var(--muted); font-size:13px; margin-top:6px; }
+  .st .rows { font-size:13.5px; margin-top:4px; } .st .rows div { display:flex; justify-content:space-between; gap:8px; } .st .rows b { color:var(--lime); }
+  h2 { font:700 19px Poppins,sans-serif; margin:26px 0 10px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .filters button { min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.18); background:transparent; color:#fff; font:600 14px Inter; cursor:pointer; }
+  .filters button.on { background:var(--lime); color:#0b0f00; border-color:var(--lime); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; }
+  .kid { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .kid .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+  .kid .nm { font:700 16px Poppins,sans-serif; }
+  .kid .sub { color:var(--muted); font-size:13px; }
+  .stage { font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; background:rgba(255,255,255,.1); }
+  .stage.contactat { background:rgba(213,250,14,.16); color:var(--lime); }
+  .stage.confirmat, .stage.grupa { background:var(--lime); color:#0b0f00; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+  .tg { font-size:12.5px; padding:4px 9px; border-radius:8px; background:rgba(255,255,255,.07); }
+  .pref { margin-top:10px; padding:10px; border-radius:12px; background:rgba(213,250,14,.08); border:1px solid rgba(213,250,14,.25); font-size:13.5px; }
+  .pref b { color:var(--lime); }
+  .note { margin-top:10px; font-size:13.5px; color:rgba(255,255,255,.82); border-left:0; background:rgba(255,255,255,.04); padding:8px 10px; border-radius:10px; }
+  .avail { overflow-x:auto; }
+  table { border-collapse:collapse; min-width:520px; width:100%; }
+  th, td { border:1px solid var(--line); padding:8px; text-align:center; font-size:13.5px; }
+  th { color:var(--muted); font-weight:600; }
+  td.h { color:var(--muted); }
+  td .c { display:inline-block; min-width:26px; padding:2px 6px; border-radius:8px; font-weight:700; }
+  .empty { color:var(--muted); padding:16px; background:var(--card); border-radius:16px; border:1px solid var(--line); }
+  .err { margin-top:40px; text-align:center; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">ENJOY<b>PADEL</b> · ACADEMIA DE COPII</div>
+    <div class="upd" id="upd">Se încarcă…</div>
+  </header>
+  <div id="main" hidden>
+    <h1>Înscrieri <em>copii</em></h1>
+    <p class="lead">Situația la zi a copiilor înscriși la antrenamente. Pagina se actualizează singură la fiecare deschidere (doar citire).</p>
+    <div class="stats" id="stats"></div>
+    <h2>Când pot veni copiii</h2>
+    <p class="lead" style="margin-top:-4px">Din alegerile trimise de părinți prin linkul cu programul. Cifra = câți copii pot veni la ora respectivă.</p>
+    <div id="avail"></div>
+    <h2>Copiii</h2>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="list"></div>
+  </div>
+  <div class="err" id="err" hidden></div>
+</div>
+<script>
+const API = 'https://netopia-pay.edivacariu.workers.dev/coach?k=';
+const key = (new URLSearchParams(location.search).get('k') || '').trim();
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const STAGE = { nou: 'Nou', contactat: 'Contactat', confirmat: 'Confirmat', grupa: 'În grupă', deoparte: 'Deoparte' };
+const DAYS = [['L', 'Luni'], ['Ma', 'Marți'], ['Mi', 'Miercuri'], ['J', 'Joi'], ['V', 'Vineri'], ['S', 'Sâmbătă'], ['D', 'Duminică']];
+const FMT = { 4: 'Grupă de 4', 3: 'Grupă de 3', 2: 'Grupă de 2', 1: 'Individual' };
+const BANDS = [['3–6 ani', 0, 6], ['7–9 ani', 7, 9], ['10–12 ani', 10, 12], ['13+ ani', 13, 99]];
+const ageNum = a => { const m = String(a || '').match(/\d+/); return m ? +m[0] : null; };
+const band = a => { const n = ageNum(a); if (n == null) return 'Vârstă necunoscută'; const b = BANDS.find(x => n >= x[1] && n <= x[2]); return b ? b[0] : 'Vârstă necunoscută'; };
+const dayName = c => (DAYS.find(d => d[0] === c) || [c, c])[1];
+const slotTxt = s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); return m ? dayName(m[1]) + ' ' + m[2] + ':00' : s; };
+let kids = [], filt = 'Toți';
+
+function count(arr, f) { const o = {}; arr.forEach(x => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return o; }
+function rows(o, order) { return (order || Object.keys(o)).filter(k => o[k]).map(k => `<div><span>${esc(k)}</span><b>${o[k]}</b></div>`).join(''); }
+
+function render() {
+  const st = count(kids, k => STAGE[k.stage] || k.stage);
+  const ab = count(kids, k => band(k.age));
+  const sc = count(kids, k => k.school || 'Nespecificat');
+  const pl = count(kids, k => /^da/i.test(k.played) || /câteva/i.test(k.played) ? 'A mai jucat' : (k.played ? 'Începător' : 'Nespecificat'));
+  const withP = kids.filter(k => k.prefs).length;
+  $('stats').innerHTML = `
+    <div class="st"><div class="n">${kids.length}</div><div class="l">copii înscriși (fără cei care au renunțat)</div></div>
+    <div class="st"><div class="l" style="margin:0 0 4px">Pe etape</div><div class="rows">${rows(st, ['Nou', 'Contactat', 'Confirmat', 'În grupă', 'Deoparte'])}</div></div>
+    <div class="st"><div class="l" style="margin:0 0 4px">Pe vârste</div><div class="rows">${rows(ab, BANDS.map(b => b[0]).concat('Vârstă necunoscută'))}</div></div>
+    <div class="st"><div class="l" style="margin:0 0 4px">La școală învață</div><div class="rows">${rows(sc)}</div></div>
+    <div class="st"><div class="l" style="margin:0 0 4px">Experiență padel</div><div class="rows">${rows(pl, ['Începător', 'A mai jucat', 'Nespecificat'])}</div></div>
+    <div class="st"><div class="n">${withP}</div><div class="l">au ales deja programul (zile și ore)</div></div>`;
+
+  // disponibilitate
+  const cnt = {}; let hrs = new Set(), dys = new Set();
+  kids.forEach(k => (k.prefs && k.prefs.slots || []).forEach(s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); if (!m) return; cnt[s] = (cnt[s] || 0) + 1; hrs.add(+m[2]); dys.add(m[1]); }));
+  if (!Object.keys(cnt).length) $('avail').innerHTML = '<div class="empty">Încă niciun părinte n-a trimis zilele și orele. Apar aici imediat ce le trimit.</div>';
+  else {
+    const H = [...hrs].sort((a, b) => a - b), D = DAYS.filter(d => dys.has(d[0])), max = Math.max(...Object.values(cnt));
+    $('avail').innerHTML = `<div class="avail"><table><tr><th>Ora</th>${D.map(d => `<th>${d[1]}</th>`).join('')}</tr>${H.map(h => `<tr><td class="h">${h}:00</td>${D.map(d => { const v = cnt[d[0] + h] || 0; const a = v ? 0.15 + 0.85 * v / max : 0; return `<td>${v ? `<span class="c" style="background:rgba(213,250,14,${a.toFixed(2)});color:${a > .55 ? '#0b0f00' : '#fff'}">${v}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+  }
+
+  // filtre
+  const opts = ['Toți'].concat(BANDS.map(b => b[0]).filter(b => ab[b])).concat(ab['Vârstă necunoscută'] ? ['Vârstă necunoscută'] : []);
+  $('filters').innerHTML = opts.map(o => `<button type="button" class="${o === filt ? 'on' : ''}" data-f="${esc(o)}">${esc(o)}${o === 'Toți' ? ' (' + kids.length + ')' : ' (' + ab[o] + ')'}</button>`).join('');
+  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filt = b.dataset.f; render(); });
+
+  const shown = kids.filter(k => filt === 'Toți' || band(k.age) === filt).sort((a, b) => (ageNum(a.age) ?? 99) - (ageNum(b.age) ?? 99));
+  $('list').innerHTML = shown.map(k => {
+    const name = k.child ? esc(k.child) : 'Copil' + (k.parent ? ' · părinte ' + esc(k.parent.split(' ')[0]) : '');
+    const pr = k.prefs;
+    const exp = [k.played ? 'Padel: ' + esc(/^da/i.test(k.played) && k.padelT ? k.padelT : k.played) : '', k.tenis === 'Da' ? 'Tenis: ' + esc(k.tenisT || 'da') : ''].filter(Boolean);
+    return `<div class="kid">
+      <div class="top"><div><div class="nm">${name}</div><div class="sub">${k.parent ? 'Părinte: ' + esc(k.parent) : ''}${k.created ? ' · înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div></div><span class="stage ${esc(k.stage)}">${esc(STAGE[k.stage] || k.stage)}</span></div>
+      <div class="tags">${k.age ? `<span class="tg">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">${esc(k.height)}</span>` : ''}${k.school ? `<span class="tg">Școala: ${esc(k.school)}</span>` : ''}${exp.map(e => `<span class="tg">${e}</span>`).join('')}${k.group ? `<span class="tg">Grupa: ${esc(k.group.name)}${k.group.sched ? ' · ' + esc(k.group.sched) : ''}</span>` : ''}</div>
+      ${pr ? `<div class="pref"><b>${esc(FMT[pr.fmt] || '')}, de ${esc(pr.freq)} ori pe săptămână</b><br>Poate: ${(pr.slots || []).map(slotTxt).map(esc).join(', ')}${pr.note ? '<br>Notă părinte: ' + esc(pr.note) : ''}</div>` : ''}
+      ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
+    </div>`;
+  }).join('') || '<div class="empty">Niciun copil în această categorie.</div>';
+}
+
+async function load() {
+  if (!/^[a-f0-9]{16,64}$/.test(key)) { $('upd').textContent = ''; $('err').hidden = false; $('err').textContent = 'Link invalid.'; return; }
+  try {
+    const r = await fetch(API + encodeURIComponent(key), { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok || !j.ok) throw new Error(j.error || 'Link invalid');
+    kids = j.kids || [];
+    $('upd').textContent = 'Actualizat: ' + new Date(j.updated).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    $('main').hidden = false; render();
+  } catch (e) { $('upd').textContent = ''; $('err').hidden = false; $('err').textContent = e.message === 'Link invalid' ? 'Link invalid.' : 'Nu s-au putut încărca datele. Încercați din nou.'; }
+}
+load();
+</script>
+</body>
+</html>
