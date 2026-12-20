@@ -1081,12 +1081,16 @@ function afterMsg(k, t) {
   const nm = kidNm(k);
   return `Bună ziua! Mulțumim că ați venit la ședința de probă! 🎾\n\nVă rog să ne spuneți pe linkul de mai jos dacă ${nm ? nm + ' vrea' : 'copilul vrea'} să continue, ca să facem grupele finale (durează 10 secunde):\n${progLink(t)}\n\nMulțumesc!\nEdi, Enjoy Padel`;
 }
+function hoursMsg(k, t) {
+  const h = new Date().getHours(), salut = h >= 18 || h < 5 ? 'Bună seara' : 'Bună ziua';
+  return `${salut}! Vă mulțumesc că ați completat formularul pentru antrenamentele de padel. 🎾\n\nAm extins programul: acum se pot alege ore între 8:00 și 20:00, de luni până sâmbătă (înainte erau doar până la 18:00). Dacă vă convin și alte ore, intrați pe același link, apăsați „Modific alegerea” și bifați toate orele în care poate veni copilul:\n${progLink(t)}\n\nDacă orele alese rămân aceleași, nu trebuie să faceți nimic. Mulțumesc!\nEdi, Enjoy Padel`;
+}
 function sendWa(id, kind) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
   if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
   const t = k.pt || newPt();
-  window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(kind === 'trial' ? trialMsg(k, t) : afterMsg(k, t)), '_blank');
-  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x[kind === 'trial' ? 'trialInv' : 'afterSent'] = nowLocal(); } }, 'Mesaj deschis în WhatsApp');
+  window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(kind === 'trial' ? trialMsg(k, t) : kind === 'hours' ? hoursMsg(k, t) : afterMsg(k, t)), '_blank');
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x[kind === 'trial' ? 'trialInv' : kind === 'hours' ? 'hoursSent' : 'afterSent'] = nowLocal(); } }, 'Mesaj deschis în WhatsApp');
 }
 function sendProgram(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
@@ -1306,7 +1310,7 @@ function kidCard(k) {
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-      <button onclick="openKid('${k.id}')">✎ Fișa</button>${!k.groupId && prefOf(k) && !k.trialId && ['confirmat', 'proba'].includes(k.stage) ? `<button class="prog" title="Trimite pe WhatsApp linkul unde își alege ședința de probă" onclick="sendWa('${k.id}','trial')">📩 ${k.trialInv ? 'Retrimite invitația' : 'Invitație probă'}</button>` : ''}${k.trialCame === 1 && !k.cont && !k.groupId ? `<button class="prog" title="Întreabă pe WhatsApp dacă vrea să continue" onclick="sendWa('${k.id}','after')">📩 ${k.afterSent ? 'Retrimite' : 'După probă'}</button>` : ''}${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
+      <button onclick="openKid('${k.id}')">✎ Fișa</button>${prefOf(k) && !k.groupId && String(prefOf(k).at || '') < '2026-12-20T17:05' ? `<button class="prog" title="Trimite pe WhatsApp anunțul cu orele noi (8–20, luni–sâmbătă)" onclick="sendWa('${k.id}','hours')">📩 ${k.hoursSent ? 'Ore noi ✓' : 'Ore noi'}</button>` : ''}${!k.groupId && prefOf(k) && !k.trialId && ['confirmat', 'proba'].includes(k.stage) ? `<button class="prog" title="Trimite pe WhatsApp linkul unde își alege ședința de probă" onclick="sendWa('${k.id}','trial')">📩 ${k.trialInv ? 'Retrimite invitația' : 'Invitație probă'}</button>` : ''}${k.trialCame === 1 && !k.cont && !k.groupId ? `<button class="prog" title="Întreabă pe WhatsApp dacă vrea să continue" onclick="sendWa('${k.id}','after')">📩 ${k.afterSent ? 'Retrimite' : 'După probă'}</button>` : ''}${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['contactat', 'confirmat', 'grupa'].includes(k.stage) && !prefOf(k) ? `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>` : ''}</div>
     <div class="row mvs">
       <span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
