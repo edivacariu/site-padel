@@ -282,7 +282,7 @@
   .avail .flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
   .avail .flt button{font:inherit;font-size:12.5px;font-weight:600;height:30px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer}
   .avail .flt button.on{background:var(--forest);color:#fff;border-color:var(--forest)}
-  .agrid{display:grid;grid-template-columns:46px repeat(5,1fr);gap:4px;font-size:12px}
+  .agrid{display:grid;grid-template-columns:46px repeat(6,1fr);gap:4px;font-size:12px}
   .agrid .h{font-weight:700;text-align:center;padding:4px 0}.agrid .hr{color:var(--muted);text-align:right;padding-right:4px;align-self:center}
   .agrid .c{height:34px;border-radius:8px;border:1px solid var(--line);background:#fafcfa;font:inherit;font-weight:700;cursor:pointer;color:var(--muted)}
   .agrid .c.n1{background:#ecfdf3}.agrid .c.n2{background:#bbf7d0;color:#14532d}.agrid .c.n3{background:#4ade80;color:#052e16}.agrid .c.n4{background:#16a34a;color:#fff}
@@ -939,7 +939,7 @@ const schoolOf = k => k.school || schoolFromNotes(k.notes);
 
 /* --- programul ales de părinte (pagina enjoypadel.ro/program) --- */
 let kidPrefs = {}, kidPay = {};
-const PDAYS = [['L', 'Luni', 'Lu'], ['Ma', 'Marți', 'Ma'], ['Mi', 'Miercuri', 'Mi'], ['J', 'Joi', 'Jo'], ['V', 'Vineri', 'Vi']];
+const PDAYS = [['L', 'Luni', 'Lu'], ['Ma', 'Marți', 'Ma'], ['Mi', 'Miercuri', 'Mi'], ['J', 'Joi', 'Jo'], ['V', 'Vineri', 'Vi'], ['S', 'Sâmbătă', 'Sâ']];
 const PHOURS = [10, 11, 12, 13, 14, 15, 16, 17];
 const FMT_T = { 4: 'Grupă de 4', 3: 'Grupă de 3', 2: 'Grupă de 2', 1: 'Individual' };
 const FMT_S = { 4: 'G4', 3: 'G3', 2: 'G2', 1: 'Indiv.' };
