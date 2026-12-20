@@ -962,8 +962,8 @@ function genitiv(n) {
   return [...parts, g].join('-');
 }
 function progMsg(k, t) {
-  const who = genitiv(k.child) || 'copilului dumneavoastră';
-  return `Bună ziua! Revin, cum am promis, cu prețurile și programul pentru antrenamentele de padel ale ${who}. 🎾\n\nPe linkul de mai jos vedeți prețurile, alegeți tipul de grupă și bifați zilele și orele în care poate veni copilul, ca să putem forma grupele:\n${progLink(t)}\n\nDurează un minut. Mulțumesc!\nEdi, Enjoy Padel`;
+  const h = new Date().getHours(), salut = h >= 18 || h < 5 ? 'Bună seara' : 'Bună ziua';
+  return `${salut}! Revin cu prețurile și programul pentru antrenamentele de padel pentru copii. 🎾\n\nPe linkul de mai jos găsiți toate detaliile. Vă rog să citiți cu atenție și să completați tot, pas cu pas: datele copilului, tipul de grupă și zilele și orele în care poate veni. Cu cât completați mai exact, cu atât formăm mai ușor grupele potrivite:\n${progLink(t)}\n\nDurează doar câteva minute. Mulțumesc!\nEdi, Enjoy Padel`;
 }
 const WD = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
 const noDia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
