@@ -243,11 +243,10 @@ let allDrinks = [];
 
 const SNI = 'https://netopia-pay.edivacariu.workers.dev/snimg/';
 const GROUPS = {
-  'chips': {
-    catLabel: 'Chipsuri',
-    title: 'Chipsuri',
-    subtitle: "Lay's și Doritos · alegi aroma",
-    imgs: [SNI + 'lays-wavy-paprika', SNI + 'doritos-cascaval', SNI + 'lays-maxx-chilli'],
+  'lays': {
+    title: "Lay's",
+    subtitle: 'chipsuri · alegi aroma',
+    imgs: [SNI + 'lays-wavy-paprika', SNI + 'lays-maxx-chilli', SNI + 'lays-oven-sare'],
     variants: [
       { name: "Lay's Sare", size: '90g', img: SNI + 'lays-sare' },
       { name: "Lay's Smântână & Mărar", size: '90g', img: SNI + 'lays-smantana' },
@@ -258,23 +257,36 @@ const GROUPS = {
       { name: "Lay's Maxx Cheddar & Ceapă", size: '115g', img: SNI + 'lays-maxx-cheddar' },
       { name: "Lay's Oven Baked Sare", size: '105g', img: SNI + 'lays-oven-sare' },
       { name: "Lay's Oven Baked Paprika", size: '105g', img: SNI + 'lays-oven-paprika' },
+    ]
+  },
+  'doritos': {
+    title: 'Doritos',
+    subtitle: 'tortilla chips · alegi aroma',
+    imgs: [SNI + 'doritos-cascaval', SNI + 'doritos-hot', SNI + 'doritos-sweet'],
+    variants: [
       { name: 'Doritos Cașcaval', size: '90g', img: SNI + 'doritos-cascaval' },
       { name: 'Doritos Hot Pepper', size: '90g', img: SNI + 'doritos-hot' },
       { name: 'Doritos Sweet Chilli', size: '90g', img: SNI + 'doritos-sweet' },
     ]
   },
-  'star': {
-    catLabel: 'Pufuleți și popcorn',
-    title: 'Star',
-    subtitle: 'pufuleți, alune, mix, popcorn · alegi aroma',
-    imgs: [SNI + 'star-pufuleti-cascaval', SNI + 'star-mix-red', SNI + 'star-popcorn-sare'],
+  'popcorn': {
+    title: 'Popcorn Star',
+    subtitle: 'alegi aroma',
+    imgs: [SNI + 'star-popcorn-sare', SNI + 'star-popcorn-cascaval'],
+    variants: [
+      { name: 'Star Popcorn Sare', size: '80g', img: SNI + 'star-popcorn-sare' },
+      { name: 'Star Popcorn Cașcaval', size: '80g', img: SNI + 'star-popcorn-cascaval' },
+    ]
+  },
+  'pufuleti': {
+    title: 'Pufuleți Star',
+    subtitle: 'pufuleți, alune, mix · alegi aroma',
+    imgs: [SNI + 'star-pufuleti-cascaval', SNI + 'star-mix-red', SNI + 'star-alune'],
     variants: [
       { name: 'Star Pufuleți Cașcaval', size: '80g', img: SNI + 'star-pufuleti-cascaval' },
       { name: 'Star Pufuleți Pizza', size: '80g', img: SNI + 'star-pufuleti-pizza' },
       { name: 'Star Snack Alune', size: '80g', img: SNI + 'star-alune' },
       { name: 'Star Mix Red', size: '90g', img: SNI + 'star-mix-red' },
-      { name: 'Star Popcorn Sare', size: '80g', img: SNI + 'star-popcorn-sare' },
-      { name: 'Star Popcorn Cașcaval', size: '80g', img: SNI + 'star-popcorn-cascaval' },
     ]
   },
   'apa': {
@@ -376,7 +388,7 @@ const NOTES = {
   'Strongbow cidru': 'mere, coacăze negre sau fructe de pădure · alegi aroma din frigider',
   'Schweppes': 'Apă tonică sau Bitter Lemon · alegi din frigider',
 };
-const CAT_EMOJI = { 'Chipsuri': '🥔', 'Pufuleți și popcorn': '🍿', 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
+const CAT_EMOJI = { 'Chipsuri': '🥔', 'Popcorn și pufuleți': '🍿', 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
 function catHead(label) {
   const id = 'cat-' + label.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-');
   return `<div class="cat-label" id="${id}" data-label="${label}"><span class="ce">${CAT_EMOJI[label] || '🥤'}</span>${label}</div>`;
@@ -405,12 +417,14 @@ const SECTIONS = [
 
 function sectionSnacks() {
   let html = '';
-  ['chips', 'star'].forEach(key => {
-    const g = GROUPS[key];
-    const act = g.variants.map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active)).filter(Boolean);
-    if (!act.length) return;
-    html += catHead(g.catLabel);
-    html += act.length === 1 ? buildSingleCard(act[0]) : buildGroupCard(key);
+  [['Chipsuri', ['lays', 'doritos']], ['Popcorn și pufuleți', ['popcorn', 'pufuleti']]].forEach(([label, keys]) => {
+    let part = '';
+    keys.forEach(key => {
+      const g = GROUPS[key];
+      const act = g.variants.map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active)).filter(Boolean);
+      if (act.length) part += buildGroupCard(key);
+    });
+    if (part) html += catHead(label) + part;
   });
   return html;
 }
