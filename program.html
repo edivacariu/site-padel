@@ -79,6 +79,13 @@
   .grid .hr { font-size:13px; color:var(--muted); display:flex; align-items:center; justify-content:flex-end; padding-right:4px; }
   .cell { height:40px; border-radius:10px; border:1.5px solid var(--line2); background:var(--card); cursor:pointer; color:transparent; font:800 16px Poppins,sans-serif; padding:0; }
   .cell.on { background:var(--lime); border-color:var(--lime); color:var(--ink); }
+  .cell.av { background:rgba(34,197,94,.22); border-color:#22c55e; }
+  .cell.av.on { background:var(--lime); border-color:var(--lime); }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:4px 0 10px; }
+  .legend span { display:flex; align-items:center; gap:6px; }
+  .legend i { width:16px; height:16px; border-radius:5px; border:1.5px solid var(--line2); background:var(--card); display:inline-block; }
+  .legend i.av { background:rgba(34,197,94,.22); border-color:#22c55e; }
+  .legend i.on { background:var(--lime); border-color:var(--lime); }
   .count { margin:12px 0 0; font-size:13.5px; color:var(--muted); line-height:1.5; }
   .count.tap { margin:0 0 12px; }
   .count b { color:#fff; } .count.warn b { color:#fbbf24; }
@@ -201,6 +208,8 @@
     <div class="st"><i>3</i>Când poate veni copilul?</div>
     <p class="hint">Ora din tabel e ora de început. O ședință durează o oră.</p>
     <div class="callout"><span class="e">💡</span><span>Bifați <b>toate orele în care copilul poate veni</b>, nu doar câte ședințe vă trebuie. Cu cât bifați mai multe, cu atât are <b>mai multe șanse să intre într-o grupă potrivită</b>, cu copii de aceeași vârstă. <b>Nu e o rezervare:</b> programul final îl stabilim noi și vi-l confirmăm pe WhatsApp.</span></div>
+    <div class="callout"><span class="e">🟩</span><span><b>Orele verzi</b> sunt cele în care antrenorul e disponibil și <b>putem începe imediat</b>. Bifați-le pe toate care vă convin, plus orice altă oră în care ar putea veni copilul.</span></div>
+    <div class="legend"><span><i class="av"></i>antrenor disponibil</span><span><i></i>altă oră</span><span><i class="on"></i>bifat de dvs.</span></div>
     <p class="count tap">Atingeți pătrățelele ca să le bifați. Atingeți numele zilei ca să bifați toată ziua.</p>
     <div class="grid" id="grid"></div>
     <p class="count" id="count"></p>
@@ -256,6 +265,7 @@ const API = 'https://netopia-pay.edivacariu.workers.dev/kids-prefs';
 // programul oferit: zile și ore de început (o ședință = 1 oră)
 const DAYS = [['L', 'Lu', 'Luni'], ['Ma', 'Ma', 'Marți'], ['Mi', 'Mi', 'Miercuri'], ['J', 'Jo', 'Joi'], ['V', 'Vi', 'Vineri'], ['S', 'Sâ', 'Sâmbătă']];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
+const COACH = new Set([...['L', 'Mi', 'V'].flatMap(d => [8, 9, 10, 11, 12].map(h => d + h)), ...['L', 'Ma', 'Mi', 'J', 'V'].flatMap(d => [18, 19].map(h => d + h)), ...[15, 16, 17, 18, 19].map(h => 'S' + h)]);
 const FMTS = [
   { v: 4, t: 'Grupă de 4', p: 75, tot: [300, 570, 810], best: 'cel mai avantajos' },
   { v: 3, t: 'Grupă de 3', p: 100, tot: [400, 760, 1080] },
@@ -332,7 +342,7 @@ function renderFreqs() {
 function renderGrid() {
   const g = $('grid'); g.style.setProperty('--days', DAYS.length);
   let h = '<div></div>' + DAYS.map(([k, s, l]) => `<button type="button" class="dh" title="Bifează toată ziua" onclick="toggleDay('${k}')">${s}<small>${l}</small></button>`).join('');
-  HOURS.forEach(hr => { h += `<div class="hr">${hr}:00</div>` + DAYS.map(([k, , l]) => { const id = k + hr, on = slots.has(id); return `<button type="button" class="cell ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${l} ${hr}:00" onclick="toggle('${id}')">${on ? '✓' : ''}</button>`; }).join(''); });
+  HOURS.forEach(hr => { h += `<div class="hr">${hr}:00</div>` + DAYS.map(([k, , l]) => { const id = k + hr, on = slots.has(id); return `<button type="button" class="cell ${COACH.has(id) ? 'av ' : ''}${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${l} ${hr}:00${COACH.has(id) ? ' (antrenor disponibil)' : ''}" onclick="toggle('${id}')">${on ? '✓' : ''}</button>`; }).join(''); });
   g.innerHTML = h;
 }
 function toggle(id) { slots.has(id) ? slots.delete(id) : slots.add(id); render(); }
