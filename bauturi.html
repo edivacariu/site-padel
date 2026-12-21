@@ -156,6 +156,20 @@
   .customer-pay-btn { width: 100%; padding: 16px; background: var(--green); color: #fff; border: none; border-radius: 12px; font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
   .customer-pay-btn:hover { background: var(--green-dark); }
   .customer-back-btn { width: 100%; margin-top: 10px; padding: 14px; background: #f3f3f0; color: var(--text); border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  /* prima pagina: 3 carduri mari */
+  .home-tiles { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+  .home-tile { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 14px; box-shadow: var(--shadow); font-family: inherit; color: var(--text); cursor: pointer; }
+  .home-tile:active { transform: scale(0.99); }
+  .ht-imgs { width: 118px; height: 118px; flex-shrink: 0; background: #fff; border-radius: 16px; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 6px 4px; overflow: hidden; }
+  .ht-imgs img { flex: 1; min-width: 0; height: 100%; object-fit: contain; }
+  .ht-info { flex: 1; min-width: 0; }
+  .ht-title { font-size: 21px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+  .ht-sub { font-size: 13px; color: #6d6d66; margin-top: 4px; line-height: 1.35; }
+  .ht-count { font-size: 12px; color: var(--text-muted); margin-top: 8px; font-weight: 600; }
+  .ht-count b { color: var(--green); }
+  .ht-go { font-size: 30px; color: var(--text-muted); flex-shrink: 0; padding-right: 2px; }
+  .back-btn { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; font-family: inherit; font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; margin-top: 2px; }
+  .sec-title { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; margin: 14px 2px 0; display: flex; align-items: center; gap: 10px; }
 </style>
 </head>
 <body>
@@ -227,7 +241,42 @@ const WORKER = 'https://netopia-pay.edivacariu.workers.dev';
 const cart = {};
 let allDrinks = [];
 
+const SNI = 'https://netopia-pay.edivacariu.workers.dev/snimg/';
 const GROUPS = {
+  'chips': {
+    catLabel: 'Chipsuri',
+    title: 'Chipsuri',
+    subtitle: "Lay's și Doritos · alegi aroma",
+    imgs: [SNI + 'lays-wavy-paprika', SNI + 'doritos-cascaval', SNI + 'lays-maxx-chilli'],
+    variants: [
+      { name: "Lay's Sare", size: '90g', img: SNI + 'lays-sare' },
+      { name: "Lay's Smântână & Mărar", size: '90g', img: SNI + 'lays-smantana' },
+      { name: "Lay's Wavy Paprika", size: '125g', img: SNI + 'lays-wavy-paprika' },
+      { name: "Lay's Wavy Barbecue", size: '115g', img: SNI + 'lays-wavy-bbq' },
+      { name: "Lay's Wavy Pui", size: '115g', img: SNI + 'lays-wavy-pui' },
+      { name: "Lay's Maxx Chilli & Lime", size: '115g', img: SNI + 'lays-maxx-chilli' },
+      { name: "Lay's Maxx Cheddar & Ceapă", size: '115g', img: SNI + 'lays-maxx-cheddar' },
+      { name: "Lay's Oven Baked Sare", size: '105g', img: SNI + 'lays-oven-sare' },
+      { name: "Lay's Oven Baked Paprika", size: '105g', img: SNI + 'lays-oven-paprika' },
+      { name: 'Doritos Cașcaval', size: '90g', img: SNI + 'doritos-cascaval' },
+      { name: 'Doritos Hot Pepper', size: '90g', img: SNI + 'doritos-hot' },
+      { name: 'Doritos Sweet Chilli', size: '90g', img: SNI + 'doritos-sweet' },
+    ]
+  },
+  'star': {
+    catLabel: 'Pufuleți și popcorn',
+    title: 'Star',
+    subtitle: 'pufuleți, alune, mix, popcorn · alegi aroma',
+    imgs: [SNI + 'star-pufuleti-cascaval', SNI + 'star-mix-red', SNI + 'star-popcorn-sare'],
+    variants: [
+      { name: 'Star Pufuleți Cașcaval', size: '80g', img: SNI + 'star-pufuleti-cascaval' },
+      { name: 'Star Pufuleți Pizza', size: '80g', img: SNI + 'star-pufuleti-pizza' },
+      { name: 'Star Snack Alune', size: '80g', img: SNI + 'star-alune' },
+      { name: 'Star Mix Red', size: '90g', img: SNI + 'star-mix-red' },
+      { name: 'Star Popcorn Sare', size: '80g', img: SNI + 'star-popcorn-sare' },
+      { name: 'Star Popcorn Cașcaval', size: '80g', img: SNI + 'star-popcorn-cascaval' },
+    ]
+  },
   'apa': {
     catLabel: 'Apă',
     title: 'Aqua Carpatica',
@@ -327,7 +376,7 @@ const NOTES = {
   'Strongbow cidru': 'mere, coacăze negre sau fructe de pădure · alegi aroma din frigider',
   'Schweppes': 'Apă tonică sau Bitter Lemon · alegi din frigider',
 };
-const CAT_EMOJI = { 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
+const CAT_EMOJI = { 'Chipsuri': '🥔', 'Pufuleți și popcorn': '🍿', 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
 function catHead(label) {
   const id = 'cat-' + label.toLowerCase().normalize('NFD').replace(/[^a-z]+/g, '-');
   return `<div class="cat-label" id="${id}" data-label="${label}"><span class="ce">${CAT_EMOJI[label] || '🥤'}</span>${label}</div>`;
@@ -340,72 +389,75 @@ async function loadDrinks() {
     // Produsele cu stoc epuizat nu se mai afiseaza pe site (le tratam ca
     // inactive); reapar automat cand pui stoc din admin.
     allDrinks = (await res.json()).map(d => (d.stock || 0) > 0 ? d : { ...d, active: 0 });
+    mapSections();
     renderPage();
   } catch(e) {
     document.getElementById('mainContainer').innerHTML = '<div class="empty-state">⚠️ Nu s-au putut încărca băuturile.</div>';
   }
 }
 
-function renderPage() {
-  let html = `<div class="how"><div><b>1</b>Alegi băuturile</div><div><b>2</b>Plătești cu cardul</div><div><b>3</b>Le iei din frigider</div></div>`;
-  const order = ['apa', 'pepsi-05', 'pepsi-doza', 'sucuri', 'racoritoare', 'energizante'];
+const SN = 'https://netopia-pay.edivacariu.workers.dev/snimg/';
+const SECTIONS = [
+  { key: 'snacks', title: 'Snacks', sub: 'Chipsuri Lay\'s și Doritos, pufuleți, popcorn', emoji: '🍿' },
+  { key: 'racoritoare', title: 'Apă și sucuri', sub: 'Apă, Pepsi, sucuri, energizante', emoji: '🥤' },
+  { key: 'alcool', title: 'Băuturi alcoolice', sub: 'Bere, cidru, vin și tării', emoji: '🍺' },
+];
 
+function sectionSnacks() {
+  let html = '';
+  ['chips', 'star'].forEach(key => {
+    const g = GROUPS[key];
+    const act = g.variants.map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active)).filter(Boolean);
+    if (!act.length) return;
+    html += catHead(g.catLabel);
+    html += act.length === 1 ? buildSingleCard(act[0]) : buildGroupCard(key);
+  });
+  return html;
+}
+
+function sectionSoft() {
+  let html = '';
+  const order = ['apa', 'pepsi-05', 'pepsi-doza', 'sucuri', 'racoritoare', 'energizante'];
   let energizanteLabel = false;
   let racoritoareLabel = false;
   order.forEach(key => {
     const g = GROUPS[key];
-    // Daca grupul mai are o singura varianta activa (celelalte au fost
-    // sterse/dezactivate), afisam un card simplu cu "+ Adauga" in loc de
-    // dropdown-ul "Alege varianta", ca la Mountain Dew / RockStar.
     const activeVariants = g.variants
       .map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active))
       .filter(Boolean);
     if (activeVariants.length === 0) return;
     if (key === 'energizante') {
-      // Schweppes sta la "Alte Racoritoare", inainte de energizante
       html += schweppesHtml(racoritoareLabel);
       racoritoareLabel = true;
     }
     if (g.catLabel) html += catHead(g.catLabel);
     if (key === 'energizante') energizanteLabel = true;
     if (key === 'racoritoare') racoritoareLabel = true;
-    if (activeVariants.length === 1) {
-      html += buildSingleCard(activeVariants[0]);
-    } else {
-      html += buildGroupCard(key);
-    }
+    html += activeVariants.length === 1 ? buildSingleCard(activeVariants[0]) : buildGroupCard(key);
   });
-
-  // Individual: Red Bull + RockStar (sub "Energizante"; eticheta apare si
-  // daca Mountain Dew nu e activ)
   const redbull = allDrinks.find(d => d.name === 'RED BULL' && d.active);
   const rockstar = allDrinks.find(d => d.name === 'Energizant RockStar' && d.active);
   if (!energizanteLabel) html += schweppesHtml(racoritoareLabel);
   if ((redbull || rockstar) && !energizanteLabel) html += catHead('Energizante');
   if (redbull) html += buildSingleCard(redbull);
   if (rockstar) html += buildSingleCard(rockstar);
-
-  // Bere si cidru
-  const bere = allDrinks.filter(d => (d.category === 'Bere' || d.category === 'Cidru') && d.active);
-  if (bere.length > 0) {
-    html += catHead('Bere și cidru');
-    bere.forEach(d => { html += buildSingleCard(d); });
-  }
-
-  // Cooler — pot fi mai multe produse, fiecare cu cardul lui simplu (+ Adaugă)
   const coolerItems = allDrinks.filter(d => d.category === 'Cooler' && d.active && d.stock > 0);
   if (coolerItems.length > 0) {
     html += catHead('Cooler');
     coolerItems.forEach(d => { html += buildSingleCard(d); });
   }
-
-  // Aqua Flavours — produs unificat
   const flavours = allDrinks.filter(d => d.category === 'Aqua Flavours' && d.active);
-  if (flavours.length > 0) {
-    html += buildAquaFlavoursCard(flavours);
-  }
+  if (flavours.length > 0) html += buildAquaFlavoursCard(flavours);
+  return html;
+}
 
-  // Vinuri si spumante + Spirtoase — bara care se deschide in jos
+function sectionAlcool() {
+  let html = '';
+  const bere = allDrinks.filter(d => (d.category === 'Bere' || d.category === 'Cidru') && d.active);
+  if (bere.length > 0) {
+    html += catHead('Bere și cidru');
+    bere.forEach(d => { html += buildSingleCard(d); });
+  }
   ['vinuri', 'spirtoase'].forEach(key => {
     const g = GROUPS[key];
     const act = g.variants.map(v => allDrinks.find(d => d.name === v.name && d.size === v.size && d.active)).filter(Boolean);
@@ -413,10 +465,63 @@ function renderPage() {
     html += catHead(g.catLabel);
     html += act.length === 1 ? buildSingleCard(act[0]) : buildGroupCard(key);
   });
+  return html;
+}
 
-  document.getElementById('mainContainer').innerHTML = html;
+const SECTION_FN = { snacks: sectionSnacks, racoritoare: sectionSoft, alcool: sectionAlcool };
+
+// Poze pentru cardurile mari de pe prima pagina: primele produse active din sectiune
+function sectionImgs(html) {
+  const m = [...html.matchAll(/<img src="([^"]+)"/g)].map(x => x[1]);
+  return [...new Set(m)].slice(0, 3);
+}
+
+function renderPage() {
+  const view = (location.hash || '').slice(1);
+  const main = document.getElementById('mainContainer');
+  const sec = SECTIONS.find(s => s.key === view);
+  const secHtml = sec ? SECTION_FN[sec.key]() : '';
+  if (sec && secHtml) {
+    main.innerHTML = `<button class="back-btn" onclick="goHome()">‹ Înapoi la categorii</button>
+      <div class="sec-title"><span>${sec.emoji}</span>${sec.title}</div>` + secHtml;
+    buildCatNav();
+    return;
+  }
+  let html = `<div class="how"><div><b>1</b>Alegi produsele</div><div><b>2</b>Plătești cu cardul</div><div><b>3</b>Le iei din frigider</div></div>`;
+  html += '<div class="home-tiles">';
+  let any = false;
+  SECTIONS.forEach(s => {
+    const h = SECTION_FN[s.key]();
+    if (!h) return;
+    any = true;
+    const n = (h.match(/class="(item-card|variant-row)/g) || []).length;
+    const imgs = sectionImgs(h).map(u => `<img src="${u}" alt="" onerror="this.remove()">`).join('');
+    const inCart = Object.values(cart).filter(c => (SECTION_OF[c.drink.id] || '') === s.key).reduce((t, c) => t + c.qty, 0);
+    html += `<button class="home-tile" onclick="openSection('${s.key}')">
+      <div class="ht-imgs">${imgs}</div>
+      <div class="ht-info"><div class="ht-title">${s.emoji} ${s.title}</div><div class="ht-sub">${s.sub}</div>
+      <div class="ht-count">${n} ${n === 1 ? 'produs' : 'produse'}${inCart ? ` · <b>${inCart} în coș</b>` : ''}</div></div>
+      <span class="ht-go">›</span></button>`;
+  });
+  html += '</div>';
+  if (!any) html = '<div class="empty-state">Frigiderul e gol momentan.</div>';
+  main.innerHTML = html;
   buildCatNav();
 }
+
+// Ce sectiune are fiecare produs (pentru "N în coș" pe cardurile mari)
+const SECTION_OF = {};
+function mapSections() {
+  allDrinks.forEach(d => {
+    SECTION_OF[d.id] = d.category === 'Snacks' ? 'snacks'
+      : ['Bere', 'Cidru', 'Vinuri', 'Spirtoase'].includes(d.category) ? 'alcool' : 'racoritoare';
+  });
+  SECTION_OF['aqua-flavours'] = 'racoritoare';
+  SECTION_OF['cooler-unified'] = 'racoritoare';
+}
+function openSection(k) { location.hash = k; }
+function goHome() { if (location.hash) history.back(); else renderPage(); }
+window.addEventListener('hashchange', () => { renderPage(); window.scrollTo(0, 0); });
 
 function schweppesHtml(labelShown) {
   const sw = allDrinks.find(d => d.name === 'Schweppes' && d.active);
