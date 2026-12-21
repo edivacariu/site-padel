@@ -383,6 +383,7 @@
     .fm{grid-template-columns:1fr}
   }
 .kcard .when .late,.when .late{color:#c2410c;font-weight:600}
+  .pup{margin-top:6px;font-size:13px}.pup ul{margin:4px 0 0 18px;padding:0}.pup li{margin:2px 0}
 </style>
 </head>
 <body>
@@ -1065,6 +1066,16 @@ const TIERS = [[2800, 25], [1500, 23], [1001, 20], [500, 15]];
 const MONTHS_RO = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
 function tierOf(net) { for (const [v, p] of TIERS) if (net >= v) return p; return 0; }
 function nextTier(net) { const up = TIERS.slice().reverse().find(([v]) => net < v); return up ? { need: up[0] - net, pct: up[1] } : null; }
+// pragurile următoare, doar pentru luna în curs: cât mai cumperi și cât câștigi în plus (cu TVA, ești neplătitor)
+function upTiers(net, pct) {
+  const cur = net * pct / 100 * 1.21;
+  const up = TIERS.slice().reverse().filter(([v]) => net < v);
+  if (!up.length) return '<div class="pup">Ești deja la pragul maxim de 25%.</div>';
+  return '<div class="pup"><b>Până la 31 ale lunii:</b><ul>' + up.map(([v, p]) => {
+    const need = v - net, gain = v * p / 100 * 1.21 - cur;
+    return `<li>mai cumperi <b>${lei(need)}</b> produse Quadrant (fără TVA) → <b>${p}%</b> · câștigi în plus <b>~${lei(gain)}</b> discount</li>`;
+  }).join('') + '</ul></div>';
+}
 async function loadProfit() {
   const box = $('profitList');
   try {
@@ -1073,7 +1084,7 @@ async function loadProfit() {
     const D = await r.json();
     const dr = {}; D.drinks.forEach(d => dr[d.id] = d);
     const months = [...new Set(D.rev.map(x => x.m))].sort().reverse();
-    const nowM = new Date().toISOString().slice(0, 7);
+    const nowM = nowLocal().slice(0, 7);
     box.innerHTML = months.map(m => {
       const rv = D.rev.find(x => x.m === m) || { t: 0, n: 0 };
       const its = D.items.filter(x => x.m === m);
@@ -1107,7 +1118,7 @@ async function loadProfit() {
         </div>
         <div class="pmd">
           ${net ? `Produse Quadrant cumpărate: <b>${lei(net)}</b> fără TVA și fără SGR → prag <b>${pct}%</b>` : 'Niciun produs Quadrant cumpărat în luna asta'}
-          ${nt && net ? ` · mai ai <b>${lei(nt.need)}</b> până la ${nt.pct}%` : ''}
+          ${open ? upTiers(net, pct) : ''}
           <br>Discount: ${real ? `<b>${lei(real)}</b> (primit, storno Quadrant)` : est ? `<b>~${lei(est)}</b> <span class="pmtag">estimat</span> — trebuie cerut la QAB` : '<b>0 lei</b>'}
         </div>
         <div class="pmr"><span>Profit real</span><b>${lei(paper + disc)}</b></div>
