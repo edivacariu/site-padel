@@ -145,6 +145,20 @@
   .col.today b{background:linear-gradient(180deg,var(--lime),#65a30d)}
   .col em{position:absolute;bottom:-20px;font-style:normal;font-size:10.5px;color:var(--muted);white-space:nowrap}
   .col .tip{font-size:10.5px;font-weight:700;color:#33433a;margin-bottom:3px;white-space:nowrap}
+  .dv{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px 4px;border-top:1px solid var(--line)}
+  .dv:first-child{border-top:0}
+  .dv .tm{font-weight:700;font-size:15px;min-width:74px}
+  .dv .tm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+  .dv .it{font-size:13.5px;color:var(--ink)} .dv .it small{color:var(--muted)}
+  .dst{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+  .dst.ok{background:#dcfce7;color:var(--green-d)} .dst.al{background:var(--red-bg);color:var(--red)} .dst.yl{background:var(--amber-bg);color:#b45309} .dst.gr{background:#eef2ee;color:var(--muted)}
+  .dday{margin-top:16px} .dday h4{font-size:14px;font-weight:700;margin:0 0 4px;color:var(--forest)}
+  .dtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .dtools .seg{display:flex;background:#eef2ee;border-radius:12px;padding:3px}
+  .dtools .seg button{border:0;background:transparent;height:36px;padding:0 12px;border-radius:9px;font-weight:600;font-size:13px;cursor:pointer}
+  .dtools .seg button.on{background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .dsum{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .dsum span{font-size:13px;padding:6px 10px;border-radius:10px;background:#eef2ee}
   .days{margin-top:14px}
   .day{border-top:1px solid var(--line)}
   .day>button{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:14px 4px;text-align:left;font-size:14.5px}
@@ -377,6 +391,7 @@
         <div class="tabs" role="tablist">
           <button class="tab on" id="t-fridge" onclick="tab('fridge')">Frigider</button>
           <button class="tab" id="t-ist" onclick="tab('ist')">Vânzări</button>
+          <button class="tab" id="t-doors" onclick="tab('doors')">Uși <span id="doorsBadge" class="kbadge hide"></span></button>
           <button class="tab" id="t-kids" onclick="tab('kids')">Copii <span id="kidsBadge" class="kbadge hide"></span></button>
         </div>
       </div>
@@ -415,6 +430,20 @@
         <h3>Pe zile</h3>
         <div class="sub">Apasă pe o zi ca să vezi ce s-a vândut.</div>
         <div class="days" id="days"><div class="empty">Se încarcă…</div></div>
+      </div>
+    </section>
+    <!-- USI FRIGIDER -->
+    <section id="v-doors" class="hide">
+      <div class="panel">
+        <h3>Deschiderile frigiderului</h3>
+        <div class="sub">Fiecare deschidere, cu ce s-a plătit în jurul ei. Roșu = fără plată (ai primit alertă pe Telegram).</div>
+        <div class="dtools">
+          <div class="seg" id="doorDays"></div>
+          <button class="btn" id="pauseBtn" onclick="doorPause()">Aprovizionare: opresc alertele 30 min</button>
+        </div>
+        <div class="dsum" id="doorSum"></div>
+        <div id="doorList"><div class="empty">Se încarcă…</div></div>
+        <details style="margin-top:18px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Setări senzori</summary><div class="sub" id="doorCfg" style="margin-top:8px;word-break:break-all"></div></details>
       </div>
     </section>
     <!-- CRM COPII -->
@@ -852,6 +881,60 @@ async function copyList() {
   try { await navigator.clipboard.writeText(shopText()); toast('Lista a fost copiată'); }
   catch(e) { toast('Nu am putut copia lista'); }
 }
+
+// ---------- USI FRIGIDER ----------
+let doorData = null, doorRange = 1;
+const DOOR_N = { L: 'stânga', R: 'dreapta' };
+const utcMs = s => Date.parse(String(s).replace(' ', 'T') + 'Z');
+const hms = ms => new Date(ms).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const dayKey = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+async function loadDoors() {
+  try {
+    const r = await fetch(WORKER_URL + '/fridge-log?days=' + Math.max(doorRange, 1) + '&pass=' + encodeURIComponent(PASS), { cache: 'no-store' });
+    doorData = await r.json(); if (!doorData.ok) throw 0;
+  } catch (e) { $('doorList').innerHTML = '<div class="empty">Nu s-au putut încărca deschiderile.</div>'; return; }
+  renderDoors();
+}
+function doorVisits() {
+  const ev = (doorData.events || []).slice().sort((a, b) => a.ts - b.ts), vs = [];
+  let v = null;
+  ev.forEach(e => {
+    if (!v || e.ts - v.end > 20000) { v = { start: e.ts, end: e.ts, ev: [], doors: new Set() }; vs.push(v); }
+    v.ev.push(e); v.end = e.ts; v.doors.add(e.door);
+  });
+  const names = {}; (doorData.drinks || []).forEach(d => names[d.id] = d.name + (d.size ? ' ' + d.size : ''));
+  const orders = (doorData.orders || []).filter(o => o.paid == 1).map(o => ({ t: utcMs(o.created_at), total: o.total, items: (() => { try { return JSON.parse(o.items); } catch (e) { return []; } })() }));
+  vs.forEach(v => {
+    const opens = v.ev.filter(e => e.state === 'open'), ch = opens.map(e => e.chk);
+    v.opens = opens.length; v.sim = v.ev.some(e => e.src === 'sim');
+    v.pays = orders.filter(o => o.t >= v.start - doorData.before * 1000 && o.t <= v.end + doorData.after * 1000);
+    v.st = ch.includes('alert') ? 'al' : ch.includes(null) || ch.includes(undefined) ? 'pend' : ch.every(c => c === 'pause') ? 'gr' : v.opens > 1 + v.pays.reduce((a, o) => a + o.items.reduce((b, i) => b + (+i.quantity || 1), 0), 0) ? 'yl' : ch.includes('ok') ? 'ok' : 'al';
+    v.dur = 0; const op = {}; v.ev.forEach(e => { if (e.state === 'open') op[e.door] = e.ts; else if (op[e.door]) { v.dur += e.ts - op[e.door]; delete op[e.door]; } });
+    v.itemsTxt = v.pays.map(o => o.items.map(i => (i.quantity > 1 ? i.quantity + '× ' : '') + (names[i.id] || 'produs #' + i.id)).join(', ') + ' · ' + o.total + ' lei').join('<br>');
+  });
+  return vs;
+}
+function renderDoors() {
+  $('doorDays').innerHTML = [[1, 'Azi'], [2, 'Ieri'], [7, '7 zile'], [30, '30 zile']].map(([d, t]) => `<button class="${doorRange === d ? 'on' : ''}" onclick="doorRange=${d};loadDoors()">${t}</button>`).join('');
+  const pz = String(doorData.pause || '0|0').split('|').map(Number), pOn = pz[1] > doorData.now;
+  $('pauseBtn').textContent = pOn ? 'Alerte oprite până la ' + hms(pz[1]).slice(0, 5) + ' · repornește' : 'Aprovizionare: opresc alertele 30 min';
+  $('pauseBtn').onclick = () => doorPause(pOn ? 0 : 30);
+  const today = dayKey(Date.now()), yest = dayKey(Date.now() - 86400000);
+  let vs = doorVisits();
+  if (doorRange === 1) vs = vs.filter(v => dayKey(v.start) === today);
+  if (doorRange === 2) vs = vs.filter(v => dayKey(v.start) === yest);
+  const al = vs.filter(v => v.st === 'al').length, yl = vs.filter(v => v.st === 'yl').length;
+  $('doorSum').innerHTML = `<span><b>${vs.length}</b> deschideri</span><span style="background:#dcfce7"><b>${vs.filter(v => v.st === 'ok').length}</b> cu plată</span><span style="background:var(--red-bg)"><b>${al}</b> fără plată</span>${yl ? `<span style="background:var(--amber-bg)"><b>${yl}</b> de verificat</span>` : ''}`;
+  const ST = { ok: 'plătit', al: 'fără plată', yl: 'de verificat', gr: 'aprovizionare', pend: 'în curs' };
+  const byDay = {}; vs.slice().reverse().forEach(v => (byDay[dayKey(v.start)] = byDay[dayKey(v.start)] || []).push(v));
+  $('doorList').innerHTML = Object.keys(byDay).map(d => `<div class="dday"><h4>${d === today ? 'Azi' : d === yest ? 'Ieri' : d.slice(8, 10) + '.' + d.slice(5, 7)}</h4>${byDay[d].map(v => `<div class="dv"><div class="tm">${hms(v.start)}<small>${[...v.doors].map(x => DOOR_N[x] || x).join(' + ')}${v.dur ? ' · ' + Math.round(v.dur / 1000) + 's' : ''}</small></div><div class="it">${v.pays.length ? v.itemsTxt : '<small>Nicio plată în jurul deschiderii</small>'}${v.opens > 1 ? `<br><small>${v.opens} deschideri</small>` : ''}${v.sim ? ' <small>(test)</small>' : ''}</div><span class="dst ${v.st === 'pend' ? 'gr' : v.st}">${ST[v.st]}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Nicio deschidere în perioada asta.</div>';
+  $('doorCfg').innerHTML = `Linkul pentru senzori (îl punem în Shelly):<br><code>${esc(WORKER_URL + '/fridge-hook?k=' + doorData.key)}</code><br>Fereastra de plată: ${doorData.before / 60} min înainte, ${doorData.after / 60} min după.`;
+  const b = $('doorsBadge'), n = vs.filter(v => v.st === 'al' && dayKey(v.start) === today).length; if (b) { b.textContent = n; b.classList.toggle('hide', !n); }
+}
+async function doorPause(min = 30) {
+  try { await fetch(WORKER_URL + '/fridge-pause', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS, min }) }); toast(min ? 'Alertele sunt oprite 30 de minute' : 'Alertele au repornit'); } catch (e) { toast('Nu s-a putut salva'); }
+  loadDoors();
+}
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 1800); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeList(); });
 
@@ -887,10 +970,11 @@ function renderHist() {
 
 function tab(t) {
   curTab = t;
-  ['fridge', 'ist', 'kids'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
-  $('fridgeStats').classList.toggle('hide', t === 'kids');
-  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : 'Uite cum stă frigiderul acum.';
+  ['fridge', 'ist', 'kids', 'doors'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
+  $('fridgeStats').classList.toggle('hide', t === 'kids' || t === 'doors');
+  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : t === 'doors' ? 'Cine a deschis frigiderul și dacă a plătit.' : 'Uite cum stă frigiderul acum.';
   if (t === 'kids') loadKids();
+  else if (t === 'doors') loadDoors();
   else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
 }
 
