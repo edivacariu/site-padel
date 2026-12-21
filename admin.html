@@ -590,6 +590,13 @@ try { PASS = sessionStorage.getItem('ep_pass') || ''; } catch(e) {}
 // Costuri de achiziție per produs (cost fără SGR -25% + 0.50 lei SGR)
 // match(name, price) — price ajută să distingem 0.5ml de doză 0.33ml
 const COST_MAP = [
+  // Snacks — catalog Ecuator (cu TVA). Doritos Cașcaval: promoția 21+7
+  { match: (n,p) => n.startsWith("Lay's Sare") || n.startsWith("Lay's Smântână"),   cost: 5.38 },
+  { match: (n,p) => n.startsWith("Lay's Wavy") || n.startsWith("Lay's Maxx Chilli"), cost: 6.93 },
+  { match: (n,p) => n.startsWith("Lay's Maxx Cheddar") || n.startsWith("Lay's Oven"), cost: 6.66 },
+  { match: (n,p) => n === 'Doritos Cașcaval',                                         cost: 4.12 },
+  { match: (n,p) => n.startsWith('Doritos'),                                          cost: 5.49 },
+  { match: (n,p) => n.startsWith('Star '),                                            cost: 3.96 },
   // Factura METRO 14.12.2026 (cu TVA, + 0.50 lei SGR unde e cazul; sticlele de 0.05L nu au SGR)
   { match: (n,p) => n.includes('Strongbow'),                                       cost: 6.05 },
   { match: (n,p) => n.includes('Schweppes'),                                       cost: 5.00 },
@@ -647,7 +654,7 @@ function calcProfit(drinks) {
 
 // Grupare vizuala (nu schimba categoria din baza de date)
 const CATEGORY_DISPLAY_GROUP = { 'Ice Tea': 'Sucuri naturale', 'Aqua Flavours': 'Apă', 'Energizante': 'Alte răcoritoare' };
-const CAT_ORDER = ['Pepsi', 'Alte răcoritoare', 'Sucuri naturale', 'Apă', 'Cooler', 'Bere', 'Cidru', 'Vinuri', 'Spirtoase'];
+const CAT_ORDER = ['Snacks', 'Pepsi', 'Alte răcoritoare', 'Sucuri naturale', 'Apă', 'Cooler', 'Bere', 'Cidru', 'Vinuri', 'Spirtoase'];
 const LOW = 3;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
