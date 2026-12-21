@@ -415,7 +415,10 @@ const SECTIONS = [
   { key: 'alcool', title: 'Băuturi alcoolice', sub: 'Bere, cidru, vin și tării', emoji: '🍺' },
 ];
 
+// Pune true ca sa apara Snacks pe site
+const SNACKS_ON = false;
 function sectionSnacks() {
+  if (!SNACKS_ON) return '';
   let html = '';
   [['Chipsuri', ['lays', 'doritos']], ['Popcorn și pufuleți', ['popcorn', 'pufuleti']]].forEach(([label, keys]) => {
     let part = '';
