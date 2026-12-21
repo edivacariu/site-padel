@@ -90,6 +90,16 @@
   .chip.on i{background:rgba(255,255,255,.15);color:#cfe3d6}
 
   /* ---------- PRODUCTS ---------- */
+  .secs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px;scroll-margin-top:12px}
+  .sec{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;background:#fff;border:2px solid var(--line,#e5e7e2);border-radius:18px;padding:14px 14px 12px;color:inherit}
+  .sec.on{border-color:var(--green);box-shadow:0 0 0 3px rgba(26,158,92,.15)}
+  .sec .se{font-size:26px;line-height:1}
+  .sec .st{font-size:16px;font-weight:700;margin-top:6px}
+  .sec .ss{font-size:12.5px;color:var(--muted)}
+  .sec .sw2{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .sec .sw2 b{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+  .sec .sw2 b.r{background:#fde8e8;color:#c62828}.sec .sw2 b.y{background:#fff4d6;color:#8a5a00}
+  @media(max-width:520px){.sec{padding:11px 10px}.sec .st{font-size:14px}.sec .ss{font-size:11.5px}}
   .cat{margin-top:26px}
   .cat h2{font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
   .cat h2 span{font-size:13px;color:var(--muted);font-weight:500}
@@ -412,6 +422,7 @@
         <div class="t" id="alertT">Se încarcă…</div>
         <button class="btn" onclick="openList()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg>Lista de cumpărături</button>
       </div>
+      <div class="secs" id="secs"></div>
       <div class="tools">
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Caută un produs" oninput="render()" aria-label="Caută un produs"></label>
         <div class="chips" id="chips"></div>
@@ -772,18 +783,56 @@ function stats() {
 
 function state(d) { return !d.active ? 'off' : !d.stock ? 'out' : d.stock <= LOW ? 'low' : 'ok'; }
 
-function chipsHtml() {
-  const c = { all: drinks.length, low: 0, out: 0, off: 0 };
-  drinks.forEach(d => { const s = state(d); if (s in c) c[s]++; });
+// 3 casete: Snacks / Apă și sucuri / Alcoolice. Se deschide doar una.
+const ASECS = [
+  { k: 'snacks', t: 'Snacks', e: '🍿' },
+  { k: 'soft', t: 'Apă și sucuri', e: '🥤' },
+  { k: 'alcool', t: 'Băuturi alcoolice', e: '🍺' },
+];
+function secOf(d) {
+  if (d.category === 'Snacks') return 'snacks';
+  if (['Bere', 'Cidru', 'Vinuri', 'Spirtoase'].includes(d.category)) return 'alcool';
+  return 'soft';
+}
+let adminSec = '';
+try { adminSec = sessionStorage.getItem('ep_asec') || ''; } catch(e) {}
+function setSec(k) {
+  adminSec = adminSec === k ? '' : k;
+  try { sessionStorage.setItem('ep_asec', adminSec); } catch(e) {}
+  render();
+  if (adminSec) $('secs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function secsHtml() {
+  $('secs').innerHTML = ASECS.map(x => {
+    const its = drinks.filter(d => secOf(d) === x.k);
+    const act = its.filter(d => d.active);
+    const st = act.reduce((t, d) => t + (d.stock || 0), 0);
+    const low = act.filter(d => d.stock > 0 && d.stock <= LOW).length;
+    const out = act.filter(d => !d.stock).length;
+    const warn = (out ? `<b class="r">${out} epuizate</b>` : '') + (low ? `<b class="y">${low} aproape gata</b>` : '');
+    return `<button class="sec${adminSec === x.k ? ' on' : ''}" onclick="setSec('${x.k}')">
+      <span class="se">${x.e}</span><span class="st">${x.t}</span>
+      <span class="ss">${its.length} produse · ${st} buc</span>${warn ? `<span class="sw2">${warn}</span>` : ''}</button>`;
+  }).join('');
+}
+
+function chipsHtml(pool) {
+  const c = { all: pool.length, low: 0, out: 0, off: 0 };
+  pool.forEach(d => { const s = state(d); if (s in c) c[s]++; });
   const L = [['all','Toate'],['low','Aproape gata'],['out','Epuizate'],['off','Inactive']];
   $('chips').innerHTML = L.map(([k, t]) => `<button class="chip${filter===k?' on':''}" onclick="setFilter('${k}')">${t}<i>${c[k]}</i></button>`).join('');
 }
 function setFilter(k) { filter = k; render(); }
 
 function render() {
-  chipsHtml();
+  secsHtml();
   const q = $('q').value.trim().toLowerCase();
-  const list = drinks.filter(d => (filter === 'all' || state(d) === filter) && (!q || (d.name + ' ' + d.size).toLowerCase().includes(q)));
+  // Cu text in cautare cautam in toate produsele; altfel doar in caseta deschisa
+  const pool = q ? drinks : drinks.filter(d => secOf(d) === adminSec);
+  chipsHtml(pool);
+  $('chips').style.display = (q || adminSec) ? '' : 'none';
+  if (!q && !adminSec) { $('list').innerHTML = '<div class="empty">Alege o categorie de mai sus.</div>'; return; }
+  const list = pool.filter(d => (filter === 'all' || state(d) === filter) && (!q || (d.name + ' ' + d.size).toLowerCase().includes(q)));
   if (!list.length) { $('list').innerHTML = '<div class="empty">Niciun produs aici.</div>'; return; }
   const cats = {};
   list.forEach(d => { const g = CATEGORY_DISPLAY_GROUP[d.category] || d.category || 'Altele'; (cats[g] = cats[g] || []).push(d); });
@@ -791,7 +840,7 @@ function render() {
   $('list').innerHTML = order.map(c => {
     const items = cats[c].slice().sort((a, b) => (b.active - a.active));
     const st = items.filter(d => d.active).reduce((s, d) => s + (d.stock || 0), 0);
-    return `<section class="cat"><h2>${esc(c)}<span>${st} buc în frigider</span></h2><div class="grid">${items.map(card).join('')}</div></section>`;
+    return `<section class="cat"><h2>${esc(c)}<span>${st} buc ${c === 'Snacks' ? 'pe raft' : 'în frigider'}</span></h2><div class="grid">${items.map(card).join('')}</div></section>`;
   }).join('');
 }
 
@@ -860,7 +909,7 @@ async function save(id) {
       el.outerHTML = card(d);
     }
     flag(id, '✓ Salvat', 'ok');
-    stats(); chipsHtml();
+    stats(); secsHtml(); { const q = $('q').value.trim().toLowerCase(); chipsHtml(q ? drinks : drinks.filter(x => secOf(x) === adminSec)); }
   } catch(e) {
     busy.delete(id);
     flag(id, 'Nu s-a salvat. Încearcă din nou.', 'bad');
