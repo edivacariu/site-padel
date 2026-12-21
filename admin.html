@@ -104,7 +104,7 @@
   .pm.cur{border-color:var(--green)}
   .pmh{display:flex;align-items:center;gap:10px;font-size:18px;text-transform:capitalize}
   .pmtag{font-size:11px;font-weight:700;background:#fff4d6;color:#8a5a00;padding:2px 8px;border-radius:999px;text-transform:none}
-  .pmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  .pmg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
   .pmg div{background:var(--bg);border-radius:12px;padding:10px 12px}
   .pmg span{display:block;font-size:12px;color:var(--muted)}.pmg b{display:block;font-size:18px;margin-top:2px}.pmg i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
   .pmd{font-size:13.5px;margin-top:12px;line-height:1.55}
@@ -112,7 +112,7 @@
   .pmr b{font-size:22px}
   .pmt{margin-top:10px;font-size:13px}.pmt summary{cursor:pointer;color:var(--muted);font-weight:600}
   .pmt ul{list-style:none;margin-top:8px}.pmt li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
-  @media(max-width:620px){.pmg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:620px){.pmg{grid-template-columns:repeat(2,minmax(0,1fr))}.pmg div:last-child{grid-column:1/-1}}
   .cat{margin-top:26px}
   .cat h2{font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
   .cat h2 span{font-size:13px;color:var(--muted);font-weight:500}
@@ -461,7 +461,7 @@
     <section id="v-profit" class="hide">
       <div class="panel">
         <h3>Profit pe lună</h3>
-        <div class="sub">Încasările fără garanția SGR, minus costul marfei la prețul de pe factură (cu TVA, fără SGR). Profitul real adaugă discountul de la Ecuator / Quadrant pentru luna în care ai cumpărat.</div>
+        <div class="sub">Încasările (cu SGR, exact ce plătește clientul) minus costul marfei exact ca pe factură (cu TVA și cu SGR). Profitul real adaugă discountul primit de la Quadrant pentru luna în care ai cumpărat.</div>
         <div id="profitList"><div class="empty">Se încarcă…</div></div>
       </div>
     </section>
@@ -1081,12 +1081,12 @@ async function loadProfit() {
       its.forEach(x => {
         const d = dr[x.pid]; const q = +x.qty || 0; qty += q;
         const c = d && d.cost != null ? d.cost : 4.5; if (!d || d.cost == null) unknown += q;
-        const sg = d ? (d.sgr ? 1 : 0) : 1; sgrQty += sg * q; cost += c * q;
+        const sg = d ? (d.sgr ? 1 : 0) : 1; sgrQty += sg * q; const cu = c + 0.5 * sg; cost += cu * q;
         const key = d ? d.name + ' ' + d.size : 'Produs șters #' + x.pid;
-        const unitRev = d && d.price ? d.price - (sg ? 0.5 : 0) : null;
-        per[key] = per[key] || { q: 0, p: 0 }; per[key].q += q; if (unitRev != null) per[key].p += q * (unitRev - c);
+        const unitRev = d && d.price ? d.price : null;
+        per[key] = per[key] || { q: 0, p: 0 }; per[key].q += q; if (unitRev != null) per[key].p += q * (unitRev - cu);
       });
-      const venit = rv.t - 0.5 * sgrQty;
+      const venit = rv.t;
       const paper = venit - cost;
       const pm = D.purch.filter(p => p.eligible && String(p.d).slice(0, 7) === m);
       const net = pm.reduce((t, p) => t + (+p.net || 0), 0);
@@ -1102,12 +1102,11 @@ async function loadProfit() {
         <div class="pmh"><b>${MONTHS_RO[+mm - 1]} ${y}</b>${open ? '<span class="pmtag">luna în curs</span>' : ''}</div>
         <div class="pmg">
           <div><span>Încasat</span><b>${lei(rv.t)}</b><i>${qty} produse · ${rv.n} plăți</i></div>
-          <div><span>Fără SGR</span><b>${lei(venit)}</b><i>−${lei(0.5 * sgrQty)} garanții</i></div>
-          <div><span>Cost marfă</span><b>${lei(cost)}</b><i>preț factură${unknown ? ` · ${unknown} buc estimate` : ''}</i></div>
+          <div><span>Cost marfă</span><b>${lei(cost)}</b><i>ca pe factură, cu SGR${unknown ? ` · ${unknown} buc estimate` : ''}</i></div>
           <div><span>Profit pe hârtie</span><b>${lei(paper)}</b><i>${venit ? Math.round(paper / venit * 100) : 0}% din încasări</i></div>
         </div>
         <div class="pmd">
-          ${net ? `Cumpărat de la Ecuator: <b>${lei(net)}</b> fără TVA → prag <b>${pct}%</b>` : 'Nicio factură Ecuator în luna asta'}
+          ${net ? `Produse Quadrant cumpărate: <b>${lei(net)}</b> fără TVA și fără SGR → prag <b>${pct}%</b>` : 'Niciun produs Quadrant cumpărat în luna asta'}
           ${nt && net ? ` · mai ai <b>${lei(nt.need)}</b> până la ${nt.pct}%` : ''}
           <br>Discount: ${real ? `<b>${lei(real)}</b> (primit, storno Quadrant)` : est ? `<b>~${lei(est)}</b> <span class="pmtag">estimat</span> — trebuie cerut la QAB` : '<b>0 lei</b>'}
         </div>
