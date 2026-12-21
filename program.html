@@ -128,6 +128,12 @@
   .paid { text-align:center; margin:22px 0 6px; background:rgba(213,250,14,.1); border:1.5px solid var(--lime); border-radius:20px; padding:18px; }
   .paid .big { font:800 22px Poppins,sans-serif; color:var(--lime); }
   .inv { display:block; margin-top:8px; color:var(--lime); font-size:14px; }
+  .nolink { display:block; margin:26px auto 4px; background:none; border:none; color:var(--muted); font:500 13.5px Inter,sans-serif; text-decoration:underline; cursor:pointer; padding:8px; }
+  .why { display:grid; gap:8px; margin:18px 0 10px; text-align:left; }
+  .why button { text-align:left; padding:13px 14px; border-radius:12px; border:1.5px solid var(--line2); background:var(--card); color:#fff; font:500 15px Inter,sans-serif; cursor:pointer; }
+  .why button.on { border-color:var(--lime); color:var(--lime); }
+  .btnno { display:block; width:100%; margin-top:14px; padding:15px; border-radius:14px; border:none; background:#e5484d; color:#fff; font:700 16px Inter,sans-serif; cursor:pointer; }
+  .btnno:disabled { opacity:.45; }
   .btn2 { display:inline-block; margin-top:14px; color:var(--lime); text-decoration:none; border:1.5px solid var(--lime); border-radius:14px; padding:12px 20px; background:none; font:700 15px Inter,sans-serif; cursor:pointer; }
   .fld { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-top:12px; }
   .fld > label, .fld .q { display:block; font-family:Poppins; font-weight:700; font-size:15.5px; margin-bottom:8px; }
@@ -219,6 +225,8 @@
     <p class="hint">De ex. „vine cu fratele lui”, „preferă după ora 16”.</p>
     <textarea id="note" maxlength="400" placeholder="Scrieți aici…" oninput="if(cur===4)render()"></textarea>
   </div>
+
+  <button type="button" class="nolink" onclick="askNo()">Momentan nu mai suntem interesați</button>
 </section>
 
 <!-- 4. cum funcționează + trimite -->
@@ -230,6 +238,8 @@
   <div class="rule"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0f00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="9" rx="6" ry="6.5"/><path d="M14 13.5l5.5 6"/><circle cx="19" cy="5" r="2.2"/></svg></div><div><h3>Ce aduce copilul</h3><p>Doar <b>echipament sportiv</b> și <b>adidași de schimb</b>. Mingile și paletele sunt de la noi.</p></div></div>
   <div class="rule"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0b0f00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div><div><h3>Unde ne găsiți</h3><p><b>Str. Crinilor nr. 11, Botoșani</b>. Parcare chiar în fața sălii, iar părinții pot aștepta înăuntru.</p></div></div>
   <div class="recap" id="recap"></div>
+
+  <button type="button" class="nolink" onclick="askNo()">Momentan nu mai suntem interesați</button>
 </section>
 
 <section class="slide" id="sdone">
@@ -239,6 +249,27 @@
     <p id="doneTxt">Formăm grupele după orele pe care le-ați bifat și revenim pe WhatsApp cu grupa și ora exactă.</p>
     <div id="payBox"></div>
     <button class="btn2" id="modBtn" onclick="go(2)">Modific alegerea</button>
+  </div>
+</section>
+
+<section class="slide" id="sno">
+  <div class="msg" style="padding-top:30px">
+    <h2>Ne pare rău să auzim</h2>
+    <p>Ne spuneți pe scurt de ce? Ne ajută mult. (opțional)</p>
+    <div class="why" id="why"></div>
+    <textarea class="inp" id="whyT" rows="2" maxlength="250" placeholder="Altceva? Scrieți aici (opțional)" style="width:100%;box-sizing:border-box"></textarea>
+    <button class="btnno" id="noBtn" onclick="sendNo()">Confirm: nu mai suntem interesați</button>
+    <button class="btn2" onclick="go(noFrom)">Înapoi</button>
+  </div>
+</section>
+
+<section class="slide" id="snodone">
+  <div class="msg">
+    <div class="ok" style="background:var(--card);color:#fff;border:1.5px solid var(--line2)">👋</div>
+    <h2>Mulțumim că ne-ați anunțat!</h2>
+    <p>Nu vă mai deranjăm cu mesaje. Dacă vă răzgândiți, ne găsiți oricând pe WhatsApp sau puteți completa din nou pe acest link.</p>
+    <a class="btn2" href="https://wa.me/40774398456">Scrie-ne pe WhatsApp</a><br>
+    <button class="btn2" onclick="go(2)">M-am răzgândit, vreau să completez</button>
   </div>
 </section>
 
@@ -382,6 +413,22 @@ async function send() {
   } catch (e) { alert('Nu s-a putut trimite. Verificați internetul și încercați din nou.'); }
   sending = false;
   if (ok) done(); else render();
+}
+const WHY = ['Prețul e prea mare pentru noi', 'Orele nu ne convin', 'Copilul nu mai vrea', 'Am găsit altă activitate', 'Poate mai târziu, nu acum'];
+let noFrom = 3, whyPick = '';
+function askNo() {
+  noFrom = cur; whyPick = '';
+  $('why').innerHTML = WHY.map((w, i) => `<button type="button" onclick="whyPick=WHY[${i}];document.querySelectorAll('#why button').forEach((b,k)=>b.classList.toggle('on',k===${i}))">${w}</button>`).join('');
+  show('sno'); $('bar').classList.add('hide');
+}
+async function sendNo() {
+  const why = [whyPick, $('whyT').value.trim()].filter(Boolean).join(' · ');
+  $('noBtn').disabled = true;
+  try {
+    if (!DEMO) { const r = await fetch(KAPI, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, act: 'nu', why }) }); if (!r.ok) throw 0; }
+    show('snodone');
+  } catch (e) { alert('Nu s-a putut trimite. Încercați din nou.'); }
+  $('noBtn').disabled = false;
 }
 function done() {
   cur = 5; show('sdone'); $('bar').classList.add('hide');

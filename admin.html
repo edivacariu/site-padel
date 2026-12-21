@@ -1067,6 +1067,7 @@ function renderTrials() {
 function trialTags(k) {
   const t = k.trialId && trialsOf().find(x => x.id === k.trialId);
   let s = t ? `<span class="tg pref">🎾 probă ${esc(trialShort(t))}</span>` : '';
+  if (k.noInt) s += `<span class="tg pay-no" title="${esc(k.noInt.at || '')}">❌ a apăsat „nu mai suntem interesați”${k.noInt.why ? ': ' + esc(k.noInt.why) : ''}</span>`;
   if (k.trialCame === 1) s += '<span class="tg pay-ok">✅ a venit la probă</span>';
   if (k.trialCame === 0) s += '<span class="tg pay-no">✗ n-a venit la probă</span>';
   if (k.cont) s += `<span class="tg ${k.cont === 'da' ? 'pay-ok' : 'pay-no'}">${k.cont === 'da' ? '👍 continuă' : '👎 nu acum'}</span>`;
@@ -1188,6 +1189,7 @@ async function loadKids() {
     const pf = k.pt && kidPrefs[k.pt];
     if (!pf || !pf.at || k.confAt === pf.at) return;
     if (k.stage === 'contactat' && !k.groupId) k.stage = 'confirmat';
+    if (k.stage === 'renuntat' && k.noInt && pf.at > k.noInt.at) { k.stage = 'confirmat'; delete k.noInt; }
     k.confAt = pf.at; changed = true;
   });
   // înscrierile de pe site
