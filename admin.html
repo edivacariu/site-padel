@@ -809,7 +809,7 @@ function secsHtml() {
     const st = act.reduce((t, d) => t + (d.stock || 0), 0);
     const low = act.filter(d => d.stock > 0 && d.stock <= LOW).length;
     const out = act.filter(d => !d.stock).length;
-    const warn = (out ? `<b class="r">${out} epuizate</b>` : '') + (low ? `<b class="y">${low} aproape gata</b>` : '');
+    const warn = (out ? `<b class="r">${out} ${out === 1 ? 'epuizat' : 'epuizate'}</b>` : '') + (low ? `<b class="y">${low} aproape gata</b>` : '');
     return `<button class="sec${adminSec === x.k ? ' on' : ''}" onclick="setSec('${x.k}')">
       <span class="se">${x.e}</span><span class="st">${x.t}</span>
       <span class="ss">${its.length} produse · ${st} buc</span>${warn ? `<span class="sw2">${warn}</span>` : ''}</button>`;
