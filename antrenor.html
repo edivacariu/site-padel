@@ -137,6 +137,9 @@ const STAGE = { nou: 'Nou', contactat: 'Contactat', confirmat: 'Confirmat', grup
 // orele antrenorului (ora de început). Seara, 18 și 19 înseamnă 18:30 și 19:30.
 const COACH = new Set([...['L', 'Mi', 'V'].flatMap(d => [8, 9, 10, 11, 12].map(h => d + h)), ...['L', 'Ma', 'Mi', 'J', 'V'].flatMap(d => [18, 19].map(h => d + h)), ...[15, 16, 17, 18, 19].map(h => 'S' + h)]);
 const MAX_AGE = 3, MAX_H = 20;
+const FLEXS = { seara: ['L', 'Ma', 'Mi', 'J', 'V'].flatMap(d => [d + 18, d + 19]), sambata: [15, 16, 17, 18, 19].map(h => 'S' + h), dimineata: ['L', 'Mi', 'V'].flatMap(d => [8, 9, 10, 11, 12].map(h => d + h)) };
+const FLEXT = { seara: 'seara (18:30/19:30)', sambata: 'sâmbătă după-amiaza', dimineata: 'dimineața (L/Mi/V)' };
+const flexSlots = k => (k.prefs.flex || []).flatMap(f => FLEXS[f] || []);
 
 const parse = s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); return m ? [m[1], +m[2]] : null; };
 const dayName = c => (DAYS.find(d => d[0] === c) || [c, c])[1];
@@ -183,7 +186,7 @@ function build() {
     }
   };
   run(k => k.prefs.slots.filter(s => COACH.has(s)), 2, false);
-  run(k => [...new Set(k.prefs.slots.map(nearest).filter(Boolean))], 2, true);
+  run(k => [...new Set(k.prefs.slots.map(nearest).filter(Boolean).concat(flexSlots(k)))], 2, true);
   const left = P.filter(k => need.get(k) > 0);
   return { exact: out.filter(g => !g.near), near: out.filter(g => g.near), left, need };
 }
@@ -207,7 +210,7 @@ const sortSlots = (a, b) => { const pa = parse(a.slot), pb = parse(b.slot); retu
 function grpCard(g) {
   const full = g.kids.length >= g.f, ages = g.kids.map(k => k._age).filter(x => x != null), hs = g.kids.map(k => k._h).filter(x => x != null);
   return `<div class="grp ${full ? 'full' : ''}"><div class="hd"><div><div class="when">${esc(slotTxt(g.slot))}</div><div class="fmt">${FMT[g.f]}</div></div><span class="cnt">${g.f === 1 ? '1/1' : g.kids.length + '/' + g.f}${full ? ' ✓' : ''}</span></div>
-    <div class="mem">${g.kids.map((k, i) => `<button onclick="openKid(${k._i})"><span>${esc(nameOf(k))}${g.near && g.moved[i] && !g.moved[i].includes(g.slot) ? `<span class="mv">a ales ${esc(g.moved[i].map(rawTxt).join(', '))}</span>` : ''}</span><small>${k._age != null ? k._age + ' ani' : ''}${k._h ? ' · ' + k._h + ' cm' : ''}</small></button>`).join('')}</div>
+    <div class="mem">${g.kids.map((k, i) => `<button onclick="openKid(${k._i})"><span>${esc(nameOf(k))}${g.near && !k.prefs.slots.includes(g.slot) ? `<span class="mv">${g.moved[i].length ? 'a ales ' + esc(g.moved[i].map(rawTxt).join(', ')) : 'a bifat că poate și ' + esc((k.prefs.flex || []).filter(f => FLEXS[f].includes(g.slot)).map(f => FLEXT[f]).join(', '))}</span>` : ''}</span><small>${k._age != null ? k._age + ' ani' : ''}${k._h ? ' · ' + k._h + ' cm' : ''}</small></button>`).join('')}</div>
     ${g.f > 1 ? `<div class="rng">${ages.length ? 'Vârste ' + Math.min(...ages) + '–' + Math.max(...ages) + ' ani' : ''}${hs.length ? ' · înălțimi ' + Math.min(...hs) + '–' + Math.max(...hs) + ' cm' : ''}${full ? '' : ' · mai ' + (g.f - g.kids.length === 1 ? 'lipsește 1 copil' : 'lipsesc ' + (g.f - g.kids.length) + ' copii')}</div>` : ''}</div>`;
 }
 function renderGroups() {
@@ -216,8 +219,8 @@ function renderGroups() {
   let h = '';
   h += `<div class="sub2"><span class="dot" style="background:var(--green)"></span>Se pot face acum, în orele tale (${r.exact.length})</div>`;
   h += r.exact.length ? `<div class="glist">${r.exact.sort(sortSlots).map(grpCard).join('')}</div>` : '<div class="empty" style="margin-bottom:22px">Deocamdată nicio grupă nu se potrivește exact cu orele tale.</div>';
-  h += `<div class="sub2"><span class="dot" style="background:var(--amber)"></span>Se pot face dacă părinții acceptă ora ta cea mai apropiată (${r.near.length})</div>`;
-  h += r.near.length ? `<p class="lead">Cu portocaliu e ora aleasă de părinte. Trebuie întrebați dacă pot la ora propusă.</p><div class="glist">${r.near.sort(sortSlots).map(grpCard).join('')}</div>` : '<div class="empty" style="margin-bottom:22px">Nicio altă grupă posibilă.</div>';
+  h += `<div class="sub2"><span class="dot" style="background:var(--amber)"></span>Se pot face dacă părinții acceptă altă oră (${r.near.length})</div>`;
+  h += r.near.length ? `<p class="lead">Cu portocaliu: ce a ales părintele sau că a bifat „dacă e nevoie, poate și…”. Trebuie confirmat cu ei.</p><div class="glist">${r.near.sort(sortSlots).map(grpCard).join('')}</div>` : '<div class="empty" style="margin-bottom:22px">Nicio altă grupă posibilă.</div>';
   h += `<div class="sub2"><span class="dot" style="background:var(--red)"></span>Încă fără grupă (${r.left.length})</div>`;
   h += r.left.length ? `<div class="klist">${r.left.map(k => kidCard(k, `<span style="color:var(--red)">${whyLeft(k)}</span><br>Poate: ${esc(k.prefs.slots.map(rawTxt).join(', '))}`)).join('')}</div>` : '<div class="empty">Toți copiii au o grupă propusă. 🎉</div>';
   $('groups').innerHTML = h;
@@ -257,6 +260,7 @@ function openKid(i) {
   $('sheet').innerHTML = `<button class="x" onclick="closeKid()">×</button><h3>${esc(nameOf(k))}</h3><div class="upd">${esc(STAGE[k.stage] || k.stage || '')}${k.created ? ' · înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div>
     <dl class="kv"><dt>Părinte</dt><dd>${esc((k.parent || '—').split('|')[0])}</dd><dt>Vârsta</dt><dd>${esc(k.age || '—')}</dd><dt>Înălțimea</dt><dd>${esc(k.height || '—')}</dd><dt>Padel</dt><dd>${exp(k.played, k.padelT)}</dd><dt>Tenis</dt><dd>${exp(k.tenis, k.tenisT)}</dd><dt>Școala</dt><dd>${esc(k.school || '—')}</dd>${pr ? `<dt>Vrea</dt><dd><b>${esc(FMT[pr.fmt])}</b>, de ${pr.freq} ${pr.freq == 1 ? 'dată' : 'ori'} pe săptămână</dd>` : ''}${k.group ? `<dt>Grupa</dt><dd>${esc(k.group.name)}${k.group.sched ? ' · ' + esc(k.group.sched) : ''}</dd>` : ''}</dl>
     ${pr ? `<div class="box"><b>Orele în care poate veni</b>${mini}</div>` : '<div class="box">Părintele n-a completat încă zilele și orele.</div>'}
+    ${pr && pr.flex && pr.flex.length ? `<div class="box"><b>Dacă e nevoie, poate și:</b> ${esc(pr.flex.map(f => FLEXT[f] || f).join(', '))}</div>` : ''}
     ${pr && pr.note ? `<div class="box"><b>Nota părintelui:</b> ${esc(pr.note)}</div>` : ''}
     ${k.notes ? `<div class="box"><b>Notițele lui Edi:</b> ${esc(k.notes)}</div>` : ''}`;
   $('ov').classList.add('on');

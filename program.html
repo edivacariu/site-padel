@@ -81,6 +81,11 @@
   .cell.on { background:var(--lime); border-color:var(--lime); color:var(--ink); }
   .cell.av { background:rgba(34,197,94,.22); border-color:#22c55e; }
   .cell.av.on { background:var(--lime); border-color:var(--lime); }
+  .flexq { margin-top:18px; } .flexq .q { font-weight:700; margin-bottom:8px; }
+  .flexo { display:grid; gap:8px; }
+  .flexo button { display:flex; align-items:center; gap:10px; text-align:left; padding:12px 13px; border-radius:12px; border:1.5px solid var(--line2); background:var(--card); color:#fff; font:500 14.5px Inter,sans-serif; cursor:pointer; }
+  .flexo button i { width:20px; height:20px; border-radius:6px; border:2px solid rgba(255,255,255,.4); flex:none; display:grid; place-items:center; font-style:normal; font-weight:800; font-size:13px; }
+  .flexo button.on { border-color:var(--lime); } .flexo button.on i { background:var(--lime); border-color:var(--lime); color:var(--ink); }
   .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:4px 0 10px; }
   .legend span { display:flex; align-items:center; gap:6px; }
   .legend i { width:16px; height:16px; border-radius:5px; border:1.5px solid var(--line2); background:var(--card); display:inline-block; }
@@ -214,11 +219,13 @@
     <div class="st"><i>3</i>Când poate veni copilul?</div>
     <p class="hint">Ora din tabel e ora de început. O ședință durează o oră.</p>
     <div class="callout"><span class="e">💡</span><span>Bifați <b>toate orele în care copilul poate veni</b>, nu doar câte ședințe vă trebuie. Cu cât bifați mai multe, cu atât are <b>mai multe șanse să intre într-o grupă potrivită</b>, cu copii de aceeași vârstă. <b>Nu e o rezervare:</b> programul final îl stabilim noi și vi-l confirmăm pe WhatsApp.</span></div>
-    <div class="callout"><span class="e">🟩</span><span><b>Orele verzi</b> sunt cele în care antrenorul e disponibil și <b>putem începe imediat</b>. Bifați-le pe toate care vă convin, plus orice altă oră în care ar putea veni copilul.</span></div>
-    <div class="legend"><span><i class="av"></i>antrenor disponibil</span><span><i></i>altă oră</span><span><i class="on"></i>bifat de dvs.</span></div>
     <p class="count tap">Atingeți pătrățelele ca să le bifați. Atingeți numele zilei ca să bifați toată ziua.</p>
     <div class="grid" id="grid"></div>
     <p class="count" id="count"></p>
+    <div class="flexq">
+      <div class="q">Dacă ar fi nevoie, ar putea veni și…? <span style="font-weight:500;color:var(--muted)">(opțional, bifați ce se potrivește)</span></div>
+      <div class="flexo" id="flexo"></div>
+    </div>
   </div>
   <div class="step">
     <div class="st"><i>4</i>Ceva de adăugat? <span style="font:500 14px Inter;color:var(--muted)">(opțional)</span></div>
@@ -296,7 +303,6 @@ const API = 'https://netopia-pay.edivacariu.workers.dev/kids-prefs';
 // programul oferit: zile și ore de început (o ședință = 1 oră)
 const DAYS = [['L', 'Lu', 'Luni'], ['Ma', 'Ma', 'Marți'], ['Mi', 'Mi', 'Miercuri'], ['J', 'Jo', 'Joi'], ['V', 'Vi', 'Vineri'], ['S', 'Sâ', 'Sâmbătă']];
 const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
-const COACH = new Set([...['L', 'Mi', 'V'].flatMap(d => [8, 9, 10, 11, 12].map(h => d + h)), ...['L', 'Ma', 'Mi', 'J', 'V'].flatMap(d => [18, 19].map(h => d + h)), ...[15, 16, 17, 18, 19].map(h => 'S' + h)]);
 const FMTS = [
   { v: 4, t: 'Grupă de 4', p: 75, tot: [300, 570, 810], best: 'cel mai avantajos' },
   { v: 3, t: 'Grupă de 3', p: 100, tot: [400, 760, 1080] },
@@ -318,7 +324,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const lei = n => n.toLocaleString('ro-RO') + ' lei';
 const tok = (new URLSearchParams(location.search).get('t') || '').trim();
 const DEMO = tok === 'demo'; // pagină de prezentare: nu citește și nu trimite nimic la server
-let fmt = 0, freq = 0, slots = new Set(), cur = 1, sending = false;
+let fmt = 0, freq = 0, slots = new Set(), cur = 1, sending = false, flex = new Set();
+const FLEX = [['seara', 'Seara, la 18:30 sau 19:30 (luni–vineri)'], ['sambata', 'Sâmbătă după-amiaza (15:00–20:00)'], ['dimineata', 'Dimineața (8:00–13:00), luni, miercuri sau vineri']];
+function renderFlex() { $('flexo').innerHTML = FLEX.map(([k, t]) => `<button type="button" class="${flex.has(k) ? 'on' : ''}" onclick="flex.has('${k}')?flex.delete('${k}'):flex.add('${k}');renderFlex()"><i>${flex.has(k) ? '✓' : ''}</i>${t}</button>`).join(''); }
 let kid = { name: '', age: '', h: '', padel: '', padelT: '', tenis: '', tenisT: '' };
 const kidMiss = () => { const a = +kid.age, h = +kid.h;
   return kid.name.trim().length < 2 ? ['fName', 'Scrieți prenumele copilului'] : !(a >= 3 && a <= 18) ? ['fAge', 'Scrieți vârsta copilului (în ani)'] : !(h >= 80 && h <= 210) ? ['fH', 'Scrieți înălțimea copilului (în cm)']
@@ -373,12 +381,13 @@ function renderFreqs() {
 function renderGrid() {
   const g = $('grid'); g.style.setProperty('--days', DAYS.length);
   let h = '<div></div>' + DAYS.map(([k, s, l]) => `<button type="button" class="dh" title="Bifează toată ziua" onclick="toggleDay('${k}')">${s}<small>${l}</small></button>`).join('');
-  HOURS.forEach(hr => { h += `<div class="hr">${hr}:00</div>` + DAYS.map(([k, , l]) => { const id = k + hr, on = slots.has(id); return `<button type="button" class="cell ${COACH.has(id) ? 'av ' : ''}${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${l} ${hr}:00${COACH.has(id) ? ' (antrenor disponibil)' : ''}" onclick="toggle('${id}')">${on ? '✓' : ''}</button>`; }).join(''); });
+  HOURS.forEach(hr => { h += `<div class="hr">${hr}:00</div>` + DAYS.map(([k, , l]) => { const id = k + hr, on = slots.has(id); return `<button type="button" class="cell ${on ? 'on' : ''}" aria-pressed="${on}" aria-label="${l} ${hr}:00" onclick="toggle('${id}')">${on ? '✓' : ''}</button>`; }).join(''); });
   g.innerHTML = h;
 }
 function toggle(id) { slots.has(id) ? slots.delete(id) : slots.add(id); render(); }
 function toggleDay(k) { const ids = HOURS.map(h => k + h); const all = ids.every(i => slots.has(i)); ids.forEach(i => all ? slots.delete(i) : slots.add(i)); render(); }
 function render() {
+  renderFlex();
   renderFmts(); renderFreqs(); renderGrid();
   if (kid.name.trim().length >= 2) { const g = genitiv(kid.name); $('title').innerHTML = 'Alegeți programul ' + (g.startsWith('lui ') ? 'lui <em>' + esc(g.slice(4)) + '</em>' : '<em>' + esc(g) + '</em>'); }
   ['padel', 'tenis'].forEach(w => { const W = w === 'padel' ? 'Padel' : 'Tenis'; $('yn' + W).innerHTML = ['da', 'nu'].map(v => `<button type="button" class="${kid[w] === v ? 'on' : ''}" onclick="setYN('${w}','${v}')">${v === 'da' ? 'Da' : 'Nu'}</button>`).join(''); $('m' + W).classList.toggle('hide', kid[w] !== 'da'); });
@@ -408,7 +417,7 @@ async function send() {
   let ok = false;
   if (DEMO) { await new Promise(r => setTimeout(r, 500)); sending = false; done(); return; }
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, fmt, freq, slots: [...slots], note: $('note').value, kid: { name: kid.name.trim(), age: kid.age, h: kid.h, padel: kid.padel, padelT: kid.padelT.trim(), tenis: kid.tenis, tenisT: kid.tenisT.trim() } }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, fmt, freq, slots: [...slots], flex: [...flex], note: $('note').value, kid: { name: kid.name.trim(), age: kid.age, h: kid.h, padel: kid.padel, padelT: kid.padelT.trim(), tenis: kid.tenis, tenisT: kid.tenisT.trim() } }) });
     ok = r.ok; if (!ok) throw new Error(r.status);
   } catch (e) { alert('Nu s-a putut trimite. Verificați internetul și încercați din nou.'); }
   sending = false;
@@ -551,7 +560,7 @@ addEventListener('touchend', e => {
     if (j.prefs && j.prefs.kid) Object.keys(kid).forEach(x => { if (j.prefs.kid[x] != null) kid[x] = String(j.prefs.kid[x]); });
     fillKid();
     if (j.prefs && j.prefs.final) FINAL = String(j.prefs.final);
-    if (j.prefs) { fmt = j.prefs.fmt; freq = j.prefs.freq; slots = new Set(j.prefs.slots || []); $('note').value = j.prefs.note || ''; $('doneTxt').textContent = 'Alegerea dumneavoastră e salvată. Dacă vreți să schimbați ceva, apăsați mai jos.'; done(); return; }
+    if (j.prefs) { fmt = j.prefs.fmt; freq = j.prefs.freq; slots = new Set(j.prefs.slots || []); flex = new Set(j.prefs.flex || []); renderFlex(); $('note').value = j.prefs.note || ''; $('doneTxt').textContent = 'Alegerea dumneavoastră e salvată. Dacă vreți să schimbați ceva, apăsați mai jos.'; done(); return; }
     render();
   } catch (e) { $('sub').textContent = 'Nu se poate încărca acum. Verificați internetul și reîncărcați pagina.'; }
 })();
