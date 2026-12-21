@@ -1415,7 +1415,7 @@ function renderBoard() {
   $('crmKpis').innerHTML = FLOW.map(s => `<div class="kpi s-${s.k}"><b>${crm.kids.filter(k => k.stage === s.k).length}</b><span>${s.t}</span></div>`).join('');
   $('board').innerHTML = FLOW.map(s => {
     // la căutare apar și cei din grupe, la „Confirmat”, cu numele grupei pe card
-    const ks = list.filter(k => k.stage === s.k || (q && s.k === 'confirmat' && k.stage === 'grupa')).sort((a, b) => String(b.arrived || b.created).localeCompare(String(a.arrived || a.created)));
+    const ks = list.filter(k => k.stage === s.k || (q && s.k === 'confirmat' && k.stage === 'grupa')).sort((a, b) => { const key = k => s.k === 'confirmat' ? ((prefOf(k) && prefOf(k).at) || k.confAt || k.arrived || k.created) : (k.arrived || k.created); return String(key(b)).localeCompare(String(key(a))); });
     return `<div class="lane" data-s="${s.k}" ondragover="event.preventDefault();this.classList.add('drop')" ondragleave="this.classList.remove('drop')" ondrop="this.classList.remove('drop');dropKid('${s.k}')">
       <h4><span><span class="dot" style="background:${s.c}"></span>${s.t}</span><i>${ks.length}</i></h4>
       ${ks.map(kidCard).join('') || `<div class="crm-empty">${s.h}</div>`}</div>`;
