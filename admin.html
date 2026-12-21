@@ -903,14 +903,16 @@ function doorVisits() {
     v.ev.push(e); v.end = e.ts; v.doors.add(e.door);
   });
   const names = {}; (doorData.drinks || []).forEach(d => names[d.id] = d.name + (d.size ? ' ' + d.size : ''));
-  const orders = (doorData.orders || []).filter(o => o.paid == 1).map(o => ({ t: utcMs(o.created_at), total: o.total, items: (() => { try { return JSON.parse(o.items); } catch (e) { return []; } })() }));
+  const allOrders = (doorData.orders || []).map(o => ({ t: utcMs(o.created_at), total: o.total, paid: o.paid == 1, items: (() => { try { return JSON.parse(o.items); } catch (e) { return []; } })() }));
+  const orders = allOrders.filter(o => o.paid);
   vs.forEach(v => {
     const opens = v.ev.filter(e => e.state === 'open'), ch = opens.map(e => e.chk);
     v.opens = opens.length; v.sim = v.ev.some(e => e.src === 'sim');
     v.pays = orders.filter(o => o.t >= v.start - doorData.before * 1000 && o.t <= v.end + doorData.after * 1000);
-    v.st = ch.includes('alert') ? 'al' : ch.includes(null) || ch.includes(undefined) ? 'pend' : ch.every(c => c === 'pause') ? 'gr' : v.opens > 1 + v.pays.reduce((a, o) => a + o.items.reduce((b, i) => b + (+i.quantity || 1), 0), 0) ? 'yl' : ch.includes('ok') ? 'ok' : 'al';
+    v.unp = allOrders.filter(o => !o.paid && o.t >= v.start - doorData.before * 1000 && o.t <= v.end + doorData.after * 1000);
+    v.st = ch.includes('alert') ? 'al' : !v.pays.length && ch.includes('unpaid') ? 'np' : ch.includes(null) || ch.includes(undefined) ? 'pend' : ch.every(c => c === 'pause') ? 'gr' : v.opens > 1 + v.pays.reduce((a, o) => a + o.items.reduce((b, i) => b + (+i.quantity || 1), 0), 0) ? 'yl' : ch.includes('ok') ? 'ok' : 'al';
     v.dur = 0; const op = {}; v.ev.forEach(e => { if (e.state === 'open') op[e.door] = e.ts; else if (op[e.door]) { v.dur += e.ts - op[e.door]; delete op[e.door]; } });
-    v.itemsTxt = v.pays.map(o => o.items.map(i => (i.quantity > 1 ? i.quantity + '× ' : '') + (names[i.id] || 'produs #' + i.id)).join(', ') + ' · ' + o.total + ' lei').join('<br>');
+    v.itemsTxt = v.pays.concat(v.pays.length ? [] : v.unp).map(o => o.items.map(i => (i.quantity > 1 ? i.quantity + '× ' : '') + (names[i.id] || 'produs #' + i.id)).join(', ') + ' · ' + o.total + ' lei').join('<br>');
   });
   return vs;
 }
@@ -923,11 +925,11 @@ function renderDoors() {
   let vs = doorVisits();
   if (doorRange === 1) vs = vs.filter(v => dayKey(v.start) === today);
   if (doorRange === 2) vs = vs.filter(v => dayKey(v.start) === yest);
-  const al = vs.filter(v => v.st === 'al').length, yl = vs.filter(v => v.st === 'yl').length;
+  const al = vs.filter(v => v.st === 'al').length, yl = vs.filter(v => v.st === 'yl' || v.st === 'np').length;
   $('doorSum').innerHTML = `<span><b>${vs.length}</b> deschideri</span><span style="background:#dcfce7"><b>${vs.filter(v => v.st === 'ok').length}</b> cu plată</span><span style="background:var(--red-bg)"><b>${al}</b> fără plată</span>${yl ? `<span style="background:var(--amber-bg)"><b>${yl}</b> de verificat</span>` : ''}`;
-  const ST = { ok: 'plătit', al: 'fără plată', yl: 'de verificat', gr: 'aprovizionare', pend: 'în curs' };
+  const ST = { ok: 'plătit', al: 'fără plată', yl: 'de verificat', gr: 'aprovizionare', pend: 'în curs', np: 'plată neconfirmată' };
   const byDay = {}; vs.slice().reverse().forEach(v => (byDay[dayKey(v.start)] = byDay[dayKey(v.start)] || []).push(v));
-  $('doorList').innerHTML = Object.keys(byDay).map(d => `<div class="dday"><h4>${d === today ? 'Azi' : d === yest ? 'Ieri' : d.slice(8, 10) + '.' + d.slice(5, 7)}</h4>${byDay[d].map(v => `<div class="dv"><div class="tm">${hms(v.start)}<small>${[...v.doors].map(x => DOOR_N[x] || x).join(' + ')}${v.dur ? ' · ' + Math.round(v.dur / 1000) + 's' : ''}</small></div><div class="it">${v.pays.length ? v.itemsTxt : '<small>Nicio plată în jurul deschiderii</small>'}${v.opens > 1 ? `<br><small>${v.opens} deschideri</small>` : ''}${v.sim ? ' <small>(test)</small>' : ''}</div><span class="dst ${v.st === 'pend' ? 'gr' : v.st}">${ST[v.st]}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Nicio deschidere în perioada asta.</div>';
+  $('doorList').innerHTML = Object.keys(byDay).map(d => `<div class="dday"><h4>${d === today ? 'Azi' : d === yest ? 'Ieri' : d.slice(8, 10) + '.' + d.slice(5, 7)}</h4>${byDay[d].map(v => `<div class="dv"><div class="tm">${hms(v.start)}<small>${[...v.doors].map(x => DOOR_N[x] || x).join(' + ')}${v.dur ? ' · ' + Math.round(v.dur / 1000) + 's' : ''}</small></div><div class="it">${v.pays.length ? v.itemsTxt : v.unp.length ? v.itemsTxt + '<br><small>Plata a fost începută, dar Netopia n-a confirmat-o (încă)</small>' : '<small>Nicio plată în jurul deschiderii</small>'}${v.opens > 1 ? `<br><small>${v.opens} deschideri</small>` : ''}${v.sim ? ' <small>(test)</small>' : ''}</div><span class="dst ${v.st === 'pend' ? 'gr' : v.st === 'np' ? 'yl' : v.st}">${ST[v.st]}</span></div>`).join('')}</div>`).join('') || '<div class="empty">Nicio deschidere în perioada asta.</div>';
   $('doorCfg').innerHTML = `Linkul pentru senzori (îl punem în Shelly):<br><code>${esc(WORKER_URL + '/fridge-hook?k=' + doorData.key)}</code><br>Fereastra de plată: ${doorData.before / 60} min înainte, ${doorData.after / 60} min după.`;
   const b = $('doorsBadge'), n = vs.filter(v => v.st === 'al' && dayKey(v.start) === today).length; if (b) { b.textContent = n; b.classList.toggle('hide', !n); }
 }
