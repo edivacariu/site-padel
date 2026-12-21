@@ -100,6 +100,19 @@
   .sec .sw2 b{font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
   .sec .sw2 b.r{background:#fde8e8;color:#c62828}.sec .sw2 b.y{background:#fff4d6;color:#8a5a00}
   @media(max-width:520px){.sec{padding:11px 10px}.sec .st{font-size:14px}.sec .ss{font-size:11.5px}}
+  .pm{border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px;background:#fff}
+  .pm.cur{border-color:var(--green)}
+  .pmh{display:flex;align-items:center;gap:10px;font-size:18px;text-transform:capitalize}
+  .pmtag{font-size:11px;font-weight:700;background:#fff4d6;color:#8a5a00;padding:2px 8px;border-radius:999px;text-transform:none}
+  .pmg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+  .pmg div{background:var(--bg);border-radius:12px;padding:10px 12px}
+  .pmg span{display:block;font-size:12px;color:var(--muted)}.pmg b{display:block;font-size:18px;margin-top:2px}.pmg i{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .pmd{font-size:13.5px;margin-top:12px;line-height:1.55}
+  .pmr{display:flex;justify-content:space-between;align-items:center;margin-top:12px;background:var(--green);color:#04210f;border-radius:12px;padding:12px 14px;font-weight:700}
+  .pmr b{font-size:22px}
+  .pmt{margin-top:10px;font-size:13px}.pmt summary{cursor:pointer;color:var(--muted);font-weight:600}
+  .pmt ul{list-style:none;margin-top:8px}.pmt li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line)}
+  @media(max-width:620px){.pmg{grid-template-columns:repeat(2,minmax(0,1fr))}}
   .cat{margin-top:26px}
   .cat h2{font-size:18px;font-weight:700;display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
   .cat h2 span{font-size:13px;color:var(--muted);font-weight:500}
@@ -401,6 +414,7 @@
         <div class="tabs" role="tablist">
           <button class="tab on" id="t-fridge" onclick="tab('fridge')">Frigider</button>
           <button class="tab" id="t-ist" onclick="tab('ist')">Vânzări</button>
+          <button class="tab" id="t-profit" onclick="tab('profit')">Profit</button>
           <button class="tab" id="t-doors" onclick="tab('doors')">Uși <span id="doorsBadge" class="kbadge hide"></span></button>
           <button class="tab" id="t-kids" onclick="tab('kids')">Copii <span id="kidsBadge" class="kbadge hide"></span></button>
         </div>
@@ -441,6 +455,14 @@
         <h3>Pe zile</h3>
         <div class="sub">Apasă pe o zi ca să vezi ce s-a vândut.</div>
         <div class="days" id="days"><div class="empty">Se încarcă…</div></div>
+      </div>
+    </section>
+    <!-- PROFIT PE LUNA -->
+    <section id="v-profit" class="hide">
+      <div class="panel">
+        <h3>Profit pe lună</h3>
+        <div class="sub">Încasările fără garanția SGR, minus costul marfei la prețul de pe factură (cu TVA, fără SGR). Profitul real adaugă discountul de la Ecuator / Quadrant pentru luna în care ai cumpărat.</div>
+        <div id="profitList"><div class="empty">Se încarcă…</div></div>
       </div>
     </section>
     <!-- USI FRIGIDER -->
@@ -1028,12 +1050,72 @@ function renderHist() {
 
 function tab(t) {
   curTab = t;
-  ['fridge', 'ist', 'kids', 'doors'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
-  $('fridgeStats').classList.toggle('hide', t === 'kids' || t === 'doors');
-  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : t === 'doors' ? 'Cine a deschis frigiderul și dacă a plătit.' : 'Uite cum stă frigiderul acum.';
+  ['fridge', 'ist', 'kids', 'doors', 'profit'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
+  $('fridgeStats').classList.toggle('hide', t === 'kids' || t === 'doors' || t === 'profit');
+  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : t === 'doors' ? 'Cine a deschis frigiderul și dacă a plătit.' : t === 'profit' ? 'Cât ai câștigat cu adevărat, lună de lună.' : 'Uite cum stă frigiderul acum.';
   if (t === 'kids') loadKids();
   else if (t === 'doors') loadDoors();
+  else if (t === 'profit') loadProfit();
   else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
+}
+
+
+/* ---------- PROFIT PE LUNA ---------- */
+const TIERS = [[2800, 25], [1500, 23], [1001, 20], [500, 15]];
+const MONTHS_RO = ['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+function tierOf(net) { for (const [v, p] of TIERS) if (net >= v) return p; return 0; }
+function nextTier(net) { const up = TIERS.slice().reverse().find(([v]) => net < v); return up ? { need: up[0] - net, pct: up[1] } : null; }
+async function loadProfit() {
+  const box = $('profitList');
+  try {
+    const r = await fetch(WORKER_URL + '/profit-data?pass=' + encodeURIComponent(PASS));
+    if (r.status === 401) { logout(); return; }
+    const D = await r.json();
+    const dr = {}; D.drinks.forEach(d => dr[d.id] = d);
+    const months = [...new Set(D.rev.map(x => x.m))].sort().reverse();
+    const nowM = new Date().toISOString().slice(0, 7);
+    box.innerHTML = months.map(m => {
+      const rv = D.rev.find(x => x.m === m) || { t: 0, n: 0 };
+      const its = D.items.filter(x => x.m === m);
+      let qty = 0, sgrQty = 0, cost = 0, unknown = 0; const per = {};
+      its.forEach(x => {
+        const d = dr[x.pid]; const q = +x.qty || 0; qty += q;
+        const c = d && d.cost != null ? d.cost : 4.5; if (!d || d.cost == null) unknown += q;
+        const sg = d ? (d.sgr ? 1 : 0) : 1; sgrQty += sg * q; cost += c * q;
+        const key = d ? d.name + ' ' + d.size : 'Produs șters #' + x.pid;
+        const unitRev = d && d.price ? d.price - (sg ? 0.5 : 0) : null;
+        per[key] = per[key] || { q: 0, p: 0 }; per[key].q += q; if (unitRev != null) per[key].p += q * (unitRev - c);
+      });
+      const venit = rv.t - 0.5 * sgrQty;
+      const paper = venit - cost;
+      const pm = D.purch.filter(p => p.eligible && String(p.d).slice(0, 7) === m);
+      const net = pm.reduce((t, p) => t + (+p.net || 0), 0);
+      const pct = tierOf(net);
+      const real = D.disc.filter(x => x.m === m).reduce((t, x) => t + (+x.amount || 0), 0);
+      const est = !real && pct ? Math.round(net * pct / 100 * 1.21 * 100) / 100 : 0;
+      const disc = real || est;
+      const nt = nextTier(net);
+      const [y, mm] = m.split('-');
+      const open = m === nowM;
+      const top = Object.entries(per).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
+      return `<div class="pm${open ? ' cur' : ''}">
+        <div class="pmh"><b>${MONTHS_RO[+mm - 1]} ${y}</b>${open ? '<span class="pmtag">luna în curs</span>' : ''}</div>
+        <div class="pmg">
+          <div><span>Încasat</span><b>${lei(rv.t)}</b><i>${qty} produse · ${rv.n} plăți</i></div>
+          <div><span>Fără SGR</span><b>${lei(venit)}</b><i>−${lei(0.5 * sgrQty)} garanții</i></div>
+          <div><span>Cost marfă</span><b>${lei(cost)}</b><i>preț factură${unknown ? ` · ${unknown} buc estimate` : ''}</i></div>
+          <div><span>Profit pe hârtie</span><b>${lei(paper)}</b><i>${venit ? Math.round(paper / venit * 100) : 0}% din încasări</i></div>
+        </div>
+        <div class="pmd">
+          ${net ? `Cumpărat de la Ecuator: <b>${lei(net)}</b> fără TVA → prag <b>${pct}%</b>` : 'Nicio factură Ecuator în luna asta'}
+          ${nt && net ? ` · mai ai <b>${lei(nt.need)}</b> până la ${nt.pct}%` : ''}
+          <br>Discount: ${real ? `<b>${lei(real)}</b> (primit, storno Quadrant)` : est ? `<b>~${lei(est)}</b> <span class="pmtag">estimat</span> — trebuie cerut la QAB` : '<b>0 lei</b>'}
+        </div>
+        <div class="pmr"><span>Profit real</span><b>${lei(paper + disc)}</b></div>
+        <details class="pmt"><summary>Ce a adus cel mai mult profit</summary><ul>${top.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v.q} buc · ${lei(v.p)}</b></li>`).join('')}</ul></details>
+      </div>`;
+    }).join('') || '<div class="empty">Nicio vânzare încă.</div>';
+  } catch (e) { box.innerHTML = '<div class="empty">Nu am putut încărca profitul. Apasă din nou pe tab.</div>'; }
 }
 
 /* ---------- CRM copii ---------- */
