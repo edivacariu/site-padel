@@ -5,128 +5,275 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Înscrieri copii · Enjoy Padel</title>
+<title>Copii · Antrenor · Enjoy Padel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#080806; --card:#13150e; --line:rgba(255,255,255,.1); --lime:#d5fa0e; --muted:rgba(255,255,255,.62); }
+  :root { --bg:#080806; --card:#13150e; --card2:#1a1d13; --line:rgba(255,255,255,.1); --lime:#d5fa0e; --green:#22c55e; --muted:rgba(255,255,255,.62); --red:#ff6b6b; --amber:#f59e0b; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:#fff; font:15px/1.45 Inter,system-ui,sans-serif; }
-  .wrap { max-width:1100px; margin:0 auto; padding:22px 16px 60px; }
+  .wrap { max-width:1100px; margin:0 auto; padding:20px 16px 70px; }
   header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
   .brand { font:600 13px Inter; letter-spacing:.32em; } .brand b { color:var(--lime); font-weight:600; }
   .upd { color:var(--muted); font-size:13px; }
-  h1 { font:800 30px/1.1 Poppins,sans-serif; margin:18px 0 6px; } h1 em { color:var(--lime); font-style:normal; }
-  .lead { color:var(--muted); margin:0 0 18px; }
-  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:18px; }
-  .st { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
-  .st .n { font:800 30px Poppins,sans-serif; color:var(--lime); line-height:1; }
-  .st .l { color:var(--muted); font-size:13px; margin-top:6px; }
-  .st .rows { font-size:13.5px; margin-top:4px; } .st .rows div { display:flex; justify-content:space-between; gap:8px; } .st .rows b { color:var(--lime); }
-  h2 { font:700 19px Poppins,sans-serif; margin:26px 0 10px; }
-  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
-  .filters button { min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(255,255,255,.18); background:transparent; color:#fff; font:600 14px Inter; cursor:pointer; }
-  .filters button.on { background:var(--lime); color:#0b0f00; border-color:var(--lime); }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:10px; }
-  .kid { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
-  .kid .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
-  .kid .nm { font:700 16px Poppins,sans-serif; }
-  .kid .sub { color:var(--muted); font-size:13px; }
-  .stage { font-size:12px; font-weight:700; padding:3px 9px; border-radius:999px; white-space:nowrap; background:rgba(255,255,255,.1); }
-  .stage.contactat { background:rgba(213,250,14,.16); color:var(--lime); }
-  .stage.confirmat, .stage.grupa { background:var(--lime); color:#0b0f00; }
-  .tags { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
-  .tg { font-size:12.5px; padding:4px 9px; border-radius:8px; background:rgba(255,255,255,.07); }
-  .pref { margin-top:10px; padding:10px; border-radius:12px; background:rgba(213,250,14,.08); border:1px solid rgba(213,250,14,.25); font-size:13.5px; }
-  .pref b { color:var(--lime); }
-  .note { margin-top:10px; font-size:13.5px; color:rgba(255,255,255,.82); border-left:0; background:rgba(255,255,255,.04); padding:8px 10px; border-radius:10px; }
+  h1 { font:800 28px/1.1 Poppins,sans-serif; margin:16px 0 14px; } h1 em { color:var(--lime); font-style:normal; }
+  h2 { font:700 19px Poppins,sans-serif; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 14px; font-size:14px; }
+  .big { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .bx { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; cursor:pointer; text-align:left; color:#fff; font:inherit; }
+  .bx .n { font:800 34px Poppins,sans-serif; line-height:1; }
+  .bx .l { color:var(--muted); font-size:13px; margin-top:6px; }
+  .bx.ok .n { color:var(--lime); } .bx.wait .n { color:var(--amber); }
+  .hours { margin:12px 0 0; padding:10px 12px; border-radius:12px; background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.35); font-size:13.5px; }
+  .hours b { color:var(--green); }
+  .tabs { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; gap:6px; padding:14px 0 12px; margin-top:8px; overflow-x:auto; }
+  .tabs button { flex:none; min-height:42px; padding:0 16px; border-radius:999px; border:1.5px solid rgba(255,255,255,.18); background:transparent; color:#fff; font:600 14px Inter; cursor:pointer; }
+  .tabs button.on { background:var(--lime); color:#0b0f00; border-color:var(--lime); }
+  .sec { display:none; } .sec.on { display:block; }
+  .glist { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:10px; margin-bottom:22px; }
+  .grp { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; }
+  .grp.full { border-color:rgba(213,250,14,.45); }
+  .grp .hd { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .grp .when { font:700 17px Poppins,sans-serif; }
+  .grp .fmt { color:var(--muted); font-size:13px; }
+  .cnt { font-weight:800; font-size:13px; padding:4px 10px; border-radius:999px; white-space:nowrap; background:rgba(255,255,255,.1); }
+  .grp.full .cnt { background:var(--lime); color:#0b0f00; }
+  .mem { margin-top:10px; display:grid; gap:6px; }
+  .mem button { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; text-align:left; padding:9px 11px; border-radius:11px; border:1px solid var(--line); background:var(--card2); color:#fff; font:inherit; cursor:pointer; }
+  .mem button span { font-weight:600; } .mem button small { color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  .mv { display:block; color:var(--amber); font-size:12px; font-weight:500; margin-top:1px; }
+  .rng { margin-top:8px; font-size:12.5px; color:var(--muted); }
+  .sub2 { font:700 15px Poppins,sans-serif; margin:6px 0 8px; display:flex; align-items:center; gap:8px; }
+  .dot { width:10px; height:10px; border-radius:50%; display:inline-block; }
   .avail { overflow-x:auto; }
-  table { border-collapse:collapse; min-width:520px; width:100%; }
-  th, td { border:1px solid var(--line); padding:8px; text-align:center; font-size:13.5px; }
-  th { color:var(--muted); font-weight:600; }
-  td.h { color:var(--muted); }
-  td .c { display:inline-block; min-width:26px; padding:2px 6px; border-radius:8px; font-weight:700; }
-  .empty { color:var(--muted); padding:16px; background:var(--card); border-radius:16px; border:1px solid var(--line); }
+  table { border-collapse:separate; border-spacing:3px; width:100%; table-layout:fixed; }
+  table col.hc { width:46px; }
+  th { color:var(--muted); font-weight:600; font-size:13px; padding:4px; }
+  td { text-align:center; font-size:14px; height:34px; border-radius:9px; background:var(--card); border:1px solid var(--line); cursor:pointer; }
+  td.h { background:none; border:none; color:var(--muted); cursor:default; text-align:right; padding-right:6px; }
+  td.co { border-color:var(--green); background:rgba(34,197,94,.12); }
+  td.sel { outline:2px solid var(--lime); }
+  td b { display:inline-block; min-width:26px; padding:2px 6px; border-radius:8px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; color:var(--muted); margin:8px 0; }
+  .legend i { width:14px; height:14px; border-radius:4px; display:inline-block; vertical-align:-2px; margin-right:5px; border:1px solid var(--line); background:var(--card); }
+  .legend i.co { border-color:var(--green); background:rgba(34,197,94,.12); }
+  .cellk { margin-top:12px; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+  .filters button { min-height:38px; padding:0 13px; border-radius:999px; border:1.5px solid rgba(255,255,255,.18); background:transparent; color:#fff; font:600 13.5px Inter; cursor:pointer; }
+  .filters button.on { background:#fff; color:#0b0f00; border-color:#fff; }
+  .klist { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; }
+  .kc { text-align:left; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; color:#fff; font:inherit; cursor:pointer; }
+  .kc .nm { font:700 15.5px Poppins,sans-serif; }
+  .kc .sb { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .kc.no { opacity:.6; }
+  .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+  .tg { font-size:12px; padding:3px 8px; border-radius:7px; background:rgba(255,255,255,.07); }
+  .tg.y { background:rgba(213,250,14,.14); color:var(--lime); } .tg.w { background:rgba(245,158,11,.14); color:var(--amber); }
+  .empty { color:var(--muted); padding:14px; background:var(--card); border-radius:14px; border:1px solid var(--line); font-size:14px; }
   .err { margin-top:40px; text-align:center; color:var(--muted); }
+  .ov { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:flex-end; justify-content:center; z-index:20; }
+  .ov.on { display:flex; }
+  .sheet { background:#111309; border:1px solid var(--line); border-radius:20px 20px 0 0; width:100%; max-width:560px; max-height:88vh; overflow:auto; padding:18px 18px 28px; }
+  @media (min-width:700px) { .ov { align-items:center; } .sheet { border-radius:20px; } }
+  .sheet .x { float:right; background:none; border:none; color:#fff; font-size:26px; cursor:pointer; line-height:1; }
+  .sheet h3 { font:800 22px Poppins,sans-serif; margin:0 0 2px; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:14px; font-size:14.5px; }
+  .kv dt { color:var(--muted); } .kv dd { margin:0; }
+  .mini { display:grid; grid-template-columns:34px repeat(6,1fr); gap:3px; margin-top:8px; font-size:11px; }
+  .mini div { height:20px; border-radius:4px; background:var(--card); display:grid; place-items:center; color:var(--muted); }
+  .mini .hd { background:none; } .mini .c { border:1px solid rgba(34,197,94,.45); } .mini .on { background:var(--lime); color:#0b0f00; font-weight:800; }
+  .box { margin-top:14px; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid var(--line); font-size:14px; }
+  @media (max-width:520px) { .big { grid-template-columns:1fr 1fr; } .big .bx:first-child { grid-column:1 / -1; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand">ENJOY<b>PADEL</b> · ACADEMIA DE COPII</div>
+    <div class="brand">ENJOY<b>PADEL</b> · ANTRENOR</div>
     <div class="upd" id="upd">Se încarcă…</div>
   </header>
   <div id="main" hidden>
-    <h1>Înscrieri <em>copii</em></h1>
-    <p class="lead">Situația la zi a copiilor înscriși la antrenamente. Pagina se actualizează singură la fiecare deschidere (doar citire).</p>
-    <div class="stats" id="stats"></div>
-    <h2>Când pot veni copiii</h2>
-    <p class="lead" style="margin-top:-4px">Din alegerile trimise de părinți prin linkul cu programul. Cifra = câți copii pot veni la ora respectivă.</p>
-    <div id="avail"></div>
-    <h2>Copiii</h2>
-    <div class="filters" id="filters"></div>
-    <div class="grid" id="list"></div>
+    <h1>Copiii <em>înscriși</em></h1>
+    <div class="big" id="big"></div>
+    <div class="hours">🟩 <b>Orele tale:</b> luni, miercuri, vineri 8:00–13:00 · luni–vineri 18:30–20:30 · sâmbătă 15:00–20:00</div>
+    <div class="tabs" id="tabs">
+      <button data-t="g" class="on">Grupe posibile</button>
+      <button data-t="a">Când pot veni</button>
+      <button data-t="k">Fișe</button>
+    </div>
+
+    <section class="sec on" id="sec-g">
+      <h2>Grupe posibile</h2>
+      <p class="lead">Propuneri făcute automat din orele bifate de părinți și orele tale. Copiii dintr-o grupă au cel mult 3 ani și 20 cm diferență. Atingeți un copil ca să-i vedeți fișa. Sunt doar propuneri, grupele finale le stabilim împreună.</p>
+      <div id="groups"></div>
+    </section>
+
+    <section class="sec" id="sec-a">
+      <h2>Când pot veni</h2>
+      <p class="lead">Câți copii (dintre cei care au completat) pot veni la fiecare oră. Atingeți o căsuță ca să vedeți copiii.</p>
+      <div class="legend"><span><i class="co"></i>orele tale</span><span><i></i>altă oră</span></div>
+      <div id="avail"></div>
+      <div class="cellk" id="cellk"></div>
+    </section>
+
+    <section class="sec" id="sec-k">
+      <h2>Fișele copiilor</h2>
+      <div class="filters" id="filters"></div>
+      <div class="klist" id="klist"></div>
+    </section>
   </div>
   <div class="err" id="err" hidden></div>
 </div>
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 <script>
 const API = 'https://netopia-pay.edivacariu.workers.dev/coach?k=';
 const key = (new URLSearchParams(location.search).get('k') || '').trim();
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const STAGE = { nou: 'Nou', contactat: 'Contactat', confirmat: 'Confirmat', grupa: 'În grupă', deoparte: 'Deoparte' };
-const DAYS = [['L', 'Luni'], ['Ma', 'Marți'], ['Mi', 'Miercuri'], ['J', 'Joi'], ['V', 'Vineri'], ['S', 'Sâmbătă'], ['D', 'Duminică']];
+const DAYS = [['L', 'Luni', 'Lu'], ['Ma', 'Marți', 'Ma'], ['Mi', 'Miercuri', 'Mi'], ['J', 'Joi', 'Jo'], ['V', 'Vineri', 'Vi'], ['S', 'Sâmbătă', 'Sâ']];
+const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 const FMT = { 4: 'Grupă de 4', 3: 'Grupă de 3', 2: 'Grupă de 2', 1: 'Individual' };
-const BANDS = [['3–6 ani', 0, 6], ['7–9 ani', 7, 9], ['10–12 ani', 10, 12], ['13+ ani', 13, 99]];
-const ageNum = a => { const m = String(a || '').match(/\d+/); return m ? +m[0] : null; };
-const band = a => { const n = ageNum(a); if (n == null) return 'Vârstă necunoscută'; const b = BANDS.find(x => n >= x[1] && n <= x[2]); return b ? b[0] : 'Vârstă necunoscută'; };
-const dayName = c => (DAYS.find(d => d[0] === c) || [c, c])[1];
-const slotTxt = s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); return m ? dayName(m[1]) + ' ' + m[2] + ':00' : s; };
-let kids = [], filt = 'Toți';
+const STAGE = { nou: 'Nou', contactat: 'Contactat', confirmat: 'Confirmat', grupa: 'În grupă', proba: 'Probă', continua: 'Continuă' };
+// orele antrenorului (ora de început). Seara, 18 și 19 înseamnă 18:30 și 19:30.
+const COACH = new Set([...['L', 'Mi', 'V'].flatMap(d => [8, 9, 10, 11, 12].map(h => d + h)), ...['L', 'Ma', 'Mi', 'J', 'V'].flatMap(d => [18, 19].map(h => d + h)), ...[15, 16, 17, 18, 19].map(h => 'S' + h)]);
+const MAX_AGE = 3, MAX_H = 20;
 
-function count(arr, f) { const o = {}; arr.forEach(x => { const k = f(x); o[k] = (o[k] || 0) + 1; }); return o; }
-function rows(o, order) { return (order || Object.keys(o)).filter(k => o[k]).map(k => `<div><span>${esc(k)}</span><b>${o[k]}</b></div>`).join(''); }
+const parse = s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); return m ? [m[1], +m[2]] : null; };
+const dayName = c => (DAYS.find(d => d[0] === c) || [c, c])[1];
+const hhmm = (d, h) => (d !== 'S' && COACH.has(d + h) && h >= 18 ? h + ':30' : h + ':00');
+const slotTxt = s => { const p = parse(s); return p ? dayName(p[0]) + ' ' + hhmm(p[0], p[1]) : s; };
+const rawTxt = s => { const p = parse(s); return p ? dayName(p[0]) + ' ' + p[1] + ':00' : s; };
+const num = s => { const m = String(s || '').match(/\d+/); return m ? +m[0] : null; };
+const nameOf = k => k.child ? k.child : 'Copilul lui ' + (k.parent || '?').split('|')[0];
+let kids = [], P = [], tab = 'g', filt = 'done', cell = '';
+
+// ---------- grupe ----------
+function compatible(list) {
+  const a = list.map(k => k._age).filter(x => x != null), h = list.map(k => k._h).filter(x => x != null);
+  return (!a.length || Math.max(...a) - Math.min(...a) <= MAX_AGE) && (!h.length || Math.max(...h) - Math.min(...h) <= MAX_H);
+}
+function bestAt(slot, cands, f) {
+  const c = cands.filter(k => k.prefs.fmt === f).sort((a, b) => (a._age ?? 99) - (b._age ?? 99) || (a._h ?? 999) - (b._h ?? 999));
+  let best = null;
+  for (let i = 0; i < c.length; i++) {
+    const g = [c[i]];
+    for (let j = i + 1; j < c.length && g.length < f; j++) if (compatible(g.concat(c[j]))) g.push(c[j]);
+    const sa = g.map(k => k._age).filter(x => x != null), span = sa.length ? Math.max(...sa) - Math.min(...sa) : 0;
+    const score = g.length * 100 - span;
+    if (!best || score > best.score) best = { slot, f, kids: g, score };
+  }
+  return best;
+}
+function build() {
+  const need = new Map(P.map(k => [k, k.prefs.freq || 1])), days = new Map(P.map(k => [k, new Set()]));
+  const out = [];
+  const run = (slotsOf, minSize, near) => {
+    for (;;) {
+      let best = null;
+      const all = new Set(); P.forEach(k => need.get(k) > 0 && slotsOf(k).forEach(s => all.add(s)));
+      all.forEach(s => {
+        const d = parse(s)[0];
+        const cands = P.filter(k => need.get(k) > 0 && !days.get(k).has(d) && slotsOf(k).includes(s));
+        [4, 3, 2, 1].forEach(f => { const b = bestAt(s, cands, f); if (b && (!best || b.score > best.score)) best = b; });
+      });
+      if (!best || best.kids.length < Math.min(minSize, best.f)) break;
+      best.kids.forEach(k => { need.set(k, need.get(k) - 1); days.get(k).add(parse(best.slot)[0]); });
+      best.near = near; best.moved = near ? best.kids.map(k => k.prefs.slots.filter(s => nearest(s) === best.slot)) : null;
+      out.push(best);
+    }
+  };
+  run(k => k.prefs.slots.filter(s => COACH.has(s)), 2, false);
+  run(k => [...new Set(k.prefs.slots.map(nearest).filter(Boolean))], 2, true);
+  const left = P.filter(k => need.get(k) > 0);
+  return { exact: out.filter(g => !g.near), near: out.filter(g => g.near), left, need };
+}
+function whyLeft(k) {
+  const mine = new Set(k.prefs.slots.map(nearest));
+  const others = P.filter(o => o !== k && o.prefs.slots.some(s => mine.has(nearest(s))));
+  if (k.prefs.fmt === 1) return 'Individual: trebuie doar găsită o oră liberă';
+  if (!others.length) return 'Niciun alt copil nu poate la orele lui';
+  const sameF = others.filter(o => o.prefs.fmt === k.prefs.fmt);
+  if (!sameF.length) return 'Copiii de la aceleași ore vor alt tip de grupă (el vrea ' + FMT[k.prefs.fmt].toLowerCase() + ')';
+  if (!sameF.some(o => compatible([k, o]))) return 'Copiii de la aceleași ore sunt prea diferiți ca vârstă sau înălțime';
+  return 'Locurile potrivite s-au ocupat în alte grupe';
+}
+function nearest(s) {
+  const p = parse(s); if (!p) return null; if (COACH.has(s)) return s;
+  let best = null, bd = 99;
+  HOURS.forEach(h => { if (COACH.has(p[0] + h)) { const d = Math.abs(h - p[1]); if (d < bd || (d === bd && h > p[1])) { bd = d; best = p[0] + h; } } });
+  return best;
+}
+const sortSlots = (a, b) => { const pa = parse(a.slot), pb = parse(b.slot); return DAYS.findIndex(d => d[0] === pa[0]) - DAYS.findIndex(d => d[0] === pb[0]) || pa[1] - pb[1]; };
+function grpCard(g) {
+  const full = g.kids.length >= g.f, ages = g.kids.map(k => k._age).filter(x => x != null), hs = g.kids.map(k => k._h).filter(x => x != null);
+  return `<div class="grp ${full ? 'full' : ''}"><div class="hd"><div><div class="when">${esc(slotTxt(g.slot))}</div><div class="fmt">${FMT[g.f]}</div></div><span class="cnt">${g.f === 1 ? '1/1' : g.kids.length + '/' + g.f}${full ? ' ✓' : ''}</span></div>
+    <div class="mem">${g.kids.map((k, i) => `<button onclick="openKid(${k._i})"><span>${esc(nameOf(k))}${g.near && g.moved[i] && !g.moved[i].includes(g.slot) ? `<span class="mv">a ales ${esc(g.moved[i].map(rawTxt).join(', '))}</span>` : ''}</span><small>${k._age != null ? k._age + ' ani' : ''}${k._h ? ' · ' + k._h + ' cm' : ''}</small></button>`).join('')}</div>
+    ${g.f > 1 ? `<div class="rng">${ages.length ? 'Vârste ' + Math.min(...ages) + '–' + Math.max(...ages) + ' ani' : ''}${hs.length ? ' · înălțimi ' + Math.min(...hs) + '–' + Math.max(...hs) + ' cm' : ''}${full ? '' : ' · mai ' + (g.f - g.kids.length === 1 ? 'lipsește 1 copil' : 'lipsesc ' + (g.f - g.kids.length) + ' copii')}</div>` : ''}</div>`;
+}
+function renderGroups() {
+  if (!P.length) { $('groups').innerHTML = '<div class="empty">Încă niciun părinte n-a completat fișa. Grupele apar aici automat.</div>'; return; }
+  const r = build();
+  let h = '';
+  h += `<div class="sub2"><span class="dot" style="background:var(--green)"></span>Se pot face acum, în orele tale (${r.exact.length})</div>`;
+  h += r.exact.length ? `<div class="glist">${r.exact.sort(sortSlots).map(grpCard).join('')}</div>` : '<div class="empty" style="margin-bottom:22px">Deocamdată nicio grupă nu se potrivește exact cu orele tale.</div>';
+  h += `<div class="sub2"><span class="dot" style="background:var(--amber)"></span>Se pot face dacă părinții acceptă ora ta cea mai apropiată (${r.near.length})</div>`;
+  h += r.near.length ? `<p class="lead">Cu portocaliu e ora aleasă de părinte. Trebuie întrebați dacă pot la ora propusă.</p><div class="glist">${r.near.sort(sortSlots).map(grpCard).join('')}</div>` : '<div class="empty" style="margin-bottom:22px">Nicio altă grupă posibilă.</div>';
+  h += `<div class="sub2"><span class="dot" style="background:var(--red)"></span>Încă fără grupă (${r.left.length})</div>`;
+  h += r.left.length ? `<div class="klist">${r.left.map(k => kidCard(k, `<span style="color:var(--red)">${whyLeft(k)}</span><br>Poate: ${esc(k.prefs.slots.map(rawTxt).join(', '))}`)).join('')}</div>` : '<div class="empty">Toți copiii au o grupă propusă. 🎉</div>';
+  $('groups').innerHTML = h;
+}
+
+// ---------- disponibilitate ----------
+function renderAvail() {
+  const cnt = {}; P.forEach(k => k.prefs.slots.forEach(s => cnt[s] = (cnt[s] || 0) + 1));
+  const max = Math.max(1, ...Object.values(cnt));
+  $('avail').innerHTML = `<div class="avail"><table><colgroup><col class="hc">${DAYS.map(() => '<col>').join('')}</colgroup><tr><th></th>${DAYS.map(d => `<th>${d[2]}</th>`).join('')}</tr>${HOURS.map(h => `<tr><td class="h">${h}:00</td>${DAYS.map(d => { const id = d[0] + h, v = cnt[id] || 0, a = v ? 0.2 + 0.8 * v / max : 0; return `<td class="${COACH.has(id) ? 'co' : ''} ${cell === id ? 'sel' : ''}" onclick="pickCell('${id}')">${v ? `<b style="background:rgba(213,250,14,${a.toFixed(2)});color:${a > .55 ? '#0b0f00' : '#fff'}">${v}</b>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
+  const ks = cell ? P.filter(k => k.prefs.slots.includes(cell)) : [];
+  $('cellk').innerHTML = cell ? `<div class="sub2">${esc(rawTxt(cell))}${COACH.has(cell) ? ' · <span style="color:var(--green)">ora ta</span>' : ''} · ${ks.length} ${ks.length === 1 ? 'copil' : 'copii'}</div>${ks.length ? `<div class="klist">${ks.map(k => kidCard(k)).join('')}</div>` : '<div class="empty">Niciun copil la ora asta.</div>'}` : '';
+}
+function pickCell(id) { cell = cell === id ? '' : id; renderAvail(); }
+
+// ---------- fișe ----------
+function kidCard(k, extra) {
+  const pr = k.prefs;
+  return `<button class="kc ${pr ? '' : 'no'}" onclick="openKid(${k._i})"><div class="nm">${esc(nameOf(k))}</div><div class="sb">${extra || (pr ? esc(FMT[pr.fmt]) + ' · ' + pr.freq + '×/săpt.' : 'n-a completat încă fișa')}</div>
+    <div class="tags">${k.age ? `<span class="tg">${esc(k.age)}</span>` : ''}${k._h ? `<span class="tg">${k._h} cm</span>` : ''}${k.tenis === 'Da' ? '<span class="tg y">tenis</span>' : ''}${/^da/i.test(k.played || '') || /câteva/i.test(k.played || '') ? '<span class="tg y">a mai jucat padel</span>' : ''}${pr ? '' : '<span class="tg w">așteaptă</span>'}</div></button>`;
+}
+function renderKids() {
+  const done = kids.filter(k => k.prefs), wait = kids.filter(k => !k.prefs);
+  const opts = [['done', `Au completat (${done.length})`], ['wait', `Încă n-au completat (${wait.length})`], ['all', `Toți (${kids.length})`]];
+  $('filters').innerHTML = opts.map(([v, t]) => `<button class="${filt === v ? 'on' : ''}" onclick="filt='${v}';renderKids()">${t}</button>`).join('');
+  const list = (filt === 'done' ? done : filt === 'wait' ? wait : kids).slice().sort((a, b) => (a._age ?? 99) - (b._age ?? 99));
+  $('klist').innerHTML = list.map(k => kidCard(k)).join('') || '<div class="empty">Niciun copil aici.</div>';
+}
+function openKid(i) {
+  const k = kids[i], pr = k.prefs;
+  const exp = (v, t) => v ? esc(/^da/i.test(v) && t ? 'Da, ' + t : v) : '—';
+  let mini = '';
+  if (pr) {
+    const used = HOURS.filter(h => DAYS.some(d => pr.slots.includes(d[0] + h) || COACH.has(d[0] + h)));
+    mini = `<div class="mini"><div class="hd"></div>${DAYS.map(d => `<div class="hd">${d[2]}</div>`).join('')}${used.map(h => `<div class="hd">${h}</div>` + DAYS.map(d => { const id = d[0] + h; return `<div class="${COACH.has(id) ? 'c' : ''} ${pr.slots.includes(id) ? 'on' : ''}">${pr.slots.includes(id) ? '✓' : ''}</div>`; }).join('')).join('')}</div><div class="legend" style="margin-top:6px"><span><i style="background:var(--lime)"></i>poate veni</span><span><i class="co"></i>orele tale</span></div>`;
+  }
+  $('sheet').innerHTML = `<button class="x" onclick="closeKid()">×</button><h3>${esc(nameOf(k))}</h3><div class="upd">${esc(STAGE[k.stage] || k.stage || '')}${k.created ? ' · înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div>
+    <dl class="kv"><dt>Părinte</dt><dd>${esc((k.parent || '—').split('|')[0])}</dd><dt>Vârsta</dt><dd>${esc(k.age || '—')}</dd><dt>Înălțimea</dt><dd>${esc(k.height || '—')}</dd><dt>Padel</dt><dd>${exp(k.played, k.padelT)}</dd><dt>Tenis</dt><dd>${exp(k.tenis, k.tenisT)}</dd><dt>Școala</dt><dd>${esc(k.school || '—')}</dd>${pr ? `<dt>Vrea</dt><dd><b>${esc(FMT[pr.fmt])}</b>, de ${pr.freq} ${pr.freq == 1 ? 'dată' : 'ori'} pe săptămână</dd>` : ''}${k.group ? `<dt>Grupa</dt><dd>${esc(k.group.name)}${k.group.sched ? ' · ' + esc(k.group.sched) : ''}</dd>` : ''}</dl>
+    ${pr ? `<div class="box"><b>Orele în care poate veni</b>${mini}</div>` : '<div class="box">Părintele n-a completat încă zilele și orele.</div>'}
+    ${pr && pr.note ? `<div class="box"><b>Nota părintelui:</b> ${esc(pr.note)}</div>` : ''}
+    ${k.notes ? `<div class="box"><b>Notițele lui Edi:</b> ${esc(k.notes)}</div>` : ''}`;
+  $('ov').classList.add('on');
+}
+function closeKid() { $('ov').classList.remove('on'); }
+$('ov').onclick = e => { if (e.target.id === 'ov') closeKid(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeKid(); });
+
+function setTab(t) { tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('.sec').forEach(s => s.classList.toggle('on', s.id === 'sec-' + t)); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.t); };
 
 function render() {
-  const st = count(kids, k => STAGE[k.stage] || k.stage);
-  const ab = count(kids, k => band(k.age));
-  const sc = count(kids, k => k.school || 'Nespecificat');
-  const pl = count(kids, k => /^da/i.test(k.played) || /câteva/i.test(k.played) ? 'A mai jucat' : (k.played ? 'Începător' : 'Nespecificat'));
-  const withP = kids.filter(k => k.prefs).length;
-  $('stats').innerHTML = `
-    <div class="st"><div class="n">${kids.length}</div><div class="l">copii înscriși</div></div>
-    <div class="st"><div class="l" style="margin:0 0 4px">Pe etape</div><div class="rows">${rows(st, ['Nou', 'Contactat', 'Confirmat', 'În grupă'])}</div></div>
-    <div class="st"><div class="l" style="margin:0 0 4px">Pe vârste</div><div class="rows">${rows(ab, BANDS.map(b => b[0]).concat('Vârstă necunoscută'))}</div></div>
-    <div class="st"><div class="l" style="margin:0 0 4px">La școală învață</div><div class="rows">${rows(sc)}</div></div>
-    <div class="st"><div class="l" style="margin:0 0 4px">Experiență padel</div><div class="rows">${rows(pl, ['Începător', 'A mai jucat', 'Nespecificat'])}</div></div>
-    <div class="st"><div class="n">${withP}</div><div class="l">au ales deja programul (zile și ore)</div></div>`;
-
-  // disponibilitate
-  const cnt = {}; let hrs = new Set(), dys = new Set();
-  kids.forEach(k => (k.prefs && k.prefs.slots || []).forEach(s => { const m = String(s).match(/^(L|Ma|Mi|J|V|S|D)(\d+)$/); if (!m) return; cnt[s] = (cnt[s] || 0) + 1; hrs.add(+m[2]); dys.add(m[1]); }));
-  if (!Object.keys(cnt).length) $('avail').innerHTML = '<div class="empty">Încă niciun părinte n-a trimis zilele și orele. Apar aici imediat ce le trimit.</div>';
-  else {
-    const H = [...hrs].sort((a, b) => a - b), D = DAYS.filter(d => dys.has(d[0])), max = Math.max(...Object.values(cnt));
-    $('avail').innerHTML = `<div class="avail"><table><tr><th>Ora</th>${D.map(d => `<th>${d[1]}</th>`).join('')}</tr>${H.map(h => `<tr><td class="h">${h}:00</td>${D.map(d => { const v = cnt[d[0] + h] || 0; const a = v ? 0.15 + 0.85 * v / max : 0; return `<td>${v ? `<span class="c" style="background:rgba(213,250,14,${a.toFixed(2)});color:${a > .55 ? '#0b0f00' : '#fff'}">${v}</span>` : ''}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
-  }
-
-  // filtre
-  const opts = ['Toți'].concat(BANDS.map(b => b[0]).filter(b => ab[b])).concat(ab['Vârstă necunoscută'] ? ['Vârstă necunoscută'] : []);
-  $('filters').innerHTML = opts.map(o => `<button type="button" class="${o === filt ? 'on' : ''}" data-f="${esc(o)}">${esc(o)}${o === 'Toți' ? ' (' + kids.length + ')' : ' (' + ab[o] + ')'}</button>`).join('');
-  $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filt = b.dataset.f; render(); });
-
-  const shown = kids.filter(k => filt === 'Toți' || band(k.age) === filt).sort((a, b) => (ageNum(a.age) ?? 99) - (ageNum(b.age) ?? 99));
-  $('list').innerHTML = shown.map(k => {
-    const name = k.child ? esc(k.child) : (k.parent ? 'Copilul: ' + esc(k.parent) : 'Copil');
-    const pr = k.prefs;
-    const exp = [k.played ? 'Padel: ' + esc(/^da/i.test(k.played) && k.padelT ? k.padelT : k.played) : '', k.tenis === 'Da' ? 'Tenis: ' + esc(k.tenisT || 'da') : ''].filter(Boolean);
-    return `<div class="kid">
-      <div class="top"><div><div class="nm">${name}</div><div class="sub">${k.child && k.parent ? 'Părinte: ' + esc(k.parent) + ' · ' : (k.child ? '' : 'numele părintelui · ')}${k.created ? 'înscris ' + esc(k.created.slice(8, 10) + '.' + k.created.slice(5, 7)) : ''}</div></div><span class="stage ${esc(k.stage)}">${esc(STAGE[k.stage] || k.stage)}</span></div>
-      <div class="tags">${k.age ? `<span class="tg">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">${esc(k.height)}</span>` : ''}${k.school ? `<span class="tg">Școala: ${esc(k.school)}</span>` : ''}${exp.map(e => `<span class="tg">${e}</span>`).join('')}${k.group ? `<span class="tg">Grupa: ${esc(k.group.name)}${k.group.sched ? ' · ' + esc(k.group.sched) : ''}</span>` : ''}</div>
-      ${pr ? `<div class="pref"><b>${esc(FMT[pr.fmt] || '')}, de ${esc(pr.freq)} ori pe săptămână</b><br>Poate: ${(pr.slots || []).map(slotTxt).map(esc).join(', ')}${pr.note ? '<br>Notă părinte: ' + esc(pr.note) : ''}</div>` : ''}
-      ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
-    </div>`;
-  }).join('') || '<div class="empty">Niciun copil în această categorie.</div>';
+  const done = P.length, wait = kids.length - done;
+  $('big').innerHTML = `<button class="bx ok" onclick="filt='done';renderKids();setTab('k')"><div class="n">${done}</div><div class="l">au completat fișa și orele</div></button>
+    <button class="bx wait" onclick="filt='wait';renderKids();setTab('k')"><div class="n">${wait}</div><div class="l">încă n-au completat</div></button>
+    <button class="bx" onclick="filt='all';renderKids();setTab('k')"><div class="n">${kids.length}</div><div class="l">înscriși în total</div></button>`;
+  renderGroups(); renderAvail(); renderKids();
 }
 
 async function load() {
@@ -135,7 +282,9 @@ async function load() {
     const r = await fetch(API + encodeURIComponent(key), { cache: 'no-store' });
     const j = await r.json();
     if (!r.ok || !j.ok) throw new Error(j.error || 'Link invalid');
-    kids = j.kids || [];
+    kids = (j.kids || []).map((k, i) => Object.assign(k, { _i: i, _age: num(k.age), _h: num(k.height) }));
+    kids.forEach(k => { if (k.prefs) k.prefs.slots = (k.prefs.slots || []).filter(parse); });
+    P = kids.filter(k => k.prefs && k.prefs.slots.length);
     $('upd').textContent = 'Actualizat: ' + new Date(j.updated).toLocaleString('ro-RO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     $('main').hidden = false; render();
   } catch (e) { $('upd').textContent = ''; $('err').hidden = false; $('err').textContent = e.message === 'Link invalid' ? 'Link invalid.' : 'Nu s-au putut încărca datele. Încercați din nou.'; }
