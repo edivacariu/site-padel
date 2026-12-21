@@ -1073,7 +1073,7 @@ function upTiers(net, pct) {
   if (!up.length) return '<div class="pup">Ești deja la pragul maxim de 25%.</div>';
   return '<div class="pup"><b>Până la 31 ale lunii:</b><ul>' + up.map(([v, p]) => {
     const need = v - net, gain = v * p / 100 * 1.21 - cur;
-    return `<li>mai cumperi <b>${lei(need)}</b> produse Quadrant (fără TVA) → <b>${p}%</b> · câștigi în plus <b>~${lei(gain)}</b> discount</li>`;
+    return `<li>mai cumperi <b>${lei(Math.ceil(need))}</b> → <b>${p}%</b> câștigi în plus <b>${lei(Math.round(gain))}</b></li>`;
   }).join('') + '</ul></div>';
 }
 async function loadProfit() {
