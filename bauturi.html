@@ -177,7 +177,7 @@
 <div class="top-bar">
   <div>
     <div class="top-bar-title">Frigiderul <b>EnjoyPadel</b></div>
-    <div class="top-bar-sub">Alegi · plătești cu cardul · iei din frigider</div>
+    <div class="top-bar-sub" id="topSub">Alegi · plătești cu cardul · iei din frigider</div>
   </div>
   <button class="cart-btn hidden" id="cartBtn" onclick="openCartModal()">
     Coș <span class="cart-count" id="cartCount">0</span>
@@ -495,6 +495,7 @@ function renderPage() {
   const main = document.getElementById('mainContainer');
   const sec = SECTIONS.find(s => s.key === view);
   const secHtml = sec ? SECTION_FN[sec.key]() : '';
+  document.getElementById('topSub').textContent = 'Alegi · plătești cu cardul · ' + (sec && sec.key === 'snacks' ? 'iei de pe raft' : 'iei din frigider');
   if (sec && secHtml) {
     main.innerHTML = `<button class="back-btn" onclick="goHome()">‹ Înapoi la categorii</button>
       <div class="sec-title"><span>${sec.emoji}</span>${sec.title}</div>` + secHtml;
