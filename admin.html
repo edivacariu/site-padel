@@ -384,6 +384,7 @@
   }
 .kcard .when .late,.when .late{color:#c2410c;font-weight:600}
   .pup{margin-top:6px;font-size:13px}.pup ul{margin:4px 0 0 18px;padding:0}.pup li{margin:2px 0}
+  .ownb{grid-column:1/-1;margin-top:8px;width:100%;min-height:36px;border:1.5px dashed #9aa6a0;border-radius:10px;background:transparent;font-weight:600;font-size:13px;cursor:pointer;color:inherit}
 </style>
 </head>
 <body>
@@ -882,10 +883,22 @@ function card(d) {
         <div class="price"><input id="pr-${d.id}" type="number" inputmode="numeric" min="0" value="${d.price || 0}" onchange="edited('${d.id}',0)"><span>lei</span></div></div>
     </div>
     <label class="sw" title="${d.active ? 'Apare în frigider' : 'Ascuns'}"><input type="checkbox" id="ac-${d.id}" ${d.active ? 'checked' : ''} onchange="edited('${d.id}',0)" aria-label="Activ în frigider"><span></span></label>
+    ${(d.stock || 0) > 0 ? `<button type="button" class="ownb" onclick="ownUse('${d.id}')">🙋 Am luat eu</button>` : ''}
     <div class="saved" id="sv-${d.id}"></div>
   </article>`;
 }
 
+// consum propriu: Edi ia din frigider fara sa plateasca; scade stocul si se tine evidenta pentru bonul de consum lunar
+async function ownUse(id) {
+  const d = drinks.find(x => x.id == id); if (!d) return;
+  if (!confirm('Ai luat 1 × ' + d.name + ' ' + d.size + ' pentru tine?\nSe scade din stoc, fără plată (consum propriu).')) return;
+  try {
+    const r = await fetch(WORKER_URL + '/own-use', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS, id: d.id, qty: 1 }) });
+    const j = await r.json(); if (!j.success) throw new Error();
+    d.stock = j.stock; const el = $('p-' + d.id); if (el) el.outerHTML = card(d);
+    stats(); secsHtml(); toast('Trecut la consum propriu: ' + d.name);
+  } catch (e) { toast('Nu s-a putut salva. Încearcă din nou.'); }
+}
 function bump(id, n) {
   const i = $('st-' + id);
   i.value = Math.max(0, (parseInt(i.value) || 0) + n);
@@ -1109,6 +1122,8 @@ async function loadProfit() {
       const [y, mm] = m.split('-');
       const open = m === nowM;
       const top = Object.entries(per).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
+      const ownIt = (D.own || []).filter(x => x.m === m); let ownQ = 0, ownC = 0; const ownL = [];
+      ownIt.forEach(x => { const d = dr[x.pid]; const q = +x.qty || 0; const cu = (d && d.cost != null ? d.cost : 4.5) + 0.5 * (d ? (d.sgr ? 1 : 0) : 1); ownQ += q; ownC += cu * q; ownL.push([d ? d.name + ' ' + d.size : '#' + x.pid, q, cu * q]); });
       return `<div class="pm${open ? ' cur' : ''}">
         <div class="pmh"><b>${MONTHS_RO[+mm - 1]} ${y}</b>${open ? '<span class="pmtag">luna în curs</span>' : ''}</div>
         <div class="pmg">
@@ -1121,7 +1136,8 @@ async function loadProfit() {
           ${open ? upTiers(net, pct) : ''}
           <br>Discount: ${real ? `<b>${lei(real)}</b> (primit, storno Quadrant)` : est ? `<b>~${lei(est)}</b> <span class="pmtag">estimat</span> — trebuie cerut la QAB` : '<b>0 lei</b>'}
         </div>
-        <div class="pmr"><span>Profit real</span><b>${lei(paper + disc)}</b></div>
+        ${ownQ ? `<div class="pmd">Consum propriu (tu): <b>${ownQ} buc</b> · cost <b>${lei(ownC)}</b> <details class="pmt"><summary>Pentru bonul de consum</summary><ul>${ownL.map(([k, q, c]) => `<li><span>${esc(k)}</span><b>${q} buc · ${lei(c)}</b></li>`).join('')}</ul></details></div>` : ''}
+        <div class="pmr"><span>Profit real</span><b>${lei(paper + disc - ownC)}</b></div>
         <details class="pmt"><summary>Ce a adus cel mai mult profit</summary><ul>${top.map(([k, v]) => `<li><span>${esc(k)}</span><b>${v.q} buc · ${lei(v.p)}</b></li>`).join('')}</ul></details>
       </div>`;
     }).join('') || '<div class="empty">Nicio vânzare încă.</div>';
