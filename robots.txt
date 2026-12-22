@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /antrenor
+Disallow: /kiosk
+Sitemap: https://enjoypadel.ro/sitemap.xml
