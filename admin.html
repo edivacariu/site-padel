@@ -397,6 +397,11 @@
   .dpay:active{opacity:.85}
   .dghost{min-height:44px;border:1.5px solid #d4ddd8;border-radius:12px;background:#fff;color:#3a4a44;font-size:14px;font-weight:600;cursor:pointer}
   .dnote{margin:12px 0 0;font-size:12.5px;color:#9aa6a0;line-height:1.4}
+  .paysel{margin-top:16px}
+  .payq{font-size:14px;font-weight:700;margin-bottom:8px}
+  .paybtns{display:flex;gap:10px}
+  .payb{flex:1;min-height:46px;border:1.5px solid #d4ddd8;border-radius:12px;background:#fff;color:#3a4a44;font-size:14px;font-weight:600;cursor:pointer}
+  .payb.on{border-color:#111;background:#111;color:#fff}
 </style>
 </head>
 <body>
@@ -1096,6 +1101,13 @@ function tab(t) {
   else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
 }
 
+const CASH_PAYERS = {
+  edi: { name: 'Eduard Vacariu', address: 'Vorona Mare, Principala 1', county: 'Botosani' },
+  marina: { name: 'Aramă Marina', address: 'Aleea Constantin Gane nr 1', county: 'Botosani' }
+};
+let cashPayer = null;
+function setPayer(who) { cashPayer = who; document.querySelectorAll('.payb').forEach(b => b.classList.toggle('on', b.dataset.p === who)); }
+
 async function loadCash() {
   const box = $('cashBox');
   box.innerHTML = '<div class="empty">Se încarcă…</div>';
@@ -1111,11 +1123,13 @@ async function loadCash() {
     items.forEach(it => { const k = it.id; if (!g[k]) g[k] = { name: it.name, size: it.size, qty: 0 }; g[k].qty++; });
     const rows = Object.values(g).sort((a, b) => b.qty - a.qty);
     const total = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+    cashPayer = null;
     box.innerHTML = `
       <div class="dcard">
         <h3>De decontat <span class="dmuted">(${items.length} buc date de Magda)</span></h3>
         <ul class="dlist">${rows.map(x => `<li><span>${esc(x.name)} ${esc(x.size || '')}</span><b>× ${x.qty}</b></li>`).join('')}</ul>
         <div class="dtot"><span>Total</span><b>${lei(total)}</b></div>
+        <div class="paysel"><div class="payq">Cine plătește? <span class="dmuted">(iese pe factură)</span></div><div class="paybtns"><button class="payb" data-p="edi" onclick="setPayer('edi')">Eu — Eduard Vacariu</button><button class="payb" data-p="marina" onclick="setPayer('marina')">Marina</button></div></div>
         <div class="dbtns">
           <button class="dpay" onclick="decontCash()">💳 Decontează cu Apple Pay</button>
           <button class="dghost" onclick="decontDraft()">👁 Vezi factura ca schiță (test sigur)</button>
@@ -1126,9 +1140,11 @@ async function loadCash() {
 }
 
 async function decontCash() {
-  if (!confirm('Pornești plata cu Apple Pay pentru tot ce e în lista „De decontat"?')) return;
+  if (!cashPayer) { toast('Alege întâi cine plătește (Tu sau Marina).'); return; }
+  const c = CASH_PAYERS[cashPayer];
+  if (!confirm('Decontare pe numele: ' + c.name + '.\nPornești plata cu Apple Pay pentru tot ce e în listă?')) return;
   try {
-    const r = await fetch(WORKER_URL + '/cash-pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const r = await fetch(WORKER_URL + '/cash-pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS, customer: { name: c.name, address: c.address, county: c.county } }) });
     const j = await r.json();
     if (!j.ok) { toast(j.error === 'empty' ? 'Lista e goală.' : 'Eroare: ' + (j.error || '')); return; }
     const f = document.createElement('form');
@@ -1140,9 +1156,11 @@ async function decontCash() {
 }
 
 async function decontDraft() {
-  if (!confirm('Generez o factură SCHIȚĂ în SmartBill — fără efect fiscal, fără scădere de stoc, fără golirea listei. Doar ca să vezi că iese corect.')) return;
+  if (!cashPayer) { toast('Alege întâi cine plătește (Tu sau Marina).'); return; }
+  const c = CASH_PAYERS[cashPayer];
+  if (!confirm('Generez o factură SCHIȚĂ pe numele ' + c.name + ' — fără efect fiscal, fără scădere de stoc. Doar ca să vezi că iese corect.')) return;
   try {
-    const r = await fetch(WORKER_URL + '/cash-decontat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const r = await fetch(WORKER_URL + '/cash-decontat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS, customer: { name: c.name, address: c.address, county: c.county } }) });
     const j = await r.json();
     if (j.ok) toast('Schiță creată în SmartBill (Facturi → schițe).');
     else toast('Nu a mers: ' + String(JSON.stringify(j.result || j.error || '')).slice(0, 90));
