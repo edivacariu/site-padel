@@ -402,6 +402,12 @@
   .paybtns{display:flex;gap:10px}
   .payb{flex:1;min-height:46px;border:1.5px solid #d4ddd8;border-radius:12px;background:#fff;color:#3a4a44;font-size:14px;font-weight:600;cursor:pointer}
   .payb.on{border-color:#111;background:#111;color:#fff}
+  .clist{list-style:none;margin:0 0 4px;padding:0}
+  .clist li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0f3f1}
+  .clist .cn{flex:1;font-size:15px}
+  .clist .cq{font-variant-numeric:tabular-nums;font-size:15px;min-width:36px;text-align:right;font-weight:700}
+  .cbtn{border:1.5px solid #d4ddd8;border-radius:10px;background:#fff;color:#3a4a44;font-size:13px;font-weight:600;padding:9px 12px;cursor:pointer;white-space:nowrap}
+  .cbtn:active{background:#eef2f0}
 </style>
 </head>
 <body>
@@ -562,11 +568,7 @@
 
     <section id="v-cash" class="hide">
       <div id="cashBox"><div class="empty">Se încarcă…</div></div>
-      <div class="dcard">
-        <h3>Consum propriu</h3>
-        <p class="dnote" style="margin-top:0">Când ai cumpărat produsele de la magazin și le-ai pus înapoi în frigider, apasă aici: cantitățile din „Consum propriu" se adaugă la loc în stoc și lista se golește.</p>
-        <div class="dbtns"><button class="dghost" onclick="ownReset()">✅ Am pus la loc (completează stocul)</button></div>
-      </div>
+      <div id="consumBox"></div>
     </section>
   </main>
 </div>
@@ -1097,7 +1099,7 @@ function tab(t) {
   if (t === 'kids') loadKids();
   else if (t === 'doors') loadDoors();
   else if (t === 'profit') loadProfit();
-  else if (t === 'cash') loadCash();
+  else if (t === 'cash') { loadCash(); loadConsum(); }
   else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
 }
 
@@ -1167,12 +1169,35 @@ async function decontDraft() {
   } catch (e) { toast('Eroare la schiță.'); }
 }
 
-async function ownReset() {
-  if (!confirm('Ai cumpărat și pus produsele la loc?\nSe adaugă înapoi în stoc cantitățile din „Consum propriu" și se golește lista.')) return;
+async function loadConsum() {
+  const box = $('consumBox');
   try {
-    const r = await fetch(WORKER_URL + '/own-reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const r = await fetch(WORKER_URL + '/own-list?pass=' + encodeURIComponent(PASS));
+    if (r.status === 401) { logout(); return; }
     const j = await r.json();
-    if (j.ok) { toast('Gata — stocul a fost completat la loc.'); refreshAll(true); }
+    const items = (j.items || []).filter(x => (x.qty || 0) > 0);
+    if (!items.length) {
+      box.innerHTML = '<div class="dcard"><h3>Consum propriu</h3><div class="empty">Nimic în consum propriu acum.</div></div>';
+      return;
+    }
+    box.innerHTML = `
+      <div class="dcard">
+        <h3>Consum propriu <span class="dmuted">(de pus la loc)</span></h3>
+        <p class="dnote" style="margin:0 0 12px">Când cumperi un produs și-l pui înapoi, apasă „Am pus la loc" pe rândul lui — se completează toată cantitatea lui în stoc.</p>
+        <ul class="clist">${items.map(x => `<li><span class="cn">${esc(x.name)} ${esc(x.size || '')}</span><b class="cq">× ${x.qty}</b><button class="cbtn" onclick="ownReset(${x.id})">Am pus la loc</button></li>`).join('')}</ul>
+        <div class="dbtns"><button class="dghost" onclick="ownReset()">✅ Am pus la loc TOT</button></div>
+      </div>`;
+  } catch (e) { box.innerHTML = '<div class="dcard"><div class="empty">Nu am putut încărca consumul propriu.</div></div>'; }
+}
+
+async function ownReset(id) {
+  const one = (id != null);
+  if (!confirm(one ? 'Ai pus la loc toată cantitatea din acest produs?\nSe adaugă înapoi în stoc.' : 'Ai pus la loc TOT ce e în consum propriu?\nSe adaugă toate înapoi în stoc.')) return;
+  try {
+    const body = { pass: PASS }; if (one) body.id = id;
+    const r = await fetch(WORKER_URL + '/own-reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const j = await r.json();
+    if (j.ok) { toast('Gata — stoc completat la loc.'); loadConsum(); refreshAll(true); }
     else toast('Nu a mers: ' + (j.error || ''));
   } catch (e) { toast('Eroare.'); }
 }
