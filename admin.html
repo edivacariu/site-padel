@@ -385,6 +385,18 @@
 .kcard .when .late,.when .late{color:#c2410c;font-weight:600}
   .pup{margin-top:6px;font-size:13px}.pup ul{margin:4px 0 0 18px;padding:0}.pup li{margin:2px 0}
   .ownb{grid-column:1/-1;margin-top:8px;width:100%;min-height:36px;border:1.5px dashed #9aa6a0;border-radius:10px;background:transparent;font-weight:600;font-size:13px;cursor:pointer;color:inherit}
+  .dcard{background:#fff;border:1px solid #e6ece9;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .dcard h3{margin:0 0 12px;font-size:17px}
+  .dmuted{color:#9aa6a0;font-weight:500;font-size:14px}
+  .dlist{list-style:none;margin:0;padding:0}
+  .dlist li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f0f3f1;font-size:15px}
+  .dlist li b{font-variant-numeric:tabular-nums}
+  .dtot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:2px solid #eef2f0;font-size:17px;font-weight:800}
+  .dbtns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+  .dpay{min-height:50px;border:none;border-radius:12px;background:#111;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+  .dpay:active{opacity:.85}
+  .dghost{min-height:44px;border:1.5px solid #d4ddd8;border-radius:12px;background:#fff;color:#3a4a44;font-size:14px;font-weight:600;cursor:pointer}
+  .dnote{margin:12px 0 0;font-size:12.5px;color:#9aa6a0;line-height:1.4}
 </style>
 </head>
 <body>
@@ -419,6 +431,7 @@
           <button class="tab" id="t-profit" onclick="tab('profit')">Profit</button>
           <button class="tab" id="t-doors" onclick="tab('doors')">Uși <span id="doorsBadge" class="kbadge hide"></span></button>
           <button class="tab" id="t-kids" onclick="tab('kids')">Copii <span id="kidsBadge" class="kbadge hide"></span></button>
+          <button class="tab" id="t-cash" onclick="tab('cash')">Decontare <span id="cashBadge" class="kbadge hide"></span></button>
         </div>
       </div>
     </div>
@@ -539,6 +552,15 @@
           <input type="date" id="attDate" onchange="renderAtt()" aria-label="Data ședinței">
         </div>
         <div class="ptab" id="attList"></div>
+      </div>
+    </section>
+
+    <section id="v-cash" class="hide">
+      <div id="cashBox"><div class="empty">Se încarcă…</div></div>
+      <div class="dcard">
+        <h3>Consum propriu</h3>
+        <p class="dnote" style="margin-top:0">Când ai cumpărat produsele de la magazin și le-ai pus înapoi în frigider, apasă aici: cantitățile din „Consum propriu" se adaugă la loc în stoc și lista se golește.</p>
+        <div class="dbtns"><button class="dghost" onclick="ownReset()">✅ Am pus la loc (completează stocul)</button></div>
       </div>
     </section>
   </main>
@@ -1064,13 +1086,77 @@ function renderHist() {
 
 function tab(t) {
   curTab = t;
-  ['fridge', 'ist', 'kids', 'doors', 'profit'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
-  $('fridgeStats').classList.toggle('hide', t === 'kids' || t === 'doors' || t === 'profit');
-  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : t === 'doors' ? 'Cine a deschis frigiderul și dacă a plătit.' : t === 'profit' ? 'Cât ai câștigat cu adevărat, lună de lună.' : 'Uite cum stă frigiderul acum.';
+  ['fridge', 'ist', 'kids', 'doors', 'profit', 'cash'].forEach(k => { $('t-' + k).classList.toggle('on', t === k); $('v-' + k).classList.toggle('hide', t !== k); });
+  $('fridgeStats').classList.toggle('hide', t === 'kids' || t === 'doors' || t === 'profit' || t === 'cash');
+  $('helloSub').textContent = t === 'kids' ? 'Copiii, grupele, plățile și prezența.' : t === 'doors' ? 'Cine a deschis frigiderul și dacă a plătit.' : t === 'profit' ? 'Cât ai câștigat cu adevărat, lună de lună.' : t === 'cash' ? 'Decontează băuturile date de Magda și consumul propriu.' : 'Uite cum stă frigiderul acum.';
   if (t === 'kids') loadKids();
   else if (t === 'doors') loadDoors();
   else if (t === 'profit') loadProfit();
+  else if (t === 'cash') loadCash();
   else if (!busy.size && Date.now() - fridgeAt > 60000) refreshAll(true);
+}
+
+async function loadCash() {
+  const box = $('cashBox');
+  box.innerHTML = '<div class="empty">Se încarcă…</div>';
+  try {
+    const r = await fetch(WORKER_URL + '/cash-list?pass=' + encodeURIComponent(PASS));
+    if (r.status === 401) { logout(); return; }
+    const j = await r.json();
+    const items = j.items || [];
+    const b = $('cashBadge');
+    if (b) { if (items.length) { b.textContent = items.length; b.classList.remove('hide'); } else b.classList.add('hide'); }
+    if (!items.length) { box.innerHTML = '<div class="dcard"><h3>De decontat</h3><div class="empty">Nimic de decontat momentan. Când Magda dă o băutură, apare aici.</div></div>'; return; }
+    const g = {};
+    items.forEach(it => { const k = it.id; if (!g[k]) g[k] = { name: it.name, size: it.size, qty: 0 }; g[k].qty++; });
+    const rows = Object.values(g).sort((a, b) => b.qty - a.qty);
+    const total = items.reduce((s, x) => s + (Number(x.price) || 0), 0);
+    box.innerHTML = `
+      <div class="dcard">
+        <h3>De decontat <span class="dmuted">(${items.length} buc date de Magda)</span></h3>
+        <ul class="dlist">${rows.map(x => `<li><span>${esc(x.name)} ${esc(x.size || '')}</span><b>× ${x.qty}</b></li>`).join('')}</ul>
+        <div class="dtot"><span>Total</span><b>${lei(total)}</b></div>
+        <div class="dbtns">
+          <button class="dpay" onclick="decontCash()">💳 Decontează cu Apple Pay</button>
+          <button class="dghost" onclick="decontDraft()">👁 Vezi factura ca schiță (test sigur)</button>
+        </div>
+        <p class="dnote">„Decontează" deschide plata cu Apple Pay; după plată, produsele se trec pe factură în SmartBill (scade stocul acolo o dată) și lista se golește. „Schiță" îți arată factura fără s-o emiți.</p>
+      </div>`;
+  } catch (e) { box.innerHTML = '<div class="empty">Nu am putut încărca. Apasă din nou pe tab.</div>'; }
+}
+
+async function decontCash() {
+  if (!confirm('Pornești plata cu Apple Pay pentru tot ce e în lista „De decontat"?')) return;
+  try {
+    const r = await fetch(WORKER_URL + '/cash-pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const j = await r.json();
+    if (!j.ok) { toast(j.error === 'empty' ? 'Lista e goală.' : 'Eroare: ' + (j.error || '')); return; }
+    const f = document.createElement('form');
+    f.method = 'POST'; f.action = j.payUrl; f.style.display = 'none';
+    const ek = document.createElement('input'); ek.name = 'env_key'; ek.value = j.envKey; f.appendChild(ek);
+    const dt = document.createElement('input'); dt.name = 'data'; dt.value = j.data; f.appendChild(dt);
+    document.body.appendChild(f); f.submit();
+  } catch (e) { toast('Nu s-a putut porni plata.'); }
+}
+
+async function decontDraft() {
+  if (!confirm('Generez o factură SCHIȚĂ în SmartBill — fără efect fiscal, fără scădere de stoc, fără golirea listei. Doar ca să vezi că iese corect.')) return;
+  try {
+    const r = await fetch(WORKER_URL + '/cash-decontat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const j = await r.json();
+    if (j.ok) toast('Schiță creată în SmartBill (Facturi → schițe).');
+    else toast('Nu a mers: ' + String(JSON.stringify(j.result || j.error || '')).slice(0, 90));
+  } catch (e) { toast('Eroare la schiță.'); }
+}
+
+async function ownReset() {
+  if (!confirm('Ai cumpărat și pus produsele la loc?\nSe adaugă înapoi în stoc cantitățile din „Consum propriu" și se golește lista.')) return;
+  try {
+    const r = await fetch(WORKER_URL + '/own-reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass: PASS }) });
+    const j = await r.json();
+    if (j.ok) { toast('Gata — stocul a fost completat la loc.'); refreshAll(true); }
+    else toast('Nu a mers: ' + (j.error || ''));
+  } catch (e) { toast('Eroare.'); }
 }
 
 
