@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EnjoyPadel">
+<meta name="theme-color" content="#0f2540">
+<title>EnjoyPadel</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f2540; color: #fff; overflow-x: hidden;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  /* ── GATE (cod) ── */
+  #gate { position: fixed; inset: 0; background: #0f2540; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 22px; padding: 30px; z-index: 50; }
+  #gate h1 { font-size: 26px; font-weight: 800; letter-spacing: .5px; }
+  #gate p { color: #9fb4cf; font-size: 15px; text-align: center; max-width: 280px; }
+  .dots { display: flex; gap: 14px; margin: 4px 0; }
+  .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #3a567d; transition: .15s; }
+  .dot.on { background: #35c08a; border-color: #35c08a; }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; width: 100%; max-width: 300px; }
+  .pad button { font-size: 28px; font-weight: 700; color: #fff; background: #17335a;
+    border: none; border-radius: 18px; height: 70px; cursor: pointer; }
+  .pad button:active { background: #1f4374; }
+  .pad .wide { grid-column: span 1; background: transparent; font-size: 20px; color: #9fb4cf; }
+  #gerr { color: #ff6b6b; font-size: 14px; height: 18px; }
+
+  /* ── APP ── */
+  #app { display: none; min-height: 100%; }
+  header { position: sticky; top: 0; z-index: 10; background: #0f2540;
+    padding: 16px 16px 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  header .t { font-size: 20px; font-weight: 800; }
+  header .s { font-size: 13px; color: #9fb4cf; margin-top: 2px; }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 14px; }
+  .item { position: relative; background: #14315a; border: 1px solid rgba(255,255,255,.08);
+    border-radius: 18px; padding: 14px 12px; display: flex; flex-direction: column; align-items: center;
+    gap: 8px; cursor: pointer; min-height: 132px; justify-content: center; text-align: center;
+    transition: transform .08s, background .15s; }
+  .item:active { transform: scale(.95); background: #1b3f72; }
+  .item img { width: 56px; height: 56px; object-fit: contain; }
+  .item .ph { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .item .n { font-size: 15px; font-weight: 700; line-height: 1.15; }
+  .item .z { font-size: 12px; color: #9fb4cf; }
+  .item .badge { position: absolute; top: 8px; right: 10px; min-width: 24px; height: 24px; padding: 0 6px;
+    background: #35c08a; color: #053; border-radius: 12px; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; opacity: 0; transform: scale(.5); transition: .18s; }
+  .item .badge.show { opacity: 1; transform: scale(1); }
+
+  /* ── bara de jos: ce a dat azi ── */
+  #bar { position: sticky; bottom: 0; background: #0c1e36; border-top: 1px solid rgba(255,255,255,.1);
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  #bar .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  #bar .lbl { font-size: 13px; color: #9fb4cf; }
+  #bar .cnt { font-size: 16px; font-weight: 800; }
+  #undo { background: #243a5e; color: #fff; border: none; border-radius: 12px;
+    padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #undo:active { background: #2e4873; }
+  #undo:disabled { opacity: .4; }
+  #today { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; max-height: 84px; overflow-y: auto; }
+  #today .chip { background: #17335a; border-radius: 10px; padding: 5px 10px; font-size: 13px; }
+
+  #toast { position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%) translateY(20px);
+    background: #35c08a; color: #053; font-weight: 800; padding: 12px 22px; border-radius: 30px;
+    font-size: 16px; opacity: 0; pointer-events: none; transition: .2s; z-index: 30; white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #ff6b6b; color: #fff; }
+
+  .empty { text-align: center; color: #9fb4cf; padding: 60px 20px; font-size: 15px; }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <h1>🎾 EnjoyPadel</h1>
+  <p>Introdu codul ca să intri</p>
+  <div class="dots" id="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+  <div id="gerr"></div>
+  <div class="pad" id="pad"></div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="t">Băuturi & snacks</div>
+    <div class="s">Apasă pe ce dai. Se scade singur din stoc.</div>
+  </header>
+  <div class="grid" id="grid"><div class="empty">Se încarcă…</div></div>
+  <div id="bar">
+    <div class="row">
+      <div><div class="lbl">Date azi</div><div class="cnt" id="cnt">0 produse</div></div>
+      <button id="undo" onclick="undo()" disabled>↩︎ Anulează ultima</button>
+    </div>
+    <div id="today"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const API = 'https://netopia-pay.edivacariu.workers.dev/magda';
+let CODE = localStorage.getItem('magda_code') || '';
+let products = [];
+let today = [];            // {id, name, size, ts} apăsate în sesiunea curentă (pt. undo + afișare)
+let typed = '';
+
+// ── GATE ──
+const padKeys = ['1','2','3','4','5','6','7','8','9','','0','⌫'];
+const padEl = document.getElementById('pad');
+padKeys.forEach(k => {
+  const b = document.createElement('button');
+  if (k === '') { b.style.visibility = 'hidden'; }
+  else if (k === '⌫') { b.className = 'wide'; b.textContent = '⌫'; b.onclick = () => { typed = typed.slice(0, -1); drawDots(); }; }
+  else { b.textContent = k; b.onclick = () => press(k); }
+  padEl.appendChild(b);
+});
+function drawDots() {
+  document.querySelectorAll('#dots .dot').forEach((d, i) => d.classList.toggle('on', i < typed.length));
+  document.getElementById('gerr').textContent = '';
+}
+function press(k) {
+  if (typed.length >= 4) return;
+  typed += k; drawDots();
+  if (typed.length === 4) tryCode(typed);
+}
+async function tryCode(code) {
+  try {
+    const r = await fetch(API + '?code=' + encodeURIComponent(code));
+    if (!r.ok) throw new Error();
+    const j = await r.json();
+    if (!j.ok) throw new Error();
+    CODE = code; localStorage.setItem('magda_code', code);
+    products = j.products || [];
+    enter();
+  } catch (e) {
+    document.getElementById('gerr').textContent = 'Cod greșit';
+    typed = ''; setTimeout(drawDots, 600);
+  }
+}
+function enter() {
+  document.getElementById('gate').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  renderGrid();
+}
+
+// autologin dacă avem deja codul salvat
+if (CODE) {
+  fetch(API + '?code=' + encodeURIComponent(CODE))
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && j.ok) { products = j.products || []; enter(); } })
+    .catch(() => {});
+}
+
+// ── GRID ──
+function renderGrid() {
+  const g = document.getElementById('grid');
+  if (!products.length) { g.innerHTML = '<div class="empty">Nu sunt produse.</div>'; return; }
+  g.innerHTML = products.map(p => {
+    const img = p.image ? `<img src="${encodeURI(p.image)}" alt="" onerror="this.outerHTML='<div class=ph>🥤</div>'">` : `<div class="ph">🥤</div>`;
+    return `<div class="item" id="it-${p.id}" onclick="tap(${p.id})">
+      <span class="badge" id="bd-${p.id}">0</span>
+      ${img}
+      <div class="n">${esc(p.name)}</div>
+      <div class="z">${esc(p.size || '')}</div>
+    </div>`;
+  }).join('');
+  refreshBadges();
+}
+function refreshBadges() {
+  products.forEach(p => {
+    const n = today.filter(t => t.id === p.id).length;
+    const b = document.getElementById('bd-' + p.id);
+    if (b) { b.textContent = n; b.classList.toggle('show', n > 0); }
+  });
+}
+
+// ── TAP = scade 1 ──
+let busy = false;
+async function tap(id) {
+  if (busy) return;
+  const p = products.find(x => x.id === id); if (!p) return;
+  busy = true;
+  const entry = { id, name: p.name, size: p.size, ts: Date.now() };
+  // optimist
+  today.push(entry); refreshBadges(); renderToday(); toast('+1 ' + p.name);
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: CODE, id }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error();
+  } catch (e) {
+    // revert
+    const i = today.lastIndexOf(entry); if (i > -1) today.splice(i, 1);
+    refreshBadges(); renderToday(); toast('Nu s-a salvat, încearcă din nou', true);
+  }
+  busy = false;
+}
+
+// ── UNDO ultima ──
+async function undo() {
+  if (!today.length || busy) return;
+  busy = true;
+  const entry = today[today.length - 1];
+  try {
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: CODE, id: entry.id, undo: true }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error();
+    today.pop(); refreshBadges(); renderToday(); toast('Anulat: ' + entry.name);
+  } catch (e) { toast('Nu s-a putut anula', true); }
+  busy = false;
+}
+
+function renderToday() {
+  document.getElementById('cnt').textContent = today.length + (today.length === 1 ? ' produs' : ' produse');
+  document.getElementById('undo').disabled = !today.length;
+  const counts = {};
+  today.forEach(t => counts[t.name] = (counts[t.name] || 0) + 1);
+  document.getElementById('today').innerHTML = Object.entries(counts)
+    .map(([n, c]) => `<span class="chip">${esc(n)} × ${c}</span>`).join('');
+}
+
+// ── util ──
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+let tT;
+function toast(msg, err) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (err ? ' err' : '');
+  clearTimeout(tT); tT = setTimeout(() => t.className = '', 1400);
+}
+drawDots();
+</script>
+</body>
+</html>
