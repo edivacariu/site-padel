@@ -1489,7 +1489,7 @@ function sendReminder(id) {
   mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.pt = x.pt || t; x.reminderSent = nowLocal(); } }, 'Reminder deschis în WhatsApp');
 }
 function gratuitMsg() {
-  return `*🎾🎁 ANTRENAMENT GRATUIT PENTRU COPII 🎁🎾*\n\nBună ziua și Crăciun fericit!\nÎn perioada 28-30 decembrie, vom programa antrenamentele gratuite pentru copii. Dacă puteți în acea perioadă, vă rog să îmi scrieți aici când.\nMulțumesc și sărbatori fericite în continuare!\n\n*28-29-30 decembrie:*\n14:00-15:00\n15:00-16:00\n16:00-17:00\n18:30-19:30`;
+  return `*🎾🎁 ANTRENAMENT GRATUIT PENTRU COPII 🎁🎾*\n\nBună ziua și Crăciun fericit!\nÎn perioada 28-30 decembrie, vom programa antrenamentele gratuite pentru copii. Dacă puteți în acea perioadă, vă rog să îmi scrieți aici când.\nMulțumesc și sărbatori fericite în continuare!\n\n*28 și 30 decembrie:*\n18:00-19:00\n19:00-20:00\n\n*29 decembrie:*\n13:00-14:00\n14:00-15:00\n15:00-16:00\n18:00-19:00\n19:00-20:00`;
 }
 function sendGratuit(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
