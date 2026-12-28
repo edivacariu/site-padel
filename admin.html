@@ -1345,13 +1345,17 @@ function reminderMsg(k, t) {
   return `Bună ziua! 🎾\n\nÎn perioada 28–30 decembrie formăm grupele pentru ședința de antrenament gratuită. Dacă sunteți în continuare interesată de padel pentru copilul dumneavoastră, vă rugăm să completați formularul din linkul de mai jos: alegeți disponibilitatea și tipul de antrenament pe care l-ați dori din ianuarie, când începem antrenamentele (în caz că, după ședința gratuită, și dumneavoastră, și copilul veți vrea să continuați).\n\nDacă nu puteți în perioada 28–30 decembrie sau vreți să ne transmiteți orice altceva, scrieți-ne direct în formular, la ultimul pas, „Ceva de adăugat?”.\n\nVă așteptăm cu drag!\n${progLink(t)}`;
 }
 function remBatchMsg() {
-  return `Bună ziua și scuze de deranj! 🎾\n\nDacă ați ratat cumva mesajele anterioare, voiam doar să vă spun că mai avem câteva locuri libere la ședința gratuită de padel pentru copii:\n• 28 dec, 19:00\u201320:00\n• 29 dec, 19:00\u201320:00\n• 30 dec, 18:00\u201319:00\n\nDacă vă mai doriți un loc, spuneți-mi aici și vă trec pe listă. 🙂\n\nDacă nu mai doriți să primiți mesaje, spuneți-mi și nu vă mai deranjez. Vă mulțumesc oricum! 🎾`;
+  return `Bună ziua și scuze de deranj! 🎾\n\nDacă ați ratat cumva mesajele anterioare, voiam doar să vă spun că mai avem câteva locuri libere la ședința gratuită de padel pentru copii:\n• 28 dec, 19:00\u201320:00\n• 29 dec, 19:00\u201320:00\n• 30 dec, 18:00\u201319:00\n\nDacă vă mai doriți un loc, spuneți-mi aici și vă trec pe listă. 🙂\n\nDacă nu mai doriți să primiți mesaje, spuneți-mi și nu vă mai deranjez. O zi frumoasă! 🎾`;
 }
 function sendReminderBatch(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
   if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
   window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(remBatchMsg()), '_blank');
   mutate(c => { const x = c.kids.find(y => y.id === id); if (x) x.remSent = nowLocal(); }, 'Reminder trimis');
+}
+function reactReminder(id) {
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) delete x.remSent; }, 'Reminder reactivat');
+  closeM('mKid');
 }
 const WD = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
 const noDia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -1779,7 +1783,8 @@ function openKid(id, wantStage, pre) {
   pb.classList.toggle('hide', !id || !['nou', 'contactat', 'grupa'].includes(k.stage) && !pf);
   pb.innerHTML = !id ? '' : pf ? `${pf.kid && pf.kid.name ? `<b>🧒 Copilul:</b> ${esc(pf.kid.name)}, ${esc(pf.kid.age)} ani, ${esc(pf.kid.h)} cm<br><b>🎾 Padel:</b> ${pf.kid.padel === 'da' ? esc(pf.kid.padelT || 'da') : 'nu'} · <b>Tenis:</b> ${pf.kid.tenis === 'da' ? esc(pf.kid.tenisT || 'da') : 'nu'}<br>` : ''}<b>📅 Ales de părinte:</b> ${FMT_T[pf.fmt]}, ${pf.freq}× pe săptămână (${PRICE[pf.fmt][pf.freq - 1]} lei / 4 săpt.)<br><b>Poate:</b> ${esc(slotsByDay(pf.slots))}${pf.flex && pf.flex.length ? `<br><b>Dacă e nevoie, poate și:</b> ${esc(pf.flex.map(f => ({ seara: 'seara 18:30/19:30', sambata: 'sâmbătă după-amiaza', dimineata: 'dimineața L/Mi/V' })[f] || f).join(', '))}` : ''}${pf.note ? `<br><b>Notă:</b> ${esc(pf.note)}` : ''}<br><small>trimis ${fmtWhen(pf.at)}</small><div class="pa"><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`
     : `${k.ptSent ? `📩 Linkul cu programul a fost trimis ${fmtWhen(k.ptSent)}.${(k.ptOpens && k.ptOpens.length) ? ` 👁️ <b>A deschis linkul de ${k.ptOpens.length} ${k.ptOpens.length === 1 ? 'dată' : 'ori'}</b> (ultima ${fmtWhen(k.ptOpens[k.ptOpens.length - 1])}), dar n-a completat încă.` : ` Încă nu l-a deschis.`}` : 'Părintele n-a primit încă linkul cu prețurile și programul.'}<div class="pa"><button onclick="sendProgram('${k.id}')">📩 ${k.ptSent ? 'Retrimite' : 'Trimite'} pe WhatsApp</button><button onclick="copyProgLink('${k.id}')">🔗 Copiază linkul</button></div>`;
-  schedRows = (k.sess && k.sess.length) ? k.sess.map(x => Object.assign({}, x)) : prefillSched(k, k.groupId); fFirstVal = k.first || '';
+  if (id && k.remBatch && k.remSent) pb.insertAdjacentHTML('beforeend', `<div class="pa"><button onclick="reactReminder('${k.id}')">🔔 Reactivează reminderul</button></div>`);
+    schedRows = (k.sess && k.sess.length) ? k.sess.map(x => Object.assign({}, x)) : prefillSched(k, k.groupId); fFirstVal = k.first || '';
   $('fGroup').onchange = () => { if (!schedRows.length) schedRows = prefillSched(k, $('fGroup').value); renderSched(); };
   renderSched();
   const pyb = $('fPay'), ph = id && k.pt ? payBoxHtml(k) : '';
