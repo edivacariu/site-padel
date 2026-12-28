@@ -1344,6 +1344,15 @@ function progMsg(k, t) {
 function reminderMsg(k, t) {
   return `Bună ziua! 🎾\n\nÎn perioada 28–30 decembrie formăm grupele pentru ședința de antrenament gratuită. Dacă sunteți în continuare interesată de padel pentru copilul dumneavoastră, vă rugăm să completați formularul din linkul de mai jos: alegeți disponibilitatea și tipul de antrenament pe care l-ați dori din ianuarie, când începem antrenamentele (în caz că, după ședința gratuită, și dumneavoastră, și copilul veți vrea să continuați).\n\nDacă nu puteți în perioada 28–30 decembrie sau vreți să ne transmiteți orice altceva, scrieți-ne direct în formular, la ultimul pas, „Ceva de adăugat?”.\n\nVă așteptăm cu drag!\n${progLink(t)}`;
 }
+function remBatchMsg() {
+  return `Bună ziua și scuze de deranj! 🎾\n\nDacă ați ratat cumva mesajele anterioare, voiam doar să vă spun că mai avem câteva locuri libere la ședința gratuită de padel pentru copii:\n• 28 dec, 19:00\u201320:00\n• 29 dec, 19:00\u201320:00\n• 30 dec, 18:00\u201319:00\n\nDacă vă mai doriți un loc, spuneți-mi aici și vă trec pe listă. 🙂\n\nDacă nu mai doriți să primiți mesaje, spuneți-mi și nu vă mai deranjez. Vă mulțumesc oricum! 🎾`;
+}
+function sendReminderBatch(id) {
+  const k = crm.kids.find(x => x.id === id); if (!k) return;
+  if (!normPhone(k.phone)) { toast('Copilul nu are număr de telefon'); return; }
+  window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(remBatchMsg()), '_blank');
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) x.remSent = nowLocal(); }, 'Reminder trimis');
+}
 const WD = ['Luni', 'Marți', 'Miercuri', 'Joi', 'Vineri', 'Sâmbătă', 'Duminică'];
 const noDia = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 let schedRows = [], fFirstVal = '';
@@ -1573,6 +1582,8 @@ async function loadKids() {
   if (!crm.deopPurge && !crmOffline) { crm.kids = crm.kids.filter(k => k.stage !== 'deoparte'); crm.deopPurge = true; changed = true; }
   // Confirmat desfiintat: orice confirmat trece in Contactat
   { let moved = false; crm.kids.forEach(k => { if (k.stage === 'confirmat') { k.stage = 'contactat'; moved = true; } }); if (moved) changed = true; }
+  // Reminder clopotel: doar pentru cei din Contactat la acest moment (o singura data)
+  if (!crm.remBatchInit && !crmOffline) { crm.kids.forEach(k => { if (k.stage === 'contactat') k.remBatch = true; }); crm.remBatchInit = true; changed = true; }
   await loadPrefs();
   // datele completate de părinte în pagina de program trec automat în fișa copilului
   if (!crmOffline) crm.kids.forEach(k => {
@@ -1710,7 +1721,7 @@ function kidCard(k) {
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
       <a href="https://wa.me/${esc(waNum(k.phone))}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>
-      <button onclick="openKid('${k.id}')">✎ Fișa</button>${k.trialCame === 1 && !k.cont && !k.groupId ? `<button class="prog" title="Întreabă pe WhatsApp dacă vrea să continue" onclick="sendWa('${k.id}','after')">📩 ${k.afterSent ? 'Retrimite' : 'După probă'}</button>` : ''}${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['nou', 'contactat'].includes(k.stage) && !prefOf(k) ? (k.ptSent ? `<span class="prog" style="opacity:.6;cursor:default" title="Programul a fost trimis, dar părintele nu l-a completat încă">📩 Program trimis – necompletat</span>` : `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>`) : ''}</div>
+      <button onclick="openKid('${k.id}')">✎ Fișa</button>${k.trialCame === 1 && !k.cont && !k.groupId ? `<button class="prog" title="Întreabă pe WhatsApp dacă vrea să continue" onclick="sendWa('${k.id}','after')">📩 ${k.afterSent ? 'Retrimite' : 'După probă'}</button>` : ''}${k.groupId ? `<button class="prog" title="Trimite pe WhatsApp programul final și linkul" onclick="sendFinal('${k.id}')">📩 Program final</button>` : ''}${['nou', 'contactat'].includes(k.stage) && !prefOf(k) ? (k.ptSent ? `<span class="prog" style="opacity:.6;cursor:default" title="Programul a fost trimis, dar părintele nu l-a completat încă">📩 Program trimis – necompletat</span>` : `<button class="prog" title="Trimite pe WhatsApp linkul cu prețuri și program" onclick="sendProgram('${k.id}')">📩 Program</button>`) : ''}${k.remBatch && !k.remSent && !prefOf(k) ? `<button class="prog" title="Trimite reminder pe WhatsApp (dispare după ce îl apeși)" onclick="sendReminderBatch('${k.id}')">🔔 Reminder</button>` : ''}</div>
     <div class="row mvs">
       <span class="sp"></span>
       ${aside ? `<button onclick="setKidStage('${k.id}','contactat')">↩ Contactat</button>` : ''}
