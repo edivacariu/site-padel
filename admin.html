@@ -261,11 +261,11 @@
   .crm-tabs button.on{background:var(--forest);color:#fff}
   .crm-acts{display:flex;gap:8px;flex-wrap:wrap}
   .btn.add{background:var(--green);color:#04210f}
-  .crm-kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+  .crm-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
   .kpi{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
   .kpi b{display:block;font-size:22px;line-height:1.1}
   .kpi span{font-size:12px;color:var(--muted);font-weight:500}
-  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}.kpi.s-proba b{color:#0e7490}.kpi.s-continua b{color:#047857}
+  .kpi.s-nou b{color:#c02d33}.kpi.s-contactat b{color:#b45309}.kpi.s-confirmat b{color:#1d4ed8}.kpi.s-grupa b{color:var(--green-d)}.kpi.s-deoparte b{color:#6d28d9}.kpi.s-revenit b{color:#6d28d9}.kpi.s-renuntat b{color:var(--muted)}.kpi.s-proba b{color:#0e7490}.kpi.s-continua b{color:#047857}
   .crm-search{margin-top:12px}
   .board{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:12px;margin-top:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
   .lane{background:#e4ebe6;border-radius:16px;padding:10px;min-height:140px;scroll-snap-align:start}
@@ -274,7 +274,7 @@
   .lane .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
   .lane.drop{outline:2px dashed var(--green);outline-offset:-4px}
   .kc{background:#fff;border-radius:14px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 0 var(--line),0 4px 14px rgba(12,36,24,.05);cursor:grab;border-left:4px solid transparent}
-  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-deoparte{border-left-color:#8b5cf6}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}.kc.st-proba{border-left-color:#06b6d4}.kc.st-continua{border-left-color:#10b981}
+  .kc.st-nou{border-left-color:#e5484d}.kc.st-contactat{border-left-color:#f59e0b}.kc.st-confirmat{border-left-color:#3b82f6}.kc.st-grupa{border-left-color:#22c55e}.kc.st-deoparte{border-left-color:#8b5cf6}.kc.st-revenit{border-left-color:#8b5cf6}.kc.st-renuntat{border-left-color:#c7cfca;opacity:.75}.kc.st-proba{border-left-color:#06b6d4}.kc.st-continua{border-left-color:#10b981}
   .kc .nm{font-weight:700;font-size:14.5px;line-height:1.25}
   .kc .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
   .kc .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
@@ -375,7 +375,7 @@
   .btn.del{background:var(--red-bg);color:#c02d33;margin-right:auto}
   .crm-warn{margin-top:14px;background:var(--amber-bg);border:1px solid #fbd38d;border-radius:14px;padding:10px 14px;font-size:13.5px}
   @media (max-width:700px){
-    .crm-kpis{grid-template-columns:repeat(5,minmax(76px,1fr));overflow-x:auto}
+    .crm-kpis{grid-template-columns:repeat(6,minmax(76px,1fr));overflow-x:auto}
     .kpi b{font-size:19px}
     .board{grid-template-columns:repeat(7,86%)}
     .crm-tabs{width:100%;overflow-x:auto}.crm-tabs button{flex:1;padding:0 8px;font-size:13px}
@@ -1281,6 +1281,7 @@ const STAGES = [
   { k: 'proba', t: 'Probă', c: '#06b6d4', h: 'Și-a ales ședința de probă' },
   { k: 'continua', t: 'Continuă', c: '#10b981', h: 'Vrea abonament – de pus în grupă' },
   { k: 'grupa', t: 'În grupă', c: '#22c55e', h: 'Se antrenează' },
+  { k: 'revenit', t: 'De revenit', c: '#8b5cf6', h: 'De revenit pe viitor' },
   { k: 'renuntat', t: 'Renunțat', c: '#9aa6a0', h: 'Nu mai vrea' }
 ];
 // coloanele din „Panou”; copiii puși în grupe se văd doar în tab-ul „Grupe”
