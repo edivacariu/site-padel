@@ -261,7 +261,7 @@
   .crm-tabs button.on{background:var(--forest);color:#fff}
   .crm-acts{display:flex;gap:8px;flex-wrap:wrap}
   .btn.add{background:var(--green);color:#04210f}
-  .crm-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-top:14px}
+  .crm-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
   .kpi{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 0 var(--line)}
   .kpi b{display:block;font-size:22px;line-height:1.1}
   .kpi span{font-size:12px;color:var(--muted);font-weight:500}
@@ -375,7 +375,7 @@
   .btn.del{background:var(--red-bg);color:#c02d33;margin-right:auto}
   .crm-warn{margin-top:14px;background:var(--amber-bg);border:1px solid #fbd38d;border-radius:14px;padding:10px 14px;font-size:13.5px}
   @media (max-width:700px){
-    .crm-kpis{grid-template-columns:repeat(7,minmax(76px,1fr));overflow-x:auto}
+    .crm-kpis{grid-template-columns:repeat(6,minmax(76px,1fr));overflow-x:auto}
     .kpi b{font-size:19px}
     .board{grid-template-columns:repeat(7,86%)}
     .crm-tabs{width:100%;overflow-x:auto}.crm-tabs button{flex:1;padding:0 8px;font-size:13px}
@@ -1282,7 +1282,6 @@ const STAGES = [
   { k: 'proba', t: 'Probă', c: '#06b6d4', h: 'Și-a ales ședința de probă' },
   { k: 'continua', t: 'Continuă', c: '#10b981', h: 'Vrea abonament – de pus în grupă' },
   { k: 'grupa', t: 'În grupă', c: '#22c55e', h: 'Se antrenează' },
-  { k: 'deoparte', t: 'Deoparte', c: '#8b5cf6', h: 'De revenit pe viitor' },
   { k: 'renuntat', t: 'Renunțat', c: '#9aa6a0', h: 'Nu mai vrea' }
 ];
 // coloanele din „Panou”; copiii puși în grupe se văd doar în tab-ul „Grupe”
@@ -1570,7 +1569,9 @@ async function loadKids() {
   let changed = false;
   if (!crm.seeded) { CRM_SEED.forEach(s => crm.kids.push(Object.assign({ id: uid(), child: '', groupId: '' }, s))); crm.seeded = true; changed = true; }
   // o singură dată (17 dec 2026): cei rămași la „Nou” până atunci trec la „Deoparte”
-  if (!crm.asideInit && !crmOffline) { crm.kids.forEach(k => { if (k.stage === 'nou' && String(k.arrived || k.created || '') < '2026-12-17T16:06') k.stage = 'deoparte'; }); crm.asideInit = true; changed = true; }
+  if (!crm.asideInit && !crmOffline) { crm.kids.forEach(k => { if (k.stage === 'nou' && String(k.arrived || k.created || '') < '2026-12-17T16:06') k.stage = 'renuntat'; }); crm.asideInit = true; changed = true; }
+  // ștergere definitivă a celor din „Deoparte” (o singură dată)
+  if (!crm.deopPurge && !crmOffline) { crm.kids = crm.kids.filter(k => k.stage !== 'deoparte'); crm.deopPurge = true; changed = true; }
   await loadPrefs();
   // datele completate de părinte în pagina de program trec automat în fișa copilului
   if (!crmOffline) crm.kids.forEach(k => {
@@ -1704,7 +1705,7 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
-    <div class="tags">${k.age ? `<span class="tg age">${esc(k.age)}</span>` : ''}${k.height ? `<span class="tg">📏 ${esc(k.height)}</span>` : ''}${k.played ? `<span class="tg">🎾 padel: ${esc(/^da$/i.test(k.played) && k.padelT ? k.padelT : k.played)}</span>` : ''}${k.tenis === 'Da' ? `<span class="tg">🎾 tenis${k.tenisT ? ': ' + esc(k.tenisT) : ''}</span>` : ''}${sc ? `<span class="tg ${sc}">🏫 ${esc(sch)}</span>` : ''}${k.src ? `<span class="tg src">${esc(k.src)}</span>` : ''}${g ? `<span class="tg grp">${esc(g.name)}</span>` : ''}${pay ? `<span class="tg ${pay === 'platit' ? 'pay-ok' : 'pay-no'}">${pay === 'platit' ? '✓ plătit' : pay === 'partial' ? '½ parțial' : '✗ neplătit'}</span>` : ''}${att ? `<span class="tg">✅ ${att} prezențe</span>` : ''}${trialTags(k)}${payTag(k) || (k.finalSent ? `<span class="tg sent">📨 program final trimis</span>` : '')}${prefOf(k) ? `<span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span>` : k.ptSent ? `<span class="tg sent">📩 program trimis</span>` : ''}${(k.ptOpens && k.ptOpens.length) ? `<span class="tg" style="background:#dcfce7;color:#166534">👁️ ${k.ptOpens.length}× deschis</span>` : ''}</div>
+    ${prefOf(k) ? `<div class="tags"><span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span></div>` : ''}
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">
       <a href="tel:${esc(normPhone(k.phone))}" aria-label="Sună">📞</a>
