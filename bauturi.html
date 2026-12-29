@@ -387,6 +387,11 @@ const GROUPS = {
 const NOTES = {
   'Strongbow cidru': 'mere, coacăze negre sau fructe de pădure · alegi aroma din frigider',
   'Schweppes': 'Apă tonică sau Bitter Lemon · alegi din frigider',
+  'Apa cu vitamine - Magneziu sau Calciu': 'Magneziu, B+ Focus sau Calciu · alegi aroma din frigider',
+};
+// Nume afisat scurt pe card (nu schimba denumirea din baza de date)
+const DISPLAY_NAME = {
+  'Apa cu vitamine - Magneziu sau Calciu': 'Apă cu vitamine',
 };
 const CAT_EMOJI = { 'Chipsuri': '🥔', 'Popcorn și pufuleți': '🍿', 'Apă': '💧', 'Pepsi': '🥤', 'Sucuri Naturale': '🍑', 'Alte Răcoritoare': '🫧', 'Energizante': '⚡', 'Bere și cidru': '🍺', 'Cooler': '🧊', 'Vinuri și spumante': '🍷', 'Băuturi spirtoase': '🥃' };
 function catHead(label) {
@@ -770,7 +775,7 @@ function buildSingleCard(d) {
   <div class="item-card${oos ? ' out-of-stock' : ''}" id="card-${d.id}">
     <div class="item-img">${imgEl}${emojiEl}</div>
     <div class="item-info">
-      <div class="item-name">${d.name}</div>
+      <div class="item-name">${DISPLAY_NAME[d.name] || d.name}</div>
       <div class="item-size">${d.size}</div>
       ${NOTES[d.name] ? `<div class="item-note">${NOTES[d.name]}</div>` : ''}
       ${oos ? '<div class="item-oos">Stoc epuizat</div>' : `<div class="item-price">${d.price} lei</div>`}
