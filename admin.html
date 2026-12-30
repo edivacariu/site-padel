@@ -255,6 +255,9 @@
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
   /* ---------- CRM COPII ---------- */
   .kbadge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;margin-left:4px}
+  .unm{background:#7f1d1d;border:1px solid #ef4444;color:#fecaca;border-radius:8px;padding:6px 9px;margin:6px 0;font-size:12px;line-height:1.4}
+  .unm b{color:#fff}
+  .unm button{margin-top:5px;font-size:11.5px;padding:4px 9px;border-radius:7px;border:1px solid #ef4444;background:transparent;color:#fecaca;cursor:pointer}
   .crm-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:22px}
   .crm-tabs{display:flex;gap:6px;background:#fff;border-radius:14px;padding:5px;box-shadow:0 1px 0 var(--line)}
   .crm-tabs button{border:0;background:transparent;height:38px;padding:0 14px;border-radius:10px;font:inherit;font-size:14px;font-weight:600;color:var(--muted)}
@@ -1518,6 +1521,9 @@ function sendGratuit(id) {
   window.open('https://wa.me/' + waNum(k.phone) + '?text=' + encodeURIComponent(gratuitMsg()), '_blank');
   mutate(c => { const x = c.kids.find(y => y.id === id); if (x) { x.gratuitSent = nowLocal(); } }, 'Mesaj gratuit deschis în WhatsApp');
 }
+function clearUnmatched(id) {
+  mutate(c => { const x = c.kids.find(y => y.id === id); if (x) delete x.unmatched; }, 'Marcat ca verificat');
+}
 function copyProgLink(id) {
   const k = crm.kids.find(x => x.id === id); if (!k) return;
   const t = k.pt || newPt();
@@ -1730,6 +1736,7 @@ function kidCard(k) {
   const att = k.groupId ? attCount(k, ymNow()) : 0;
   return `<div class="kc st-${k.stage}" draggable="true" ondragstart="dragId='${k.id}'" ondragend="dragId=null">
     <div class="nm">${esc(kidTitle(k))}${k.child ? `<small>${esc(k.parent)}</small>` : ''}</div>
+    ${k.unmatched ? `<div class="unm">⚠️ <b>Înscriere fără potrivire.</b> A completat formularul general (link de înscriere), dar nu s-a potrivit cu nicio căsuță existentă după telefon și nume. Verifică dacă e client nou sau dublură cu altă căsuță.<br><button onclick="clearUnmatched('${k.id}')">✓ Am verificat</button></div>` : ''}
     ${prefOf(k) ? `<div class="tags"><span class="tg pref">📅 ${FMT_S[prefOf(k).fmt]} · ${prefOf(k).freq}×/săpt</span></div>` : ''}
     ${k.notes ? `<div class="note">${esc(k.notes)}</div>` : ''}
     <div class="row">

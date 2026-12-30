@@ -184,6 +184,8 @@
   <h1>Câteva detalii despre <em>copil</em></h1>
   <p class="lead">Ne ajută să-l punem într-o grupă potrivită, cu copii de <b>aceeași vârstă și același nivel</b>.</p>
   <div class="fld" id="fName"><label for="kName">Prenumele copilului</label><input class="inp" id="kName" maxlength="40" autocomplete="off" placeholder="ex. Andrei" oninput="kid.name=this.value;render()"></div>
+  <div class="fld gen hide" id="fParent"><label for="kParent">Numele dumneavoastră (părinte)</label><input class="inp" id="kParent" maxlength="60" autocomplete="name" placeholder="ex. Maria Popescu" oninput="par.parent=this.value;render()"></div>
+  <div class="fld gen hide" id="fPhone"><label for="kPhone">Numărul dumneavoastră de telefon</label><input class="inp" id="kPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="07xx xxx xxx" oninput="par.phone=this.value;render()"></div>
   <div class="two">
     <div class="fld" id="fAge"><label for="kAge">Vârsta</label><div class="unit"><input class="inp" id="kAge" type="number" inputmode="numeric" min="3" max="18" placeholder="ex. 10" oninput="kid.age=this.value;render()"><span>ani</span></div></div>
     <div class="fld" id="fH"><label for="kH">Înălțimea</label><div class="unit"><input class="inp" id="kH" type="number" inputmode="numeric" min="80" max="210" placeholder="ex. 140" oninput="kid.h=this.value;render()"><span>cm</span></div></div>
@@ -315,10 +317,14 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const lei = n => n.toLocaleString('ro-RO') + ' lei';
 const tok = (new URLSearchParams(location.search).get('t') || '').trim();
 const DEMO = tok === 'demo'; // pagină de prezentare: nu citește și nu trimite nimic la server
+const GEN = !tok && !DEMO; // link general de înscriere: fără token, se corelează după telefon + nume
+const GAPI = 'https://netopia-pay.edivacariu.workers.dev/kids-prefs-general';
+let par = { parent: '', phone: '' };
 let fmt = 0, freq = 0, slots = new Set(), cur = 1, sending = false;
 let kid = { name: '', age: '', h: '', padel: '', padelT: '', tenis: '', tenisT: '' };
 const kidMiss = () => { const a = +kid.age, h = +kid.h;
-  return kid.name.trim().length < 2 ? ['fName', 'Scrieți prenumele copilului'] : !(a >= 3 && a <= 18) ? ['fAge', 'Scrieți vârsta copilului (în ani)'] : !(h >= 80 && h <= 210) ? ['fH', 'Scrieți înălțimea copilului (în cm)']
+  return GEN && kid.name.trim().length < 2 ? ['fName', 'Scrieți prenumele copilului'] : GEN && par.parent.trim().length < 2 ? ['fParent', 'Scrieți numele dumneavoastră'] : GEN && par.phone.replace(/\D/g, '').length < 10 ? ['fPhone', 'Scrieți numărul de telefon'] :
+    kid.name.trim().length < 2 ? ['fName', 'Scrieți prenumele copilului'] : !(a >= 3 && a <= 18) ? ['fAge', 'Scrieți vârsta copilului (în ani)'] : !(h >= 80 && h <= 210) ? ['fH', 'Scrieți înălțimea copilului (în cm)']
     : !kid.padel ? ['fPadel', 'Spuneți dacă a mai jucat padel'] : kid.padel === 'da' && !kid.padelT.trim() ? ['fPadel', 'Scrieți cât timp a jucat padel']
     : !kid.tenis ? ['fTenis', 'Spuneți dacă a mai jucat tenis'] : kid.tenis === 'da' && !kid.tenisT.trim() ? ['fTenis', 'Scrieți cât timp a jucat tenis'] : null; };
 const kidOk = () => !kidMiss();
@@ -405,7 +411,9 @@ async function send() {
   let ok = false;
   if (DEMO) { await new Promise(r => setTimeout(r, 500)); sending = false; done(); return; }
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tok, fmt, freq, slots: [...slots], note: $('note').value, kid: { name: kid.name.trim(), age: kid.age, h: kid.h, padel: kid.padel, padelT: kid.padelT.trim(), tenis: kid.tenis, tenisT: kid.tenisT.trim() } }) });
+    const payload = { fmt, freq, slots: [...slots], note: $('note').value, kid: { name: kid.name.trim(), age: kid.age, h: kid.h, padel: kid.padel, padelT: kid.padelT.trim(), tenis: kid.tenis, tenisT: kid.tenisT.trim() } };
+    if (GEN) { payload.parent = par.parent.trim(); payload.phone = par.phone.trim(); payload.child = kid.name.trim(); } else { payload.t = tok; }
+    const r = await fetch(GEN ? GAPI : API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     ok = r.ok; if (!ok) throw new Error(r.status);
   } catch (e) { alert('Nu s-a putut trimite. Verificați internetul și încercați din nou.'); }
   sending = false;
@@ -533,6 +541,7 @@ addEventListener('touchend', e => {
 (async () => {
   render();
   if (DEMO) { const g = genitiv('Ana'); $('title').innerHTML = 'Alegeți programul <em>' + esc(g) + '</em>'; $('hello').textContent = '🎾 Pregătit pentru Ana'; $('hello').classList.remove('hide'); kid.name = 'Ana'; fillKid(); render(); return; }
+  if (GEN) { document.querySelectorAll('.gen').forEach(e => e.classList.remove('hide')); render(); return; }
   if (!tok) { show('sbad'); $('bar').classList.add('hide'); return; }
   try {
     const r = await fetch(API + '?t=' + encodeURIComponent(tok));
